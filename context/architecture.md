@@ -703,7 +703,7 @@ openers:                      # 1-8 of them
   - name: Elderwood Brawlers
     tier: S                   # S, A or B — openers are not rated below B (see below)
     core_units: [DA_18_Ornn, DA_18_Xayah, DA_18_Alistar]   # 3-4, and 1- or 2-cost only
-    slammable_items: [DA_SunfireCape, DA_GuinsoosRageblade]  # 2-3, in build order
+    slammable_items: [DA_SunfireCape, DA_GuinsoosRageblade]  # 0-3, in build order; can be short or empty
     transition_to: [ashe-fast-9, elderwood-kayle]          # 2-3 published comp slugs
     notes: Slam on Xayah and streak.                       # one line, ≤96 chars
 ```
@@ -1082,7 +1082,7 @@ comps:                        # keyed by comp slug; a comp without an entry show
 - **Clustering:** Groups comps by identical 1- and 2-cost `early_units`. Units with cost > 2 are filtered out, and comps with fewer than 3 valid early units are excluded. Clusters aggregate total pick rate, best tier (S > A > B > C), and average placement.
 - **Board naming:** Analyzes active shared traits (count >= 2). Two shared traits form `<Trait1> <Trait2>s` (e.g. "Elderwood Rapidfires", "Blossom Juggernauts"). Single dominant traits form `<Trait> Swarm` (count >= 3) or `<Trait> Core`. Fallback uses the lead unit's display name.
 - **Tier assignment:** S/A/B based on rank index and cluster strength (top 3 and (bestTier S or pickRate >= 20%) → S; top 6 or bestTier A → A; else B).
-- **Slammable items:** Aggregates completed items from carries of member comps, weighting primary carries (priority 1 = 2 pts). Emblems and non-completed items are excluded. Falls back to universal slams (`DA_SunfireCape`, `DA_GuinsoosRageblade`, `DA_WarmogsArmor`, `DA_SteadfastHeart`) if fewer than 2 items exist. Capped at 3 items.
+- **Slammable items:** Aggregates completed items from carries of member comps, weighting primary carries (priority 1 = 2 pts). Emblems and non-completed items are excluded. Capped at 3 items, but never padded up: a thin cluster returns 1 item or 0 rather than a generic universal-slam fallback (Task 32 removed a hardcoded `DA_SunfireCape`/`DA_GuinsoosRageblade`/`DA_WarmogsArmor`/`DA_SteadfastHeart` list that used to fill in below 2 — it made every sparse board claim a slam order it didn't earn). `OPENER_ITEMS.min` is `0` for the same reason (§6.4). The card (`OpenerCard` in `src/app/overview-openers.tsx`) shows "Not enough build data yet" instead of an empty slam row when the list is empty.
 - **Transition pivots:** Member comp slugs sorted by tier and pick rate. If a cluster has fewer than 2 member comps, it supplements with other active comps sharing >= 2 early units, and backfills from top-tier active comps if needed so `transition_to` always satisfies the schema constraint (2–3 published slugs).
 - **Play advice notes:** Role affinity scoring analyzes champion traits (damage vs tank) and carry status in member comps to accurately identify the lead item holder and frontline anchor (e.g. "Varus holds items while Alistar anchors the frontline. Pivot toward ..."). Strictly capped at ≤96 characters.
 - **Validation & pipeline:** `validateOpeners` (pure, in `src/lib/curated/opener-validation.ts`) validates the generated document against reference tables and comp slugs before writing. Wired into daily GitHub Actions workflow (`.github/workflows/sync-meta.yml`) right after `sync:bis`.

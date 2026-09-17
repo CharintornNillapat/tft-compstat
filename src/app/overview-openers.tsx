@@ -104,19 +104,23 @@ function OpenerCard({ opener, folded }: { opener: Opener; folded: boolean }) {
       </Row>
 
       <Row label="Slam">
-        {opener.items.map((item, index) => (
-          <li
-            key={item.apiName}
-            className="flex min-w-0 max-w-full items-center gap-1 rounded border border-line bg-surface/60 py-0.5 pr-1.5 pl-0.5"
-          >
-            {/* The name is right there, so the icon would only repeat it to a screen reader. */}
-            <ItemIcon name={item.name} iconUrl={item.iconUrl} size={18} alt="" />
-            <span className="min-w-0 truncate text-[11px] text-muted">
-              <span className="text-faint tabular-nums">{index + 1}. </span>
-              {item.name}
-            </span>
-          </li>
-        ))}
+        {opener.items.length === 0 ? (
+          <li className="text-[11px] text-faint italic">Not enough build data yet</li>
+        ) : (
+          opener.items.map((item, index) => (
+            <li
+              key={item.apiName}
+              className="flex min-w-0 max-w-full items-center gap-1 rounded border border-line bg-surface/60 py-0.5 pr-1.5 pl-0.5"
+            >
+              {/* The name is right there, so the icon would only repeat it to a screen reader. */}
+              <ItemIcon name={item.name} iconUrl={item.iconUrl} size={18} alt="" />
+              <span className="min-w-0 truncate text-[11px] text-muted">
+                <span className="text-faint tabular-nums">{index + 1}. </span>
+                {item.name}
+              </span>
+            </li>
+          ))
+        )}
       </Row>
 
       <Row label="Into">

@@ -126,16 +126,21 @@ describe("validateOpeners", () => {
     ]);
   });
 
-  it("holds the card to a glance: 3-4 units, 2-3 slams, 2-3 pivots, a short note", () => {
+  it("holds the card to a glance: 3-4 units, up to 3 slams, 2-3 pivots, a short note", () => {
     expect(messages(VALID.replace("[DA_18_Ornn, DA_18_Xayah, DA_18_Alistar]", "[DA_18_Ornn, DA_18_Xayah]"))).toEqual([
       "needs at least 3 champion api_names",
     ]);
-    expect(messages(VALID.replace("[DA_SunfireCape, DA_GuinsoosRageblade]", "[DA_SunfireCape]"))).toEqual([
-      "needs at least 2 item api_names",
-    ]);
+    expect(
+      messages(VALID.replace("[DA_SunfireCape, DA_GuinsoosRageblade]", "[DA_SunfireCape, DA_GuinsoosRageblade, DA_SunfireCape, DA_GuinsoosRageblade]")),
+    ).toEqual(["holds at most 3 item api_names before the card stops being a glance"]);
     expect(messages(VALID.replace("Slam on Xayah and streak.", "x".repeat(97)))).toEqual([
       "must be at most 96 characters, so the card stays short",
     ]);
+  });
+
+  it("allows a sparse or empty slam list rather than forcing a fallback (Task 32)", () => {
+    expect(messages(VALID.replace("[DA_SunfireCape, DA_GuinsoosRageblade]", "[DA_SunfireCape]"))).toEqual([]);
+    expect(messages(VALID.replace("[DA_SunfireCape, DA_GuinsoosRageblade]", "[]"))).toEqual([]);
   });
 
   it("rejects an unknown tier band; openers are not rated below B", () => {

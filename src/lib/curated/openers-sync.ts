@@ -151,7 +151,12 @@ export function deriveOpenerTier(index: number, cluster: OpenerCluster): OpenerT
   return "B";
 }
 
-/** Derives the most universal completed items built on carries that pivot from this opener. */
+/**
+ * Derives the most-built completed items on this cluster's carries, most popular
+ * first. Returns only what the member comps' real builds support — down to zero
+ * (architecture §6.4: a thin cluster renders as thin, not padded with a generic
+ * "always slam this" list that would outlive whatever comps justified it).
+ */
 export function deriveSlammableItems(
   cluster: OpenerCluster,
   references: OpenerReferenceData,
@@ -174,19 +179,6 @@ export function deriveSlammableItems(
   const sorted = Array.from(itemCounts.entries())
     .sort((a, b) => b[1] - a[1])
     .map(([item]) => item);
-
-  if (sorted.length >= OPENER_ITEMS.min) {
-    return sorted.slice(0, OPENER_ITEMS.max);
-  }
-
-  // Common versatile fallback items if cluster comps had few completed items
-  const fallbacks = ["DA_SunfireCape", "DA_GuinsoosRageblade", "DA_WarmogsArmor", "DA_SteadfastHeart"];
-  for (const fb of fallbacks) {
-    if (!sorted.includes(fb)) {
-      sorted.push(fb);
-      if (sorted.length >= OPENER_ITEMS.max) break;
-    }
-  }
 
   return sorted.slice(0, OPENER_ITEMS.max);
 }
