@@ -20,20 +20,20 @@ openers:
       - invoker-ahri
       - vanguard-ahri
     notes: Elise holds items while Caitlyn anchors the frontline. Pivot toward Coven Elise.
-  - name: Fae Juggernauts
+  - name: Elderwood Swarm
     tier: S
     core_units:
-      - DA_18_Rakan
+      - DA_18_Alistar
+      - DA_18_Ornn
       - DA_18_Xayah
-      - DA_18_Yorick
     slammable_items:
       - DA_GuinsoosRageblade
       - DA_HextechGunblade
-      - DA_GiantSlayer
+      - DA_TitansResolve
     transition_to:
       - vanguard-hecarim
-      - fae-tristana
-    notes: Xayah holds items while Rakan anchors the frontline. Pivot toward Fae Tristana.
+      - vanguard-aphelios
+    notes: Xayah holds items while Alistar anchors the frontline. Pivot toward Vanguard Aphelios.
   - name: Juggernaut Blossoms
     tier: S
     core_units:
@@ -49,21 +49,6 @@ openers:
       - ashe-fast-9
       - blossom-rengar
     notes: Rakan holds items while Yorick anchors the frontline. Pivot toward Adaptor Master Yi.
-  - name: Elderwood Swarm
-    tier: A
-    core_units:
-      - DA_18_Alistar
-      - DA_18_Ornn
-      - DA_18_Xayah
-    slammable_items:
-      - DA_ProtectorsVow
-      - DA_GuinsoosRageblade
-      - DA_HextechGunblade
-    transition_to:
-      - vanguard-aphelios
-      - elderwood-aphelios
-      - elderwood-ezreal-alistar
-    notes: Xayah holds items while Alistar anchors the frontline. Pivot toward Vanguard Aphelios.
   - name: Blossom Swarm
     tier: A
     core_units:
@@ -87,9 +72,9 @@ openers:
       - DA_18_Varus
       - DA_18_Xayah
     slammable_items:
+      - DA_SpearOfShojin
       - DA_GuinsoosRageblade
       - DA_KrakensFury
-      - DA_InfinityEdge
     transition_to:
       - elderwood-ezreal-draven
       - elderwood-aphelios
@@ -118,11 +103,27 @@ openers:
       - DA_18_Yunara
       - DA_Karma18
     slammable_items:
-      - DA_Deathblade
-      - DA_LastWhisper
-      - DA_SpearOfShojin
+      - DA_BlueBuff
+      - DA_JeweledGauntlet
+      - DA_RabadonsDeathcap
     transition_to:
       - blossom-yunara
       - adaptor-master-yi
       - ashe-fast-9
     notes: Yunara holds items while Sejuani anchors the frontline. Pivot toward Blossom Yunara.
+  - name: Sprykin Brawlers
+    tier: A
+    core_units:
+      - DA_18_Alistar
+      - DA_18_Kobuko
+      - DA_18_Teemo
+      - DA_18_Veigar
+    slammable_items:
+      - DA_JeweledGauntlet
+      - DA_SpearOfShojin
+      - DA_StrikersFlail
+    transition_to:
+      - sprykin-teemo
+      - spellweaver-veigar
+      - sprykin-azir
+    notes: Teemo holds items while Alistar anchors the frontline. Pivot toward Sprykin Teemo.
