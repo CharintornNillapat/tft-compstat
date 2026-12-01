@@ -47,7 +47,7 @@ openers:
     transition_to:
       - adaptor-master-yi
       - ashe-fast-9
-      - blossom-rengar
+      - blossom-ahri
     notes: Rakan holds items while Yorick anchors the frontline. Pivot toward Adaptor Master Yi.
   - name: Blossom Swarm
     tier: A
@@ -62,7 +62,7 @@ openers:
     transition_to:
       - ashe-fast-9
       - adaptor-master-yi
-      - blossom-rengar
+      - blossom-ahri
     notes: Yunara holds items while Yorick anchors the frontline. Pivot toward Ashe Fast 9.
   - name: Elderwood Rapidfires
     tier: A
@@ -78,7 +78,7 @@ openers:
     transition_to:
       - elderwood-ezreal-draven
       - elderwood-aphelios
-      - lunar-aphelios-nidalee
+      - elderwood-ezreal-alistar
     notes: Varus holds items while Alistar anchors the frontline. Pivot toward Elderwood Aphelios.
   - name: Riftbeast Juggernauts
     tier: A
