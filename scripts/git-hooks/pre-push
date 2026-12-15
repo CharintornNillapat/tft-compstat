@@ -1,0 +1,61 @@
+#!/bin/sh
+# Pre-push guard for TFT-CompStat ICM workflow.
+# Source of truth: scripts/git-hooks/pre-push
+# Live copy: .git/hooks/pre-push (untracked by git)
+# Install on Windows PowerShell: Copy-Item scripts\git-hooks\pre-push .git\hooks\pre-push
+# Install on Git Bash: cp scripts/git-hooks/pre-push .git/hooks/pre-push
+#
+# Rules:
+# 1. Refuse every push unless ALLOW_GIT_WRITE=1.
+# 2. Refuse deleting or rewinding any remote branch.
+# 3. refs/heads/main takes only fast-forward, single-parent commits
+#    whose subject is "docs(deploy): ... [skip ci]" and which only touch
+#    docs/audit/task-ledger.md, docs/audit/phase-report.md,
+#    docs/audit/refactor-log.md, docs/audit/baseline-metrics.md, or AGY_LOG.md.
+ALLOWED='^[AM][[:space:]]docs/audit/(task-ledger|phase-report|refactor-log|baseline-metrics)\.md$|^M[[:space:]]AGY_LOG\.md$'
+
+fail() {
+  echo "pre-push guard: $1" >&2
+  exit 1
+}
+
+is_zero() {
+  case $1 in
+    *[!0]*) return 1 ;;
+    *) return 0 ;;
+  esac
+}
+
+[ "${ALLOW_GIT_WRITE:-}" = "1" ] || fail "refusing a push without ALLOW_GIT_WRITE=1"
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = refs/heads/main ]; then
+    main=1
+  else
+    main=
+  fi
+  if is_zero "$local_sha"; then
+    fail "refusing to delete $remote_ref"
+  fi
+  if is_zero "$remote_sha"; then
+    [ -n "$main" ] || continue
+    fail "refusing to create refs/heads/main"
+  fi
+  git merge-base --is-ancestor "$remote_sha" "$local_sha" 2>/dev/null ||
+    fail "refusing a non-fast-forward push to $remote_ref (fetch first; never force)"
+  [ -n "$main" ] || continue
+  if [ -n "$(git rev-list --min-parents=2 "$remote_sha..$local_sha")" ]; then
+    fail "refusing a merge commit on refs/heads/main"
+  fi
+  for commit in $(git rev-list "$remote_sha..$local_sha"); do
+    case $(git log -1 --format=%s "$commit") in
+      'docs(deploy): '*' [skip ci]') ;;
+      *) fail "$commit is not a 'docs(deploy): ... [skip ci]' deploy record; refs/heads/main takes nothing else" ;;
+    esac
+    bad=$(git diff-tree --no-commit-id -r --no-renames --name-status "$commit" | grep -Ev "$ALLOWED")
+    if [ -n "$bad" ]; then
+      fail "$commit changes a file a deploy record may not touch: $bad"
+    fi
+  done
+done
+exit 0

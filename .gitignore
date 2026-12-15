@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# ICM stage gate logs (raw output; reports in output/ are tracked)
+workflow/stages/*/output/logs/
