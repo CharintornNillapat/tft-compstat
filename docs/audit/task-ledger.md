@@ -10,7 +10,7 @@ Tasks 1 to 32 (pre-ICM) are recorded in `AGY_LOG.md`. ICM tasks start at **T033*
 
 | Item | Source | Status |
 |---|---|---|
-| Diagnose daily `sync-meta.yml` failures (GitHub Issue #1, failing since 2026-12-10) and plan/execute new TFT set rollover (Set 18 -> new active set, `scripts/sync-static.ts`, `data/curated/<setId>/`, live rollover runbook) | Owner request 2026-12-15; GitHub Issue #1 (`sync-failure`) | in-progress (phase 1: Set 19 live via L1; L2 still fails, see next row) |
+| Diagnose daily `sync-meta.yml` failures (GitHub Issue #1, failing since 2026-12-10) and plan/execute new TFT set rollover (Set 18 -> new active set, `scripts/sync-static.ts`, `data/curated/<setId>/`, live rollover runbook) | Owner request 2026-12-15; GitHub Issue #1 (`sync-failure`) | in-progress (phase 1: Set 19 live via L1; phase 2: L2 sync passes (run 49535387233), but its commit step skips new `data/curated/19/` files, see the `sync-meta.yml` change-check row) |
 | Fix stale comps not updating when the TFT meta shifts (audit `scripts/sync-meta.ts`, `scripts/seed-curated.ts`, `src/lib/curated/comp-sync.ts`, `scripts/lib/revalidate.ts`, and `.github/workflows/sync-meta.yml` end to end) | Owner request 2026-12-15 | todo |
 | Fix patch label mismatch breaking CI on `main`: synced `champion-tiers.yaml`, `item-tiers.yaml`, `openers.yaml` say 18.7 while `meta-notes.yaml` and `src/lib/sync/patches.ts` stop at 18.2 (3 failing tests in `src/lib/curated/patch-consistency.test.ts`) | Phase 0 deploy record 2026-12-15 (PR #2 and main CI run 49448770908) | todo |
 | Fix `sync:meta` for Set 19 so runbook L2 passes: the near-miss resolver maps MetaTFT `DA_Sona19` (cost 7, not a static champion) to `DA_Leona19` (duplicate in `champion-tiers.yaml`), and augment api_name `DA_AllThatShimmers+` fails the `^[A-Za-z0-9_]+$` schema rule | Phase 1 deploy record 2026-12-15 (L2 run 49515149631) | done in Phase 002 (T039) |
@@ -19,6 +19,10 @@ Tasks 1 to 32 (pre-ICM) are recorded in `AGY_LOG.md`. ICM tasks start at **T033*
 | [follow-up] T038: `riot:setup` sweeps orphan `matches` rows only when a stale account exists (`housekeeping.ts:176`); add the sweep to a plain `riot:setup` or to `riot:purge` | T038 review round 1 | todo |
 | [follow-up] T038: `riot:setup --dry-run` now needs the Supabase env and reads live Supabase; add one README sentence | T038 review round 1 | todo |
 | [follow-up] T038: Set 18 games in the 20-id window are refetched on every sync (up to 23 calls, inside the 25 cap) until Set 19 games push them out; watch `skippedOtherSet` | T038 review round 1 | todo |
+| Fix `.github/workflows/sync-meta.yml` "Check for changes": `git diff --quiet -- data/curated` ignores untracked files, so the new `data/curated/19/` files from L2 (augment tiers, BIS, openers) were never built or committed, and `/augments` and `/bis` still show Set 18 | Phase 2 deploy record 2026-12-15 (L2 run 49535387233) | todo (owner ordered T040 in phase 3) |
+| [follow-up] T039: after the Set 19 augment file is committed, check that the `All That Shimmers+` icon loads on the augments page (`%2B` through `next/image`) | T039 review round 1 | todo |
+| [follow-up] T039: during the live seed no tier list is current for a few seconds (Set 18 cleared before Set 19 is set; `tiers` cache revalidated only at the end) | T039 review round 1 | todo |
+| [follow-up] T039: spec gate commands that call `tsx.CMD` break on the space in the repo path; use `node <repo>\node_modules\tsx\dist\cli.mjs` in rehearsal steps | T039 review round 1 | todo |
 
 ## Phase 001: set-19-rollover
 
@@ -32,4 +36,4 @@ Tasks 1 to 32 (pre-ICM) are recorded in `AGY_LOG.md`. ICM tasks start at **T033*
 
 | Task | Description | Status | Gate | Commit |
 |---|---|---|---|---|
-| T039 | Fix `sync:meta` for Set 19: a feed name is corrected only for a case or punctuation change (`DA_Sona19` is no longer mapped to Leona), augment api names accept a trailing `+` (icon file name percent-encoded), `seed:curated` seeds a `current: true` list of another set as not current | done | targeted 125/125 (red first: 14 failed); typecheck, lint, knip, build 43/43 pass; test 663/666 (3 older `patch-consistency` failures, T034); `sync:meta` and `sync:static` dry runs as expected; D4 rehearsal 4 steps exit 0 | |
+| T039 | Fix `sync:meta` for Set 19: a feed name is corrected only for a case or punctuation change (`DA_Sona19` is no longer mapped to Leona), augment api names accept a trailing `+` (icon file name percent-encoded), `seed:curated` seeds a `current: true` list of another set as not current | done | targeted 125/125 (red first: 14 failed); typecheck, lint, knip, build 43/43 pass; test 663/666 (3 older `patch-consistency` failures, T034); `sync:meta` and `sync:static` dry runs as expected; D4 rehearsal 4 steps exit 0 | e4b7fd3 |
