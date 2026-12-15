@@ -20,3 +20,4 @@ Tasks 1 to 32 (pre-ICM) are recorded in `AGY_LOG.md`. ICM tasks start at **T033*
 |---|---|---|---|---|
 | T033 | Docs only: owner runbook `docs/runbooks/set-19-rollover.md` (source-aware, T037 placeholders) and fix `context/architecture.md:439` (a dry run that meets a rollover throws) | done | pass (docs-only: scope, 1+/1- on architecture.md, 0 em dashes) | |
 | T037 | MetaTFT static source for Set 19: allow-list and `--source` flag, TFT Academy cross-check, Data Dragon icons, MetaTFT augments, runbook path T037 | done | targeted 65/65; typecheck, lint, knip, build pass; test 628/631 (3 older `patch-consistency` failures, T034); both dry runs as expected | |
+| T038 | Re-key the Riot account (`riot:setup --replace`), store only active-set matches in sync and backfill, new `riot:purge`, `getTrackedPuuid` guard | done | targeted 38/38 (red first); typecheck, lint, knip, build pass; test 648/651 (3 older `patch-consistency` failures, T034); no script run | |

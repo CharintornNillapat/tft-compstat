@@ -51,7 +51,7 @@ The single rule file for every agent in this repo (`CLAUDE.md` imports it). It w
 
 Do none of these without the owner's explicit go-ahead in this session:
 
-- Running any live database or external write command: `pnpm db:push`, `pnpm sync:static` (without `--dry-run`), `pnpm sync:static --allow-set-rollover`, `pnpm seed:curated`, `pnpm sync:meta --seed`, `pnpm sync:bis`, `pnpm sync:openers`, `pnpm riot:setup`, `pnpm riot:sync`, `pnpm riot:backfill`, `pnpm rederive`.
+- Running any live database or external write command: `pnpm db:push`, `pnpm sync:static` (without `--dry-run`), `pnpm sync:static --allow-set-rollover`, `pnpm seed:curated`, `pnpm sync:meta --seed`, `pnpm sync:bis`, `pnpm sync:openers`, `pnpm riot:setup`, `pnpm riot:sync`, `pnpm riot:backfill`, `pnpm riot:purge`, `pnpm rederive`.
 - Executing SQL against the live Supabase project or changing Supabase/Vercel/GitHub settings or secrets.
 - Calling production `/api/cron/sync` or `/api/revalidate`.
 - Running `git commit`, `git push`, `git merge`, `git rebase`, `git reset`, or any `gh` write command. Under ICM, `TFT Lead` has standing approval ONLY to commit APPROVED tasks on a `phase-NNN-<slug>` branch, push that branch and open a PR in `release`, and push the post-merge `docs(deploy): ... [skip ci]` record on `main`. Merging PRs is always the owner's.

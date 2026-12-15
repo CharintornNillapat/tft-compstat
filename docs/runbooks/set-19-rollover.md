@@ -119,6 +119,24 @@ Start the daily job by hand on `main`: GitHub, Actions, "Sync static, meta, BIS,
 4. Runs `pnpm build` against the new `data/curated/19/` files.
 5. Commits them to `main` as `chore(auto): daily meta, bis, and openers sync`, which redeploys Vercel.
 
+### L3. Track the new key's account and keep only Set 19 matches (owner, T038)
+
+Run this only after L1 has finished (Set 19 is active), after T038 is merged to `main` and its production deployment is ready, and after the new Riot key is in `.env.local` and on Vercel with a redeploy (README "Rotating the Riot API key", steps 1 and 2). Run before L1, the sync would store Set 18 games and skip Set 19 ones; nothing records a skip, so those games would still be fetched after L1, but keep this order.
+
+```powershell
+pnpm riot:setup --dry-run
+pnpm riot:setup --replace
+pnpm riot:sync --force
+pnpm riot:purge --dry-run
+pnpm riot:purge
+```
+
+- `riot:setup --dry-run`: the probes as before, then a line starting `⚠ Stored account` with the old Riot ID and its row counts, a line with the number of matches rows that would go, `Replacing it needs`, and `Dry run: nothing written.` The Lead's read-only check on 2026-12-15 counted 20 player_matches, 1 rank_snapshots and 1 sync_state rows for the old puuid. Stop if the stored Riot ID is not the owner's account.
+- `riot:setup --replace`: ends with `✓ Deleted the stored account, its rows and` the matches count, then `✓ Seeded riot_accounts and sync_state.`
+- `riot:sync --force`: the printed result has `"status": "ok"`. `newMatches` counts Set 19 games among the last 20 and `skippedOtherSet` counts the rest; either can be 0 to 20.
+- `riot:purge --dry-run`: `Active set: 19.` then the counts outside it. Right after the replace both are usually 0 and it prints `Nothing to purge.` Run `pnpm riot:purge` only when the dry run shows rows.
+- Check `/me`: no 400 banner, the sync badge reads "synced", and only Set 19 games are listed. The rank history restarts with one snapshot.
+
 ## Check
 
 - The workflow run is green and its commit adds files under `data/curated/19/`.
@@ -141,5 +159,6 @@ pnpm sync:static --set 18 --allow-set-rollover
 - Same command on both paths. Works only while CommunityDragon still lists Set 18 (it did on 2026-12-15). T037 keeps it unchanged: a run with `--set` and no `--source` always reads CommunityDragon, so after T037 it still loads Set 18 from CommunityDragon.
 - Sets Set 18 active again, re-upserts Set 18 rows, marks items outside the Set 18 pool inactive, and revalidates `static`.
 - Set 19 rows stay with `is_active = false`. That is harmless: comps are read through the active set.
+- After a rollback to Set 18, the sync stores only Set 18 games again. Do not run `pnpm riot:purge` while Set 18 is active: it would delete the stored Set 19 matches.
 - Afterwards, if CommunityDragon has Set 19, the daily job fails at `sync:static` with `Set rollover refused`, which is the intended alarm. If CommunityDragon still tops out at Set 18 (path T037 rollback), the daily job keeps running and writes Set 19 data: `sync:static` refreshes Set 18 and passes, `sync:meta --seed` writes Set 19 tier lists and comps to Supabase with Set 19 augments from MetaTFT, and `sync:bis` and `sync:openers` write `data/curated/19/` (they pick the highest stored set), which the job commits to `main`. This comes from reading the code; it was not run. So right after a path T037 rollback the owner disables the workflow (GitHub, Actions, "Sync static, meta, BIS, and openers", Disable workflow) and enables it again only when going forward to Set 19 again.
 - Unverified: whether the `static` revalidation alone clears Set 19 comps from cached `/comps` and `/tiers`. Check the pages after a rollback.

@@ -25,6 +25,21 @@ Newest entry first. One entry per finished task, in this template — **every fi
 
 ---
 
+## Task T038: Re-key the Riot account and keep only active-set matches
+* **AGY-Task:** T038
+* **Date:** 2026-12-15
+* **Roadmap:** none (team task T038, phase-001-set-19-rollover; row in docs/audit/task-ledger.md)
+* **Scope:** The new permanent Riot key belongs to another Riot app, so the stored puuid fails with "Unexpected status 400". Replace the tracked account with the new puuid, delete the old account's data, and store only matches of the active set.
+* **Changes Delivered:**
+  1. **Housekeeping (`src/lib/sync/housekeeping.ts`, new):** `getActiveSetNumber`, `planAccountReplacement`, `replaceAccount`, `planSetPurge`, `purgeOtherSets`. The foreign keys do not cascade, so the delete order is sync_state, rank_snapshots, player_matches, orphaned matches, then riot_accounts.
+  2. **Sync and backfill filter (`src/lib/sync/sync-service.ts`, `scripts/riot-backfill.ts`):** a match is stored only when its set number equals the active set; others are counted as `skippedOtherSet`; a missing set number is never stored as set 0; no active set is an error. `getTrackedPuuid` throws when `riot_accounts` holds two rows.
+  3. **Scripts:** `pnpm riot:setup --replace` (without it a real run refuses and writes nothing); new `pnpm riot:purge [--dry-run]` (`scripts/riot-purge.ts`, `package.json`).
+  4. **Docs:** README, `docs/runbooks/set-19-rollover.md` (L3), `context/architecture.md`, `AGENTS.md` (riot:purge in the stop-and-ask list).
+  5. **Owner decisions (stop 2a, 2026-12-15, option A for all):** D1 `--replace` guard; D2 skipped other-set matches are not recorded; D3 purge is a separate owner command; D4 the orphan sweep covers all orphans.
+* **Gates:** targeted Vitest 38/38 (red first: 6 failures plus the missing housekeeping module) · typecheck, lint, knip pass · test 648/651, so `pnpm check` exits 1 on the 3 older `patch-consistency` failures (T034) · build 43/43 routes · no script was run
+* **Not done:** no live run of any kind (L3 is the owner's); Set 19 match parsing not verified. The work commit carries the `AGY-Task: T038` trailer.
+* **Deployed:** no
+
 ## Task T037: MetaTFT Static Source for Set 19
 * **AGY-Task:** T037
 * **Date:** 2026-12-15

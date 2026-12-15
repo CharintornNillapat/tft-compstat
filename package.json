@@ -21,6 +21,7 @@
     "riot:setup": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/riot-setup.ts",
     "riot:sync": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/riot-sync.ts",
     "riot:backfill": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/riot-backfill.ts",
+    "riot:purge": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/riot-purge.ts",
     "rederive": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/rederive.ts"
   },
   "dependencies": {

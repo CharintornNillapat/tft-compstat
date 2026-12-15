@@ -3,7 +3,8 @@
  *
  *   pnpm riot:setup                  resolve the Riot ID, run the probes, seed the rows
  *   pnpm riot:setup --dry-run        probe and report only; nothing is written
- *   pnpm riot:setup --fixture        also save a real match as a test fixture
+ *   pnpm riot:setup --replace        also replace a stored account that has another puuid
+ *   pnpm riot:setup --fixture       also save a real match as a test fixture
  *
  * The probes exist because Riot's own docs disagree about the SEA shards: the launch
  * announcement puts TH2 under regional value SEA, the current routing reference lists
@@ -30,6 +31,7 @@ import {
 import { accountRegion, matchRegion, MATCH_REGIONS, type MatchRegion } from "@/lib/riot/routing";
 import { matchSchema } from "@/lib/riot/schemas";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { planAccountReplacement, replaceAccount } from "@/lib/sync/housekeeping";
 import { must } from "./lib/db";
 
 const FIXTURE_PATH = "src/lib/sync/__fixtures__/match.json";
@@ -77,6 +79,8 @@ async function main() {
   const { values } = parseArgs({
     options: {
       "dry-run": { type: "boolean", default: false },
+      /** Delete a stored account with another puuid and track this one (T038). */
+      replace: { type: "boolean", default: false },
       fixture: { type: "boolean", default: false },
       /** How many recent matches to scan when picking the fixture. */
       "fixture-scan": { type: "string" },
@@ -201,13 +205,38 @@ async function main() {
   }
 
   console.log(`\nCalls used: ${client.calls}`);
+
+  // 6. Compare with what is stored. Riot encrypts a puuid per API app, so a key from
+  // another app resolves the same Riot ID to a new puuid, and the stored one then
+  // fails with 400 (T038). Read in the dry run too, so it shows what would go.
+  const db = getSupabaseAdmin();
+  const plan = await planAccountReplacement(db, account.puuid);
+  for (const stale of plan.stale) {
+    console.log(
+      `⚠ Stored account ${stale.riotId} (puuid ${stale.puuid.slice(0, 8)}) is not this puuid: ` +
+        `${stale.playerMatches} player_matches, ${stale.rankSnapshots} rank_snapshots, ${stale.syncState} sync_state rows.`,
+    );
+  }
+  if (plan.stale.length > 0) {
+    console.log(`  ${plan.orphanMatchIds.length} matches rows would have no account left and go too.`);
+  }
+
   if (values["dry-run"]) {
+    if (plan.stale.length > 0) console.log("Replacing it needs `pnpm riot:setup --replace`.");
     console.log("Dry run: nothing written.");
     return;
   }
+  if (plan.stale.length > 0 && !values.replace) {
+    throw new Error(
+      "A different account is stored. Re-run with --replace to delete its data and track this puuid. Nothing was written.",
+    );
+  }
 
-  // 6. Seed the account and its sync state.
-  const db = getSupabaseAdmin();
+  // 7. Replace the old account, then seed this one and its sync state.
+  if (plan.stale.length > 0) {
+    await replaceAccount(db, plan);
+    console.log(`✓ Deleted the stored account, its rows and ${plan.orphanMatchIds.length} matches rows.`);
+  }
   must(
     await db.from("riot_accounts").upsert({
       puuid: account.puuid,

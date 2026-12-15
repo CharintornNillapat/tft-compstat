@@ -17,6 +17,7 @@ import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { must } from "@/lib/supabase/result";
 import type { Database } from "@/lib/supabase/types";
 import { deriveMatch, derivePlayerMatch, type StaticLookup } from "./derive";
+import { getActiveSetNumber } from "./housekeeping";
 
 /**
  * The only path from the app to Riot (architecture §5.3). Every trigger — cron, the
@@ -58,7 +59,7 @@ export type SyncTrigger = "cron" | "manual" | "stale-read";
  */
 export type SyncResult =
   | { status: "skipped"; reason: "locked-or-cooling"; nextAllowedAt: string | null }
-  | { status: "ok"; newMatches: number; calls: number; nextAllowedAt: string }
+  | { status: "ok"; newMatches: number; skippedOtherSet: number; calls: number; nextAllowedAt: string }
   | { status: "rate_limited"; retryAfterS: number; newMatches: number; calls: number; nextAllowedAt: string }
   | { status: "error"; message: string; newMatches: number; calls: number; nextAllowedAt: string };
 
@@ -147,6 +148,7 @@ export async function syncPlayer(
 
   const client = options.client ?? new RiotClient({ apiKey: riotEnv().RIOT_API_KEY, platform: riotEnv().RIOT_PLATFORM });
   let newMatches = 0;
+  let skippedOtherSet = 0;
 
   /** Releases the lock whatever happened; the status is written by the caller. */
   const finish = async (patch: Database["public"]["Tables"]["sync_state"]["Update"]) => {
@@ -162,6 +164,9 @@ export async function syncPlayer(
   try {
     const ids = await getMatchIds(client, puuid, { count: options.count ?? MATCH_PAGE_SIZE });
     const missing = await missingMatchIds(db, ids);
+    // Only the active set is stored (T038). Read only when something is missing, so a
+    // steady-state sync stays at 2 calls. No active set is an error, never a guess.
+    const activeSet = missing.length > 0 ? await getActiveSetNumber(db) : undefined;
     const lookup = missing.length > 0 ? await loadStaticLookup(db) : undefined;
 
     // One match at a time, each committed on its own: a 429 partway through keeps
@@ -169,6 +174,13 @@ export async function syncPlayer(
     for (const matchId of missing) {
       const raw = await getMatchRaw(client, matchId);
       const dto = client.parse(raw, matchSchema, `match ${matchId}`);
+      // Another set's match, or one with no set number, is neither stored nor
+      // relabelled. Nothing records the skip, so it is fetched again on the next
+      // sync until it leaves the id window, and a skip before a set switch heals.
+      if ((dto.info.tft_set_number ?? 0) !== activeSet) {
+        skippedOtherSet++;
+        continue;
+      }
       must(await db.from("matches").upsert(deriveMatch(dto, raw)), "matches");
       must(await db.from("player_matches").upsert(derivePlayerMatch(dto, puuid, lookup!)), "player_matches");
       newMatches++;
@@ -198,7 +210,7 @@ export async function syncPlayer(
       next_allowed_at: nextAllowedAt,
       last_error: null,
     });
-    return { status: "ok", newMatches, calls: client.calls, nextAllowedAt };
+    return { status: "ok", newMatches, skippedOtherSet, calls: client.calls, nextAllowedAt };
   } catch (error) {
     if (error instanceof RateLimited) {
       const nextAllowedAt = new Date(Date.now() + error.retryAfterS * 1000).toISOString();
@@ -217,9 +229,13 @@ export async function syncPlayer(
   }
 }
 
-/** The account the site tracks. Single-user by design (§0). */
+/**
+ * The account the site tracks. Single-user by design (§0): a second row is an error,
+ * never a pick, because `riot:setup --replace` is the only way to change accounts.
+ */
 export async function getTrackedPuuid(db: Db = getSupabaseAdmin()): Promise<string | undefined> {
-  const rows = must(await db.from("riot_accounts").select("puuid").limit(1), "riot_accounts");
+  const rows = must(await db.from("riot_accounts").select("puuid").limit(2), "riot_accounts");
+  if (rows.length > 1) throw new Error("riot_accounts holds more than one account. Run `pnpm riot:setup --replace`.");
   return rows[0]?.puuid;
 }
 

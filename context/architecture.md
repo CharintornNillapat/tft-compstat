@@ -475,7 +475,7 @@ Zero rows returned means the sync is skipped (already running or on cooldown). I
 ### 5.1 Endpoints used
 | Purpose | Endpoint | Host routing | Calls |
 |---|---|---|---|
-| Riot ID → puuid (setup only) | `/riot/account/v1/accounts/by-riot-id/{name}/{tag}` | account region (americas/asia/europe) | 1× ever |
+| Riot ID → puuid (setup only) | `/riot/account/v1/accounts/by-riot-id/{name}/{tag}` | account region (americas/asia/europe) | 1 per setup run |
 | Profile icon/level | `/tft/summoner/v1/summoners/by-puuid/{puuid}` | platform (na1, th2…) | ≤1/day |
 | Recent match IDs | `/tft/match/v1/matches/by-puuid/{puuid}/ids?start=0&count=20` | match region (americas/asia/europe/sea) | 1/sync |
 | Match detail | `/tft/match/v1/matches/{matchId}` | match region | only **new** IDs |
@@ -491,7 +491,7 @@ Zero rows returned means the sync is skipped (already running or on cooldown). I
 ### 5.2 Rate-limit safety (defense in depth)
 | Layer | Mechanism | Guarantee |
 |---|---|---|
-| 1. Cache-first | Match details are immutable, so an ID already in `matches` is never refetched | Steady state is **2 calls per sync** (ids + league) |
+| 1. Cache-first | Match details are immutable, so an ID already in `matches` is never refetched. A match of another set than the active one is not stored, so it is fetched again on each sync until it leaves the 20-id window (T038) | Steady state is **2 calls per sync** (ids + league), plus 1 per other-set match still in the window |
 | 2. Per-sync budget | Hard cap of **25 calls per sync run**; new matches capped at 20 | One sync can never exceed 25 |
 | 3. Global gate | `acquire_sync_lock` + `next_allowed_at = now() + 120s` cooldown | At most one sync per 2 min across all Vercel instances, so **≤25 calls per 2 min** (limit is 100) |
 | 4. In-process limiter | Dual sliding window at conservative budgets (**15/1s, 80/120s**), concurrency 3 | Spike-safe even inside one run (limit is 20/1s) |
@@ -509,8 +509,10 @@ syncPlayer(puuid, trigger: 'cron' | 'manual' | 'stale-read'):
   try
     ids     = GET match ids (count=20)          # 1 call
     missing = ids − (select match_id from matches where match_id = any(ids))
+    active  = id of the one tft_sets row with is_active    # only if missing is non-empty; none → error
     for id in missing (limiter, concurrency 3):
       dto = GET match(id) → Zod-parse subset (passthrough keeps raw)
+      if (dto.info.tft_set_number ?? 0) ≠ active: skippedOtherSet++, store nothing   # T038
       tx: upsert matches(raw) + player_matches(derive(dto, puuid))
     league = GET league by puuid → insert rank_snapshot if tier/LP changed   # 1 call
     if trigger='cron': GET summoner → update riot_accounts               # ≤1 call/day
@@ -526,9 +528,11 @@ syncPlayer(puuid, trigger: 'cron' | 'manual' | 'stale-read'):
 - `GET /api/cron/sync` runs daily through Vercel Cron and requires `Authorization: Bearer ${CRON_SECRET}`.
 - `refreshMyMatches()` is a Server Action behind the dashboard's refresh button. It's public, but the cooldown bounds it, and the UI shows a countdown.
 - Stale-on-read: when `/me` loads and `last_success_at` is more than 10 min old, it schedules a sync with `after()`. The page renders cached data immediately.
-- `scripts/riot-backfill.ts` runs locally with the same client and limiter and uses `start` offsets for deeper history.
+- `scripts/riot-backfill.ts` runs locally with the same client and limiter and uses `start` offsets for deeper history. It stores only active-set matches too.
 
 A typical sync is ~2–22 calls and ~2–4 s, well inside Vercel function limits.
+
+**Account and set housekeeping (T038).** `src/lib/sync/housekeeping.ts` holds the rules. `getActiveSetNumber` reads the one `tft_sets` row with `is_active = true`; the sync and the backfill store a match only when its `tft_set_number` equals it, a missing set number is never stored as set 0, and no active set ends the sync with an error. Riot encrypts a puuid per API app, so a key from a new app gives the same Riot ID a new puuid: `pnpm riot:setup --replace` deletes the old account's `sync_state`, `rank_snapshots` and `player_matches` (none of these foreign keys cascade), every `matches` row no remaining account references, then the old `riot_accounts` row, and seeds the new one; without `--replace` a real run refuses. `getTrackedPuuid` throws on a second `riot_accounts` row instead of picking one. `pnpm riot:purge` deletes stored matches of other sets once after a set switch; `rank_snapshots` has no set column and stays.
 
 ---
 

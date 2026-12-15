@@ -19,6 +19,7 @@ import { matchSchema } from "@/lib/riot/schemas";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { deriveMatch, derivePlayerMatch } from "@/lib/sync/derive";
 import { getTrackedPuuid, loadStaticLookup } from "@/lib/sync/sync-service";
+import { getActiveSetNumber } from "@/lib/sync/housekeeping";
 import { must } from "./lib/db";
 
 /** Riot caps a single ids request at 100. */
@@ -65,18 +66,25 @@ async function main() {
   }
 
   const lookup = await loadStaticLookup(db);
+  const activeSet = await getActiveSetNumber(db);
   let written = 0;
+  let skipped = 0;
   for (const matchId of missing) {
     const raw = await getMatchRaw(client, matchId);
     const dto = client.parse(raw, matchSchema, `match ${matchId}`);
+    // Only the active set is stored (T038); another set's match is left out, not relabelled.
+    if ((dto.info.tft_set_number ?? 0) !== activeSet) {
+      skipped++;
+      continue;
+    }
     // One match per commit, as in the sync, so an interruption keeps what it fetched.
     must(await db.from("matches").upsert(deriveMatch(dto, raw)), "matches");
     must(await db.from("player_matches").upsert(derivePlayerMatch(dto, puuid, lookup)), "player_matches");
     written++;
-    if (written % 10 === 0) console.log(`  ${written}/${missing.length}…`);
+    if (written % 10 === 0) console.log(`  ${written}/${missing.length}`);
   }
 
-  console.log(`Stored ${written} matches in ${client.calls} calls.`);
+  console.log(`Stored ${written} matches of set ${activeSet} and skipped ${skipped} of other sets in ${client.calls} calls.`);
 }
 
 main().catch((error: unknown) => {
