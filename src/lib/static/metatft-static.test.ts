@@ -138,4 +138,20 @@ describe("metatftAugmentInfo", () => {
     expect(info.get("DA_LoadedDice")).toMatchObject({ rarity: "Silver", iconUrl: null });
     expect(info.get("DA_MadeUp")).toMatchObject({ rarity: undefined });
   });
+
+  it("percent-encodes a + in a Data Dragon file name", () => {
+    const lookup = copy();
+    lookup.augments.push({ apiName: "DA_AllThatShimmers+", name: "All That Shimmers+", rarity: "Gold" });
+    const augments = {
+      ...DDRAGON_16_24_1.augments,
+      data: {
+        ...DDRAGON_16_24_1.augments.data,
+        "DA_AllThatShimmers+": { id: "DA_AllThatShimmers+", image: { full: "DA_AllThatShimmers+.png" } },
+      },
+    };
+    const info = metatftAugmentInfo(lookup, augments, "16.24.1");
+    expect(info.get("DA_AllThatShimmers+")?.iconUrl).toBe(
+      "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_AllThatShimmers%2B.png",
+    );
+  });
 });

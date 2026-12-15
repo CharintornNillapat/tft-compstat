@@ -27,12 +27,14 @@ export type References = {
   components: Map<string, string[]>;
   /** Game-data version by set id, for a generated file that has no patch of its own. */
   setPatches: Map<number, string>;
+  /** The set `tft_sets.is_active` marks; a unique index allows one at most. */
+  activeSetId: number | undefined;
 };
 
 export async function loadReferences(): Promise<References> {
   const db = getSupabaseAdmin();
   const [sets, champions, items, traits] = await Promise.all([
-    selectAll((from, to) => db.from("tft_sets").select("id, patch").order("id").range(from, to), "tft_sets"),
+    selectAll((from, to) => db.from("tft_sets").select("id, patch, is_active").order("id").range(from, to), "tft_sets"),
     selectAll(
       (from, to) =>
         db
@@ -63,5 +65,6 @@ export async function loadReferences(): Promise<References> {
     costs: new Map(champions.map((c) => [c.api_name, c.cost])),
     components: new Map(items.map((i) => [i.api_name, i.components])),
     setPatches: new Map(sets.flatMap((s) => (s.patch ? [[s.id, s.patch] as const] : []))),
+    activeSetId: sets.find((s) => s.is_active)?.id,
   };
 }

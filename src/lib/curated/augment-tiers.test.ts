@@ -27,6 +27,27 @@ describe("parseAugmentTiers", () => {
     });
   });
 
+  it("accepts an upgraded augment's trailing + in api_name and in comp picks", () => {
+    const { tiers, issues } = parseAugmentTiers(
+      FILE,
+      fileWith(
+        augment("DA_One") + augment("DA_One+") + augment("DA_Two") + augment("DA_Three"),
+        "  draven-fast-9:\n    augments: [DA_One+, DA_One, DA_Two, DA_Three]\n",
+      ),
+    );
+    expect(issues.map(formatIssue)).toEqual([]);
+    expect(tiers?.augments.map((a) => a.apiName)).toContain("DA_One+");
+  });
+
+  it("rejects a + that is not at the end, or more than three", () => {
+    const text = fileWith(augment("DA_On+e") + augment("DA_One++++"));
+    const issues = issuesOf(text);
+    expect(issues).toHaveLength(2);
+    for (const issue of issues) {
+      expect(issue).toContain("must be an augment api_name like DA_PandorasBench or DA_AllThatShimmers+");
+    }
+  });
+
   it("rejects an unknown rarity and a non-CommunityDragon icon, with line numbers", () => {
     const text = fileWith(
       "  - api_name: DA_One\n    name: One\n    rarity: Bronze\n    tier: S\n    icon_url: https://cdn.metatft.com/file/one.png\n",

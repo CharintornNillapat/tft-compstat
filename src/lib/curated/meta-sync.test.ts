@@ -11,6 +11,7 @@ import {
   groupByTier,
   rankRows,
   readExistingTierList,
+  resolveFeedRows,
   tierCuts,
   tierListFingerprint,
   tierListSlug,
@@ -284,5 +285,63 @@ describe("tierListSlug", () => {
   it("names a list after its kind and patch", () => {
     expect(tierListSlug("champion", "18.2")).toBe("champions-18.2");
     expect(tierListSlug("item", "18.2")).toBe("items-18.2");
+  });
+});
+
+describe("resolveFeedRows", () => {
+  const row = (apiName: string): MetaRow => ({ apiName, places: [1, 1, 1, 1, 1, 1, 1, 1] });
+  const stored = (...names: string[]) => new Map(names.map((name) => [name, true]));
+  const keepAll = () => true;
+
+  it("never corrects onto a unit the feed already lists", () => {
+    const result = resolveFeedRows([row("DA_Sona19"), row("DA_Leona19")], stored("DA_Leona19"), keepAll);
+    expect(result.rows.map((r) => r.apiName)).toEqual(["DA_Leona19"]);
+    expect(result.unknown).toEqual(["DA_Sona19"]);
+    expect(result.corrected).toEqual([]);
+  });
+
+  it("makes no edit-distance guess", () => {
+    const result = resolveFeedRows([row("DA_Sona19")], stored("DA_Leona19"), keepAll);
+    expect(result.rows).toEqual([]);
+    expect(result.unknown).toEqual(["DA_Sona19"]);
+  });
+
+  it("corrects a case or punctuation change when exactly one stored name matches", () => {
+    const result = resolveFeedRows([row("da_18_ashe")], stored("DA_18_Ashe", "DA_18_Sivir"), keepAll);
+    expect(result.rows.map((r) => r.apiName)).toEqual(["DA_18_Ashe"]);
+    expect(result.corrected).toEqual([{ from: "da_18_ashe", to: "DA_18_Ashe" }]);
+  });
+
+  it("reports a name two stored names share a key with", () => {
+    const result = resolveFeedRows([row("da18ashe")], stored("DA_18_Ashe", "DA18_Ashe"), keepAll);
+    expect(result.rows).toEqual([]);
+    expect(result.unknown).toEqual(["da18ashe"]);
+  });
+
+  it("never corrects two feed names onto one api name", () => {
+    const result = resolveFeedRows([row("da_18_ashe"), row("DA-18-Ashe")], stored("DA_18_Ashe"), keepAll);
+    expect(result.rows).toHaveLength(1);
+    expect(result.corrected).toEqual([{ from: "da_18_ashe", to: "DA_18_Ashe" }]);
+    expect(result.unknown).toEqual(["DA-18-Ashe"]);
+  });
+
+  it("skips units the static tables do not store, in feed order, without throwing", () => {
+    const result = resolveFeedRows(
+      [row("DA_BaronNashor19"), row("DA_Ahri19"), row("TFT19_Seraphine")],
+      stored("DA_Ahri19"),
+      keepAll,
+    );
+    expect(result.rows.map((r) => r.apiName)).toEqual(["DA_Ahri19"]);
+    expect(result.unknown).toEqual(["DA_BaronNashor19", "TFT19_Seraphine"]);
+  });
+
+  it("counts a resolved row the keep rule drops as excluded", () => {
+    const result = resolveFeedRows(
+      [row("DA_18_Ashe"), row("TFT17_Jinx")],
+      stored("DA_18_Ashe", "TFT17_Jinx"),
+      (apiName) => apiName === "DA_18_Ashe",
+    );
+    expect(result.excluded).toBe(1);
+    expect(result.rows.map((r) => r.apiName)).toEqual(["DA_18_Ashe"]);
   });
 });

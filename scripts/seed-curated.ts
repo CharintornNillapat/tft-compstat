@@ -32,6 +32,7 @@ import {
 import {
   checkCompSet,
   checkTierListSet,
+  currentListsForActiveSet,
   formatIssue,
   validateComp,
   validateTierList,
@@ -219,7 +220,7 @@ async function main() {
     return;
   }
 
-  const { setIds, index } = await loadReferences();
+  const { setIds, index, activeSetId } = await loadReferences();
   const issues: SeedIssue[] = [];
   const missingSet = (file: string, setId: number) => {
     if (setIds.has(setId)) return false;
@@ -227,13 +228,16 @@ async function main() {
     return true;
   };
 
-  const lists: SeedTierList[] = [];
+  const parsedLists: SeedTierList[] = [];
   for (const { file, setId, kind } of tierFiles) {
     if (missingSet(file, setId)) continue;
     const result = validateTierList({ file, text: await readFile(file, "utf8"), setId, kind, index });
     issues.push(...result.issues);
-    if (result.list) lists.push(result.list);
+    if (result.list) parsedLists.push(result.list);
   }
+  // Only the active set's lists can be the site's current list.
+  const { lists, notes: currentNotes } = currentListsForActiveSet(parsedLists, activeSetId);
+  for (const note of currentNotes) console.log(note);
   issues.push(...checkTierListSet(lists));
 
   const comps: SeedComp[] = [];

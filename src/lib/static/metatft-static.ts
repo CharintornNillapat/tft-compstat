@@ -33,8 +33,12 @@ const ITEM_TAG_KINDS: readonly (readonly [tag: string, kind: ItemKind])[] = [
 
 type DdragonGroup = "tft-champion" | "tft-trait" | "tft-item" | "tft-augment";
 
+/**
+ * The file name is percent-encoded: the CDN reads a raw "+" as a space and answers 403
+ * (`DA_AllThatShimmers+.png`, checked 2026-12-15), while `%2B` loads.
+ */
 export function ddragonIconUrl(version: string, group: DdragonGroup, file: string): string {
-  return `https://ddragon.leagueoflegends.com/cdn/${version}/img/${group}/${file}`;
+  return `https://ddragon.leagueoflegends.com/cdn/${version}/img/${group}/${encodeURIComponent(file)}`;
 }
 
 const ddragonFileSchema = z.object({ data: z.record(z.string(), z.unknown()) });

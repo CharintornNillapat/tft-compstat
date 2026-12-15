@@ -60,6 +60,15 @@ const apiName = z
 
 const apiNameList = z.array(apiName, { error: "must be a list of api_names, e.g. [DA_18_Ashe, DA_18_Sivir]" });
 
+/**
+ * Augments only: Riot names an upgraded augment with a trailing "+" (`DA_AllThatShimmers+`
+ * next to `DA_AllThatShimmers`), so up to three are allowed at the end. Champion and item
+ * names keep the stricter rule above: they reach the DB and URL search params.
+ */
+const augmentApiName = z
+  .string({ error: "must be an augment api_name string" })
+  .regex(/^[A-Za-z0-9_]+\+{0,3}$/, "must be an augment api_name like DA_PandorasBench or DA_AllThatShimmers+");
+
 const patch = z
   .string({
     error: (issue) =>
@@ -341,7 +350,7 @@ const iconUrl = z
   );
 
 export const augmentSchema = z.strictObject({
-  api_name: apiName,
+  api_name: augmentApiName,
   name: z.string().trim().min(1, "must not be empty"),
   rarity: z.enum(AUGMENT_RARITIES, {
     error: (issue) =>
@@ -368,7 +377,7 @@ export const augmentTiersFileSchema = z.strictObject({
         /** The guide the grades came from. */
         source: z.string().trim().min(1).optional(),
         augments: z
-          .array(apiName, { error: "must be a list of augment api_names" })
+          .array(augmentApiName, { error: "must be a list of augment api_names" })
           .min(COMP_AUGMENTS.min, `needs at least ${COMP_AUGMENTS.min} augments`)
           .max(COMP_AUGMENTS.max, `holds at most ${COMP_AUGMENTS.max} augments`),
       }),

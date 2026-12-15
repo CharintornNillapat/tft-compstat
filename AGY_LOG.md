@@ -25,6 +25,21 @@ Newest entry first. One entry per finished task, in this template — **every fi
 
 ---
 
+## Task T039: sync:meta resolver, augment "+" names, current list follows the active set
+* **AGY-Task:** T039
+* **Date:** 2026-12-15
+* **Roadmap:** none (team task T039, phase-002-set-19-only; row in docs/audit/task-ledger.md)
+* **Scope:** Make runbook step L2 (`sync:meta --seed`) pass on Set 19: stop the feed resolver from turning `DA_Sona19` into `DA_Leona19`, accept a trailing `+` in augment api names, and stop two lists both saying `current: true` from refusing the seed.
+* **Changes Delivered:**
+  1. **Resolver (`src/lib/curated/meta-sync.ts`, `scripts/sync-meta.ts`):** the feed row resolver moved into `meta-sync.ts` as `resolveFeedRows` so Vitest can test it. A feed name is corrected only for a case or punctuation change, never onto a name the feed lists or another correction already used. No edit-distance or display-name guess. Unknown names are skipped with a note.
+  2. **Augment names (`src/lib/curated/schemas.ts`, `src/lib/static/metatft-static.ts`):** augment api names follow `^[A-Za-z0-9_]+\+{0,3}$` (champions and items keep the old rule). Data Dragon icon file names are percent-encoded (`%2B`), because a raw `+` gets a 403.
+  3. **Current list (`src/lib/curated/validate.ts`, `scripts/seed-curated.ts`, `scripts/lib/references.ts`):** `seed:curated` reads the active set (`tft_sets.is_active`). A `current: true` list in another set's folder is seeded as not current, with a printed note. With no active set the flags stay as written.
+  4. **Docs:** `docs/runbooks/set-19-rollover.md` (what to expect in L2), `context/architecture.md`.
+  5. **Owner decisions (stop 2a, 2026-12-15, option A for all):** D1 name correction rule; D2 augment-only api name rule; D3 active-set current rule; D4 rehearsal in a throwaway copy outside the repo.
+* **Gates:** targeted Vitest red first (14 failed, 111 passed of 125), then 125/125 · typecheck and lint pass · test 663/666, so `pnpm check` exits 1 on the 3 older `patch-consistency` failures (T034) · knip passes · build 43/43 routes · `sync:meta --dry-run` and `sync:static --dry-run` as the spec says (no `DA_Sona19` resolve line, `DA_Sona19` skipped as unknown) · D4 rehearsal, all 4 steps exit 0 (`sync:meta` without `--seed` wrote into the copy only, `seed:curated`, `sync:bis`, `sync:openers` with `--dry-run`; the two Set 18 lists seeded as not current).
+* **Not done:** the owner's live L2 rerun (`sync:meta --seed`) and a real BIS and openers run; no live write of any kind. Patch label numbers stay with T034. The work commit carries the `AGY-Task: T039` trailer.
+* **Deployed:** no
+
 ## Task T038: Re-key the Riot account and keep only active-set matches
 * **AGY-Task:** T038
 * **Date:** 2026-12-15

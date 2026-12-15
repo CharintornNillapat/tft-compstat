@@ -444,7 +444,7 @@ Zero rows returned means the sync is skipped (already running or on cooldown). I
 - Used only for a set listed in `METATFT_STATIC_SETS` (`src/lib/static/sources.ts`, 19 since T037) while CommunityDragon does not list it. Explicit runs choose it with `--set N --source metatft`; an explicit `--set` without `--source` always reads CommunityDragon. The daily run (no `--set`) refreshes the active set from MetaTFT when the active set is on the list and CommunityDragon's newest set is older; it never passes `--allow-set-rollover`, and no rollover happens because the target is the active set.
 - When CommunityDragon starts listing a set that is still on the list, the daily run stops with `Set N is active and cleared for MetaTFT static data, but CommunityDragon <version> now lists it.` Switching back is an attended team task: compare the two dry runs, then remove the set from the list.
 - Reads `https://data.metatft.com/lookups/TFTSet<N>_latest_en_us.json`: shop units of cost 1 to 5 (other forms and instruments are left out), traits with MetaTFT's style codes (1 bronze, 3 silver, 4 gold, 5 prismatic, 6 unique), every item with its kind from readable tags, Team Planner ids from `codeValue`, ability and item text labelled with `_metadata.patch` ("pbe"). Trait descriptions and effects stay empty: MetaTFT's sparse curve tables do not give reliable numbers.
-- Icons come from Riot Data Dragon (`https://ddragon.leagueoflegends.com/cdn/<version>/img/<group>/<file>`); `tft_sets.patch` stores that Data Dragon version. A missing icon stays null with one warning.
+- Icons come from Riot Data Dragon (`https://ddragon.leagueoflegends.com/cdn/<version>/img/<group>/<file>`); `tft_sets.patch` stores that Data Dragon version. A missing icon stays null with one warning. File names are percent-encoded: the CDN answers 403 for a raw "+" (`DA_AllThatShimmers+.png`) and 200 for `%2B` (T039).
 - Every MetaTFT run is cross-checked against TFT Academy's public API (`better_champions`, `better_traits`, `better_items`, filtered to the set): champion pool, costs, traits, Team Planner ids, trait pool, breakpoints, typed kinds, and shared items' kind, components and emblem trait. A mismatch stops the run before the rollover guard and writes nothing. Items only one side lists, untyped traits and traits with no breakpoints are printed as notes. Nothing from TFT Academy is stored. If TFT Academy cannot be read, a first load or flip stops and a refresh of the active set warns.
 - Writes, the rollover guard and the revalidation are the same code as the CommunityDragon path.
 
@@ -689,7 +689,7 @@ guide: |                      # optional markdown; raw HTML is not rendered
 slug: champions-18.2          # unique across files; lowercase, "-" or "."
 kind: champion                # must match the file name
 patch: "18.2"                 # TFT patch label, quoted (unquoted 18.10 would be the number 18.1)
-current: true                 # the list the site shows; at most one per kind across all files
+current: true                 # the list the site shows; one per kind, and only the active set's counts
 title: Champion tier list     # optional (this is the default)
 summary: What changed.        # optional, shown above the list (→ tier_lists.notes)
 tiers:                        # S/A/B/C, all optional; list order = display order
@@ -747,7 +747,7 @@ comp has one — a stage-2 board you would not open on does not need a row.
 3. Check every `api_name` against the static tables. Champions must belong to the folder's set; items may be any stored item.
    - Every issue is collected and printed as `file:line:col  yaml.path: message`, with a "Did you mean …?" drawn from api names and display names.
    - Any issue aborts the whole run before anything is written.
-   - Cross-file rules: slugs are unique, and each kind has at most one `current: true`.
+   - Cross-file rules: slugs are unique, and each kind has at most one `current: true`. Only the active set's (`tft_sets.is_active`) flags count: a `current: true` in another set's folder is seeded as not current and printed as a note, so a set switch needs no hand edit of the old files (T039).
 4. Write each list. supabase-js has no transactions, so every step is a single atomic statement that never leaves a list empty:
    - Upsert `tier_lists` by slug.
    - Upsert the entries on `(tier_list_id, champion_api_name | item_api_name)`. This updates tier, position and note in place.
@@ -820,9 +820,12 @@ sample. That default rates 89 items, against the 22 the hand-written sample list
 reported and skipped rather than rated on noise.
 
 **Guardrails.**
-- Names are resolved against `champions` / `items` first. An exact match wins; a near
-  miss goes through the same `suggestApiNames` that powers the seed's "Did you mean …?",
-  and is accepted **only when it is unambiguous**. Anything else is reported and skipped.
+- Names are resolved against `champions` / `items` first (`resolveFeedRows`). An exact match
+  wins; a name that differs from exactly one stored api name in case or punctuation only is
+  corrected, but never onto a name the feed lists itself. There is no display-name or
+  edit-distance guess: on Set 19 that guess turned MetaTFT's `DA_Sona19` (a cost 7 unit the
+  static tables do not store) into `DA_Leona19` and rated Leona twice (T039). Anything else is
+  reported and skipped.
 - The generated text is run through `validateTierList` — the same function
   `seed:curated` runs — *before* either file is written. Any issue aborts the whole run
   with `file:line:col` and leaves both files untouched.
@@ -1066,7 +1069,7 @@ the `next.config.ts` remote pattern, a comp may only pick listed augments, and n
 twice. `parseAugmentTiers` — the function the site runs at build — checks the text before anything
 is written, and the file is rewritten only when `augmentTiersFingerprint` (everything but `source`,
 which quotes MetaTFT's update time) changes. `--no-augments` skips it; under `--no-comps` the picks
-already in the file are carried over while every pick is still listed.
+already in the file are carried over while every pick is still listed. Augment api names may end in up to three "+" (`DA_AllThatShimmers+`, Riot's upgraded variant next to `DA_AllThatShimmers`); champion and item names may not (T039).
 
 ```yaml
 # data/curated/<setId>/augment-tiers.yaml   (GENERATED by pnpm sync:meta)

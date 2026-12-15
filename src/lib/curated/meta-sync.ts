@@ -28,6 +28,65 @@ export type RankedEntry = { apiName: string; tier: TierRank; avgPlace: number; g
 /** A row dropped for too small a sample to rate. */
 export type ThinRow = { apiName: string; games: number };
 
+/** What `resolveFeedRows` did with the feed's names. */
+export type Resolution = {
+  rows: MetaRow[];
+  /** Feed name to api name, where the two differed in case or punctuation only. Printed so a rename is visible. */
+  corrected: { from: string; to: string }[];
+  /** Feed rows with no safe match in the static tables, in feed order. */
+  unknown: string[];
+  /** Rows that resolved but are deliberately not rated (wrong set, summon, wrong kind). */
+  excluded: number;
+};
+
+/** Lowercase letters and digits only: `DA_18_Ashe` and `da-18-ashe` share a key. */
+const nameKey = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+/**
+ * Feed names to `api_name`s, dropping anything a tier list has no business listing.
+ * An exact match wins. Otherwise a name is corrected only when exactly one stored api
+ * name has the same letters and digits, and that name is neither a feed row itself nor
+ * already taken by another correction. No display-name or edit-distance guess: MetaTFT's
+ * `DA_Sona19` (a unit the static tables do not store) is two letters from `DA_Leona19`,
+ * and guessing there rated Leona twice. Anything else is reported and skipped.
+ */
+export function resolveFeedRows(
+  rows: readonly MetaRow[],
+  candidates: ReadonlyMap<string, unknown>,
+  keep: (apiName: string) => boolean,
+): Resolution {
+  const listed = new Set(rows.map((row) => row.apiName));
+  const byKey = new Map<string, string[]>();
+  for (const apiName of candidates.keys()) {
+    const key = nameKey(apiName);
+    byKey.set(key, [...(byKey.get(key) ?? []), apiName]);
+  }
+
+  const resolved: MetaRow[] = [];
+  const corrected: Resolution["corrected"] = [];
+  const unknown: string[] = [];
+  let excluded = 0;
+  for (const row of rows) {
+    let apiName = row.apiName;
+    if (!candidates.has(apiName)) {
+      const matches = byKey.get(nameKey(apiName)) ?? [];
+      const match = matches.length === 1 ? matches[0]! : undefined;
+      if (match === undefined || listed.has(match) || corrected.some((entry) => entry.to === match)) {
+        unknown.push(row.apiName);
+        continue;
+      }
+      apiName = match;
+      corrected.push({ from: row.apiName, to: apiName });
+    }
+    if (!keep(apiName)) {
+      excluded++;
+      continue;
+    }
+    resolved.push({ apiName, places: row.places });
+  }
+  return { rows: resolved, corrected, unknown, excluded };
+}
+
 /**
  * Percentile bands, best first: a rated list is cut by *rank*, not by an absolute
  * average. Champions bunch tightly around 4.5 while items spread much wider, so one

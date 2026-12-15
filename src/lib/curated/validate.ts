@@ -256,6 +256,25 @@ export function validateTierList(input: {
   };
 }
 
+/**
+ * The site shows one current list per kind, and it must be the active set's. A
+ * `current: true` in another set's folder (Set 18's files after the switch to Set 19)
+ * is seeded as not current and reported, so a set switch needs no hand edit of the old
+ * files. With no active set the flags stay as written.
+ */
+export function currentListsForActiveSet(
+  lists: readonly SeedTierList[],
+  activeSetId: number | undefined,
+): { lists: SeedTierList[]; notes: string[] } {
+  const notes: string[] = [];
+  const result = lists.map((list) => {
+    if (!list.isCurrent || activeSetId === undefined || list.setId === activeSetId) return list;
+    notes.push(`${list.file}: says current: true, but set ${activeSetId} is active, so it is seeded as not current.`);
+    return { ...list, isCurrent: false };
+  });
+  return { lists: result, notes };
+}
+
 /** Checks across files: slugs are unique and each kind has at most one current list. */
 export function checkTierListSet(lists: readonly SeedTierList[]): SeedIssue[] {
   const issues: SeedIssue[] = [];
