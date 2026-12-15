@@ -4,7 +4,7 @@
 # below validates against), then `pnpm sync:meta --seed` (tier lists + comps, then
 # seed:curated into Supabase, plus augment-tiers.yaml), `pnpm sync:bis`
 # (champion-bis.yaml), and `pnpm sync:openers` (openers.yaml).
-# If that changed anything under data/curated/, `pnpm build` must pass against the new files
+# If that changed, added or deleted anything under data/curated/, `pnpm build` must pass against the new files
 # before they are committed — a generated file the site can't prerender fails the job instead
 # of landing on main. The push that follows is what redeploys Vercel, which is how the build-time
 # files (augment-tiers.yaml, champion-bis.yaml, openers.yaml) reach the site.
@@ -90,13 +90,19 @@ jobs:
       - name: Sync stage-2 openers
         run: pnpm sync:openers
 
+      # `git status`, not `git diff`: a file the sync creates (a new set folder, a new comp) is
+      # untracked, and `git diff` never lists untracked files. That is how run 49535387233
+      # wrote data/curated/19/ and committed none of it (T040).
       - name: Check for changes
         id: diff
         run: |
-          if git diff --quiet -- data/curated; then
+          changes=$(git status --porcelain --untracked-files=all -- data/curated)
+          if [ -z "$changes" ]; then
             echo "data/curated is unchanged; nothing to build or commit."
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
+            echo "data/curated changed:"
+            echo "$changes"
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
