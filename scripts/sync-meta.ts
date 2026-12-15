@@ -96,6 +96,8 @@ import {
 } from "@/lib/curated/validate";
 import { CDRAGON_ORIGIN, cdragonAssetUrl, cleanItemName } from "@/lib/static/cdragon";
 import { AUGMENT_RARITIES, ITEM_KINDS, TIER_RANKS, type CompStyle, type TierRank } from "@/lib/static/game";
+import { metatftAugmentInfo } from "@/lib/static/metatft-static";
+import { augmentSource } from "@/lib/static/sources";
 import { augmentText } from "@/lib/static/trait-text";
 import {
   COMPS_ORIGIN,
@@ -113,6 +115,7 @@ import {
   type CompDetails,
 } from "./lib/meta-feed";
 import { loadReferences, type References } from "./lib/references";
+import { fetchDdragon, fetchMetatftLookup } from "./lib/static-sources";
 
 const CURATED_DIR = "data/curated";
 
@@ -924,6 +927,16 @@ async function fetchCdragonAugments(setId: number, version: string): Promise<Map
   return info;
 }
 
+/** The same from MetaTFT's lookup with Data Dragon icons, for a set CommunityDragon lacks. */
+async function fetchMetatftAugments(setId: number, version: string): Promise<Map<string, AugmentInfo>> {
+  const [lookup, { files }] = await Promise.all([fetchMetatftLookup(setId), fetchDdragon(["tft-augments.json"], version)]);
+  const info = metatftAugmentInfo(lookup, files["tft-augments.json"], version);
+  if (info.size === 0) throw new Error(`MetaTFT's set ${setId} lookup lists no augments.`);
+  const iconed = [...info.values()].filter((augment) => augment.iconUrl !== null).length;
+  console.log(`Augments for set ${setId} from MetaTFT's lookup (Data Dragon icons for ${iconed} of ${info.size}).`);
+  return info;
+}
+
 type AugmentPlan = {
   file: string;
   text: string;
@@ -947,7 +960,10 @@ async function planAugments(input: {
   const version = input.references.setPatches.get(setId);
   if (!version) throw new Error(`Set ${setId} has no game-data version stored; run pnpm sync:static first.`);
 
-  const [feed, info] = await Promise.all([fetchAugmentTierList(), fetchCdragonAugments(setId, version)]);
+  const [feed, info] = await Promise.all([
+    fetchAugmentTierList(),
+    augmentSource(setId) === "metatft" ? fetchMetatftAugments(setId, version) : fetchCdragonAugments(setId, version),
+  ]);
   if (feed.setId !== setId) {
     throw new Error(`${SOURCE_NAME} augment grades are for set ${feed.setId}, but the tier feeds report set ${setId}.`);
   }
@@ -998,7 +1014,10 @@ async function planAugments(input: {
       `set ${setId} match data carries no augments.`,
     provenance: [
       `Source: ${SOURCE_NAME} ${STAT_ORIGIN}/augments_tiers (grades) and ${COMPS_ORIGIN}/comp_augment_tiers`,
-      `(per comp), updated ${feed.updated.toISOString()}. Names, icons, rarity and text: CommunityDragon ${version}.`,
+      `(per comp), updated ${feed.updated.toISOString()}. ` +
+        (augmentSource(setId) === "metatft"
+          ? `Names and rarity: MetaTFT's set ${setId} lookup. Icons: Data Dragon ${version}. No text.`
+          : `Names, icons, rarity and text: CommunityDragon ${version}.`),
       "Tiers are MetaTFT's S-D grades with D folded into C, not percentile bands: Riot's match data",
       `for set ${setId} carries no augments, so there is no placement to rank them by.`,
       "A comp's picks are its guide's best grades, preferring augments it rates above the other guides",

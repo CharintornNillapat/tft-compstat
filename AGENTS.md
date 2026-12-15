@@ -16,7 +16,7 @@ The single rule file for every agent in this repo (`CLAUDE.md` imports it). It w
 
 - **Stack:** Next.js 16 (App Router, Cache Components), React 19, TypeScript (strict + `noUncheckedIndexedAccess`), Tailwind CSS v4, Zod 4, YAML, Vitest 5, ESLint 9, Knip 6, pnpm 12, Node 24.
 - **Backend / Infra:** Supabase (Postgres + RLS), Vercel (`icn1`, daily Riot cron `/api/cron/sync`), GitHub Actions (`.github/workflows/ci.yml` and daily `sync-meta.yml`).
-- **Data sources:** CommunityDragon (static data), MetaTFT (meta tiers, comps, BIS, augments, tooltips), Riot API (player match sync).
+- **Data sources:** CommunityDragon (static data), MetaTFT (meta tiers, comps, BIS, augments, tooltips; also static data for a set in `METATFT_STATIC_SETS` while CommunityDragon lacks it, cross-checked against TFT Academy, with Riot Data Dragon icons), Riot API (player match sync).
 
 | Path | What it is |
 |---|---|

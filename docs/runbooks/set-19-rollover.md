@@ -11,21 +11,21 @@ The live run needs one working Set 19 static source. Check them in this order an
 | CD | CommunityDragon (the source `scripts/sync-static.ts` uses today) | P1-CD passes |
 | T037 | MetaTFT's Set 19 lookup, cross-checked against TFT Academy (task T037) | T037 is merged to `main` and P1-T037 passes |
 
-Lines marked `<<T037: ...>>` are placeholders that task T037 fills in. Never run a path T037 step while its placeholder is still there, and never guess the command.
+Path T037 commands come from task T037 (spec `workflow/stages/01_spec/output/task-T037-spec.md`). Run a path T037 step only after T037 is merged to `main`, and never guess a command.
 
-On 2026-12-15 neither path was ready: CommunityDragon had no Set 19, and T037 was not written yet.
+On 2026-12-15 neither path was ready: CommunityDragon had no Set 19, and T037 was not merged yet.
 
 ## What the live run does
 
 The live flip (L1) does all of this in one run, on either path:
 
-1. Fetches Set 19 static data from the chosen source. Path CD reads CommunityDragon's `latest` game data plus MetaTFT's Set 19 lookup (trait types and tooltips), as today. <<T037: list every URL the path T037 run fetches, and what the run does when the TFT Academy cross-check disagrees or a value is missing.>>
-2. Sets `tft_sets.is_active = false` on Set 18 and upserts Set 19 with `is_active = true`. There is no way to load Set 19 rows without this flip. <<T037: confirm the flip and the rollover guard work the same on path T037, or describe the difference.>>
+1. Fetches Set 19 static data from the chosen source. Path CD reads CommunityDragon's `latest` game data plus MetaTFT's Set 19 lookup (trait types and tooltips), as today. Path T037 reads CommunityDragon's `latest/content-metadata.json` and `cdragon/tft/en_us.json` only to see which sets it lists, then `https://data.metatft.com/lookups/TFTSet19_latest_en_us.json` (champions, traits, items, ability and item text), `https://ddragon.leagueoflegends.com/api/versions.json` and that version's `data/en_US/tft-champion.json`, `tft-trait.json` and `tft-item.json` (icons), and TFT Academy's `https://api.tftacademy.com/api/collections/better_champions/records?filter=set=19&perPage=500` plus the same query on `better_traits` and `better_items` (a check only; nothing from TFT Academy is stored). A cross-check mismatch stops the run with `Cross-check failed: N mismatches with TFT Academy; nothing written.` If MetaTFT or Data Dragon cannot be read, the run stops and writes nothing. If TFT Academy cannot be read, a first load or flip stops, and a daily refresh of the already active set warns and goes on. A value missing from MetaTFT is never filled in by hand: a missing trait type or icon stays empty, a trait with no breakpoints in the data is stored with none, and each one is listed as a warning or note.
+2. Sets `tft_sets.is_active = false` on Set 18 and upserts Set 19 with `is_active = true`. There is no way to load Set 19 rows without this flip. Path T037 uses the same write code and the same rollover guard, so the flip still needs `--allow-set-rollover`. The one difference: the TFT Academy cross-check runs first, so a mismatch stops the run before the guard.
 3. Upserts Set 19 `traits`, `champions` and `items`.
 4. Marks every item outside the Set 19 pool `is_active = false`.
 5. POSTs the `static` tag to production `/api/revalidate`.
 
-<<T037: add every other table, file or endpoint that path T037 writes to, or write "none".>>
+Path T037 L1 writes nothing else: the same four tables and the same `static` revalidation. From L2 on, `sync:meta` reads Set 19 augment names, rarities and icons from MetaTFT's lookup and Data Dragon (no descriptions) into `data/curated/19/augment-tiers.yaml`, which the job commits to `main`, and the daily `sync:static` step refreshes Set 19 from MetaTFT every day (P4).
 
 Until Set 19 tier lists and comps are seeded, `/comps`, `/tiers` and `/bis` can show empty or mixed pages. That is why step L2 below follows straight away.
 
@@ -47,11 +47,11 @@ pnpm sync:static --set 19 --dry-run
 - Dry run (writes nothing):
 
 ```powershell
-<<T037: exact read-only dry-run command for Set 19 on path T037>>
+pnpm sync:static --set 19 --source metatft --dry-run
 ```
 
-- Ready: <<T037: the expected "ready" output, including the cross-check result and whether the `Set rollover refused` line appears here as on path CD.>>
-- Stop on any missing value or cross-check mismatch that T037 does not list as known and handled (known on 2026-12-15: Beach Pop breakpoints are a placeholder in Riot's data; Lee Sin and Mordekaiser HP differ on TFT Academy only).
+- Ready: a line starting `Static source: MetaTFT TFTSet19 lookup`, then the `Set 19 · Set 19 (TFTSet19)` summary (50 traits and 90 champions on 2026-12-15), then `TFT Academy cross-check: 0 mismatches` with its notes, and last `Set rollover refused: the active set is 18, the live game data is set 19.` with exit code 1. As on path CD, that refusal is expected here: the guard runs before the dry-run exit.
+- Stop on any mismatch, and on any warning or note not listed here. Known on 2026-12-15: 13 traits with no type in MetaTFT (TFT Academy calls them origins; their kind stays empty), Beach Pop and Mystical Instrument with no breakpoints in either source (stored with none; OP.GG's 3/5/7 is not used), no ability text for Viego (`DA_Viego19`: MetaTFT's data does not resolve every value in "Singled Out", so it is stored without ability text), 7 items only MetaTFT lists, 10 items only TFT Academy lists (not stored), and 5 items with no Data Dragon icon. Lee Sin and Mordekaiser HP differ on TFT Academy only; HP is not stored or compared.
 
 ### P2. Read the Set 19 summary
 
@@ -73,15 +73,15 @@ Expect `Dry run: would roll the active set 18 over to 19.` and exit code 0.
 Path T037:
 
 ```powershell
-<<T037: exact rehearsal command that shows the flip and writes nothing>>
+pnpm sync:static --set 19 --source metatft --dry-run --allow-set-rollover
 ```
 
-Expect <<T037: expected output and exit code>>.
+Expect the same source line, summary and cross-check result as P1-T037, then `Dry run: would roll the active set 18 over to 19.` and exit code 0.
 
 ### P4. The daily job survives the flip
 
-- Path CD: nothing to check. Once CommunityDragon's newest set is 19 and Set 19 is active, the daily `pnpm sync:static` step passes.
-- Path T037: <<T037: how the daily `sync-meta.yml` step `pnpm sync:static` (no `--set`) passes while Set 19 is active and CommunityDragon still tops out at Set 18. Today that step would throw `Set rollover refused: the active set is 19, the live game data is set 18.` and L2 would fail at its first step. Never answer this by adding `--allow-set-rollover` to the daily job.>> Do not open the live window on path T037 until this is filled in.
+- Path CD: once CommunityDragon's newest set is 19 and Set 19 is active, the daily `pnpm sync:static` step passes. If T037 is merged, that is true only after the team removes 19 from `METATFT_STATIC_SETS` in `src/lib/static/sources.ts`; while 19 is listed there, the daily step stops with a line starting `Set 19 is active and cleared for MetaTFT static data`. Ask the team for that change before L1 on path CD.
+- Path T037: the daily run (no `--set`) refreshes the active set from MetaTFT when that set is in `METATFT_STATIC_SETS` (Set 19 is) and CommunityDragon does not list it yet. It prints a line starting `Refreshing active set 19 from MetaTFT`, runs the same TFT Academy cross-check and writes Set 19 again. No rollover happens, because the target is the active set, and the daily job never gets `--allow-set-rollover`. Check it right after L1 and before L2 with the daily command, read-only: `pnpm sync:static --dry-run`. Expect that line, `TFT Academy cross-check: 0 mismatches`, `Dry run: nothing written.` and exit code 0. If it fails, do not start L2: roll back or ask the team.
 
 ### P5. Pick the window
 
@@ -104,16 +104,16 @@ Expect, in order: the Set 19 summary, `Rolling the active set over from 18 to 19
 Path T037:
 
 ```powershell
-<<T037: exact live command>>
+pnpm sync:static --set 19 --source metatft --allow-set-rollover
 ```
 
-Expect <<T037: expected output lines, and whether re-running after a failure is safe>>.
+Expect, in order: the `Static source: MetaTFT TFTSet19 lookup` line, the Set 19 summary, `TFT Academy cross-check: 0 mismatches` with its notes, `Rolling the active set over from 18 to 19 (--allow-set-rollover).`, `Wrote set 19;` with the number of items from earlier pools marked inactive, and `Revalidated "static" on` with the site address. A failure before `Wrote set 19` is fixed by re-running the same command: every write is an idempotent upsert, and a cross-check failure writes nothing. If a run stopped after the flip, Set 19 is already active; the same command still works, and TFT Academy being down then only warns.
 
 ### L2. Generate and seed Set 19 meta (owner)
 
 Start the daily job by hand on `main`: GitHub, Actions, "Sync static, meta, BIS, and openers", Run workflow. The job then:
 
-1. Runs `sync:static`. Path CD: it passes (newest set 19 equals active set 19). Path T037: it passes only as P4 describes.
+1. Runs `sync:static`. Path CD: it passes (newest set 19 equals active set 19). Path T037: it refreshes Set 19 from MetaTFT as P4 describes.
 2. Runs `sync:meta --seed`: writes Set 19 tier lists and comps to Supabase and revalidates the site. This live write happens before the build gate.
 3. Runs `sync:bis` and `sync:openers`.
 4. Runs `pnpm build` against the new `data/curated/19/` files.
@@ -126,7 +126,7 @@ Start the daily job by hand on `main`: GitHub, Actions, "Sync static, meta, BIS,
 - `/comps`, `/tiers`, `/bis` and the planner show Set 19 units.
 - `main` CI can stay red on `src/lib/curated/patch-consistency.test.ts` until T034 adds patch 19.1. That is expected.
 - Leave GitHub Issue #1 open until a scheduled run is green (T035). Closing it is the owner's call.
-- Path T037 only: when CommunityDragon later ships Set 19, <<T037: whether and how the source goes back to CommunityDragon, and who checks that the two agree first>>.
+- Path T037 only: nothing goes back to CommunityDragon on its own. When CommunityDragon later ships Set 19, the daily job stops at `sync:static` with a line starting `Set 19 is active and cleared for MetaTFT static data`. That is the switch-back alarm, not a fault. The owner then runs two read-only dry runs, `pnpm sync:static --set 19 --dry-run` and `pnpm sync:static --set 19 --source metatft --dry-run`, and gives both outputs to the team. A new strict task has TFT Strict Reviewer check that the two agree and removes 19 from `METATFT_STATIC_SETS`. After that merge, the owner runs `pnpm sync:static --set 19` once and starts the daily job by hand.
 
 ## If L2 fails
 
@@ -138,8 +138,8 @@ Supabase may already hold seeded Set 19 tier lists and comps while `main` has no
 pnpm sync:static --set 18 --allow-set-rollover
 ```
 
-- Same command on both paths. Works only while CommunityDragon still lists Set 18 (it did on 2026-12-15). <<T037: confirm this command still loads Set 18 from CommunityDragon after T037 is merged, or give the rollback command for path T037.>>
+- Same command on both paths. Works only while CommunityDragon still lists Set 18 (it did on 2026-12-15). T037 keeps it unchanged: a run with `--set` and no `--source` always reads CommunityDragon, so after T037 it still loads Set 18 from CommunityDragon.
 - Sets Set 18 active again, re-upserts Set 18 rows, marks items outside the Set 18 pool inactive, and revalidates `static`.
 - Set 19 rows stay with `is_active = false`. That is harmless: comps are read through the active set.
-- Afterwards, if CommunityDragon has Set 19, the daily job fails at `sync:static` with `Set rollover refused`, which is the intended alarm. If CommunityDragon still tops out at Set 18 (path T037 rollback), the static step passes and `sync:meta` then finds the inactive Set 19 rows, so it no longer stops with `Set 19 has no static data yet`; what it writes after that is not checked in T033. <<T037: state what the daily job does after a path T037 rollback, and what the owner must do about it.>>
+- Afterwards, if CommunityDragon has Set 19, the daily job fails at `sync:static` with `Set rollover refused`, which is the intended alarm. If CommunityDragon still tops out at Set 18 (path T037 rollback), the daily job keeps running and writes Set 19 data: `sync:static` refreshes Set 18 and passes, `sync:meta --seed` writes Set 19 tier lists and comps to Supabase with Set 19 augments from MetaTFT, and `sync:bis` and `sync:openers` write `data/curated/19/` (they pick the highest stored set), which the job commits to `main`. This comes from reading the code; it was not run. So right after a path T037 rollback the owner disables the workflow (GitHub, Actions, "Sync static, meta, BIS, and openers", Disable workflow) and enables it again only when going forward to Set 19 again.
 - Unverified: whether the `static` revalidation alone clears Set 19 comps from cached `/comps` and `/tiers`. Check the pages after a rollback.

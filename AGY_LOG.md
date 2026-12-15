@@ -25,6 +25,20 @@ Newest entry first. One entry per finished task, in this template — **every fi
 
 ---
 
+## Task T037: MetaTFT Static Source for Set 19
+* **AGY-Task:** T037
+* **Date:** 2026-12-15
+* **Roadmap:** none (team task T037, phase-001-set-19-rollover; row in docs/audit/task-ledger.md)
+* **Scope:** Let `sync:static` and the augment sync load Set 19 from MetaTFT while CommunityDragon does not list it, checked against TFT Academy, with Riot Data Dragon icons.
+* **Changes Delivered:**
+  1. **Source rule (`src/lib/static/sources.ts`, new):** only sets in `METATFT_STATIC_SETS` (19) may use MetaTFT. `--set N --source metatft` picks it explicitly; `--set` without `--source` still reads CommunityDragon; the daily run refreshes an active listed set from MetaTFT while CommunityDragon's newest set is older, and stops with an alarm once CommunityDragon lists it. No rollover happens without `--allow-set-rollover`.
+  2. **Transforms (`src/lib/static/metatft-static.ts`, `academy-check.ts`, new; `scripts/lib/static-sources.ts`, new):** champions, traits, items and augments from MetaTFT with Data Dragon icons; a TFT Academy mismatch stops the run and nothing from TFT Academy is stored.
+  3. **Wiring:** `scripts/sync-static.ts`, the augment step of `scripts/sync-meta.ts`, the Data Dragon image host in `next.config.ts`, the augment icon check in `src/lib/curated/schemas.ts`, the runbook, `AGENTS.md` and `context/architecture.md`.
+  4. **Owner decisions (stop 2a, 2026-12-15, option A for all):** D1 allow-list of set numbers plus `--source`; D2 trait and augment text stays empty on this path; D3 Riot Data Dragon icons; D4 a TFT Academy mismatch fails the daily job too; D5 rollback is a runbook step (disable the workflow), no code; D6 the owner accepts the unknown reuse terms of MetaTFT, TFT Academy and Riot Data Dragon.
+* **Gates:** targeted Vitest 65/65 (red first) · typecheck, lint, knip pass · test 628/631, so `pnpm check` exits 1 on the 3 older `patch-consistency` failures (T034) · build 43/43 routes · both dry runs as the spec expects
+* **Not done:** no live run of any kind (L1, L2 and the rollover rehearsal are the owner's). The augment step of `sync:meta` was not run live.
+* **Deployed:** no
+
 ## Task 32 — Remove Silent Slammable-Item Fallback
 * **AGY-Task:** 32
 * **Date:** 2026-09-17

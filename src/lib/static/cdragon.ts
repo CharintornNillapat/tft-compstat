@@ -154,10 +154,13 @@ const STYLE_RANK: Record<TraitStyle, number> = { bronze: 0, silver: 1, gold: 2, 
  * Trait effects → breakpoints sorted by unit count. Drops effects without a unit
  * count or with an unknown style, and keeps the lowest style when a count repeats.
  */
-export function traitBreakpoints(effects: z.infer<typeof traitSchema>["effects"]): TraitBreakpoint[] {
+export function traitBreakpoints(
+  effects: readonly { minUnits: number | null; style: number | null }[],
+  styles: Readonly<Record<number, TraitStyle>> = CDRAGON_TRAIT_STYLES,
+): TraitBreakpoint[] {
   const breakpoints = effects
     .flatMap(({ minUnits, style }) => {
-      const name = style === null ? undefined : CDRAGON_TRAIT_STYLES[style];
+      const name = style === null ? undefined : styles[style];
       return minUnits !== null && minUnits >= 1 && name ? [{ min: minUnits, style: name }] : [];
     })
     .sort((a, b) => a.min - b.min || STYLE_RANK[a.style] - STYLE_RANK[b.style]);

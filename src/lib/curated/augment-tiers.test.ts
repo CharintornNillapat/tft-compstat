@@ -33,8 +33,18 @@ describe("parseAugmentTiers", () => {
     );
     expect(issuesOf(text)).toEqual([
       `${FILE}:5:13  augments[0].rarity: must be one of "Silver", "Gold", "Prismatic"`,
-      `${FILE}:7:15  augments[0].icon_url: must be a CommunityDragon asset URL like https://raw.communitydragon.org/16.18/game/assets/…`,
+      `${FILE}:7:15  augments[0].icon_url: must be a CommunityDragon or Data Dragon icon URL like https://raw.communitydragon.org/16.18/game/assets/…`,
     ]);
+  });
+
+  it("accepts a Data Dragon augment icon", () => {
+    const icon = "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_AdvancedLoan.png";
+    expect(issuesOf(fileWith(augment("DA_One").replace(ICON, icon)))).toEqual([]);
+  });
+
+  it("rejects a Data Dragon icon with a query string", () => {
+    const icon = "https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_AdvancedLoan.png?x=1";
+    expect(issuesOf(fileWith(augment("DA_One").replace(ICON, icon)))).toEqual([expect.stringContaining("augments[0].icon_url:")]);
   });
 
   it("rejects a duplicate augment and comp picks that name unlisted or repeated augments", () => {

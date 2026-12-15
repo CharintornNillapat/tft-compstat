@@ -4,8 +4,12 @@
  * tooltip text come from MetaTFT's lookup file, the one source that has them; without
  * it the stored types and text are kept.
  *
+ * A set in `METATFT_STATIC_SETS` that CommunityDragon does not list yet is built from
+ * MetaTFT's lookup with Data Dragon icons, and checked against TFT Academy before writing.
+ *
  *   pnpm sync:static              newest standard set in the live game data
  *   pnpm sync:static --set 18     a specific set
+ *   pnpm sync:static --set 19 --source metatft   a listed set, from MetaTFT
  *   pnpm sync:static --dry-run    fetch and transform only; nothing is written
  *   pnpm sync:static --allow-set-rollover   permit flipping the active set
  *
@@ -18,10 +22,12 @@
  */
 import { parseArgs } from "node:util";
 import { z } from "zod";
+import { academyUnavailableOutcome, crossCheckAcademy, parseAcademyPage } from "@/lib/static/academy-check";
 import {
   buildStaticSnapshot,
   CDRAGON_ORIGIN,
   cdragonPatch,
+  type CdragonTft,
   parseCdragonTft,
   pickSet,
   type StaticSnapshot,
@@ -30,11 +36,14 @@ import {
   type TooltipSource,
 } from "@/lib/static/cdragon";
 import { ITEM_KINDS, CHAMPION_COSTS, TRAIT_KINDS, type TraitKind } from "@/lib/static/game";
+import { buildMetatftSnapshot } from "@/lib/static/metatft-static";
 import { lookupItemSchema, lookupUnitSchema, parseLookupEntries } from "@/lib/static/metatft-text";
+import { chooseStaticSource, parseStaticSource } from "@/lib/static/sources";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { chunks, must, selectAll } from "./lib/db";
 import { fetchSetLookup } from "./lib/meta-feed";
 import { revalidateSite } from "./lib/revalidate";
+import { fetchAcademy, fetchDdragon, fetchMetatftLookup } from "./lib/static-sources";
 
 async function getJson(url: string): Promise<unknown> {
   const response = await fetch(url);
@@ -114,6 +123,76 @@ function printSummary({ set, traits, champions, items, warnings }: StaticSnapsho
   if (warnings.length) console.log(`  warnings:\n${warnings.map((w) => `    - ${w}`).join("\n")}`);
 }
 
+async function loadCdragon(data: CdragonTft, patch: string, setNumber: number | undefined): Promise<StaticSnapshot> {
+  const picked = pickSet(data, setNumber);
+  const [{ traitKinds, tooltips }, plannerCodes] = await Promise.all([
+    fetchLookup(picked.number),
+    fetchPlannerCodes(patch, picked.mutator),
+  ]);
+  const snapshot = buildStaticSnapshot(data, { patch, setNumber, traitKinds, plannerCodes, tooltips });
+  printSummary(snapshot);
+  return snapshot;
+}
+
+/** Without both MetaTFT and Data Dragon there is no snapshot to write. */
+const required = <T>(source: string, request: Promise<T>) =>
+  request.catch((error: unknown) => {
+    throw new Error(`${source} unavailable (${(error as Error).message}); nothing written.`);
+  });
+
+const metadataSchema = z.object({
+  _metadata: z.object({ patch: z.string().nullish(), release: z.string().nullish(), generated: z.string().nullish() }),
+});
+
+async function loadMetatft(setId: number, activeSet: number | null): Promise<StaticSnapshot> {
+  const [lookup, { version, files }, academy] = await Promise.all([
+    required("MetaTFT", fetchMetatftLookup(setId)),
+    required("Data Dragon", fetchDdragon(["tft-champion.json", "tft-trait.json", "tft-item.json"])),
+    // Judged after the summary: an unreachable TFT Academy is not always fatal.
+    fetchAcademy(setId)
+      .then((pages) => ({
+        champions: parseAcademyPage(pages.champions, "better_champions"),
+        traits: parseAcademyPage(pages.traits, "better_traits"),
+        items: parseAcademyPage(pages.items, "better_items"),
+      }))
+      .catch((error: unknown) => (error instanceof Error ? error : new Error(String(error)))),
+  ]);
+  const snapshot = buildMetatftSnapshot(lookup, {
+    setId,
+    ddragon: {
+      version,
+      champions: files["tft-champion.json"],
+      traits: files["tft-trait.json"],
+      items: files["tft-item.json"],
+    },
+  });
+  const { _metadata: meta } = metadataSchema.parse(lookup);
+  console.log(
+    `Static source: MetaTFT TFTSet${setId} lookup (patch ${meta.patch ?? "unknown"}, release ${meta.release ?? "unknown"}, ` +
+      `generated ${meta.generated ?? "unknown"}); icons from Data Dragon ${version}.`,
+  );
+  printSummary(snapshot);
+
+  if (academy instanceof Error) {
+    if (academyUnavailableOutcome(setId, activeSet) === "fail") {
+      throw new Error(`TFT Academy unavailable (${academy.message}); a first load or set flip needs the cross-check, nothing written.`);
+    }
+    console.warn(`TFT Academy unavailable (${academy.message}); cross-check skipped for this refresh of the active set.`);
+    return snapshot;
+  }
+  const { compared, mismatches, notes } = crossCheckAcademy(snapshot, academy);
+  console.log(
+    `TFT Academy cross-check: ${mismatches.length} mismatches (${compared.champions} champions, ${compared.traits} traits, ` +
+      `${compared.items} shared items compared).`,
+  );
+  if (mismatches.length) console.log(`  mismatches:\n${mismatches.map((line) => `    - ${line}`).join("\n")}`);
+  if (notes.length) console.log(`  notes:\n${notes.map((line) => `    - ${line}`).join("\n")}`);
+  if (mismatches.length) {
+    throw new Error(`Cross-check failed: ${mismatches.length} mismatches with TFT Academy; nothing written.`);
+  }
+  return snapshot;
+}
+
 /**
  * The set `tft_sets.is_active` currently points at, or null before the first sync.
  * Read on its own rather than inside `writeSnapshot` so the rollover check can run
@@ -155,6 +234,7 @@ async function main() {
   const { values } = parseArgs({
     options: {
       set: { type: "string" },
+      source: { type: "string" },
       "dry-run": { type: "boolean", default: false },
       "allow-set-rollover": { type: "boolean", default: false },
     },
@@ -163,6 +243,7 @@ async function main() {
   if (setNumber !== undefined && !Number.isInteger(setNumber)) {
     throw new Error(`--set expects a set number, got "${values.set}"`);
   }
+  const sourceArg = parseStaticSource(values.source);
 
   const { version } = z
     .object({ version: z.string() })
@@ -170,15 +251,17 @@ async function main() {
   const patch = cdragonPatch(version);
   console.log(`Fetching CommunityDragon TFT data for game version ${patch}…`);
   const data = parseCdragonTft(await getJson(`${CDRAGON_ORIGIN}/${patch}/cdragon/tft/en_us.json`));
-  const picked = pickSet(data, setNumber);
-  const [{ traitKinds, tooltips }, plannerCodes] = await Promise.all([
-    fetchLookup(picked.number),
-    fetchPlannerCodes(patch, picked.mutator),
-  ]);
-  const snapshot = buildStaticSnapshot(data, { patch, setNumber, traitKinds, plannerCodes, tooltips });
-  printSummary(snapshot);
-
   const current = await activeSetId();
+  const { setId, source, notice } = chooseStaticSource({
+    set: setNumber,
+    source: sourceArg,
+    activeSet: current,
+    cdragonSets: data.setData.filter((set) => set.mutator === `TFTSet${set.number}`).map((set) => set.number),
+    cdragonVersion: patch,
+  });
+  if (notice) console.log(notice);
+  const snapshot = source === "metatft" ? await loadMetatft(setId!, current) : await loadCdragon(data, patch, setNumber);
+
   const rollover = current !== null && current !== snapshot.set.id;
   if (rollover && !values["allow-set-rollover"]) {
     throw new Error(

@@ -333,11 +333,11 @@ export const COMP_AUGMENTS = { min: 4, max: 6 } as const;
  * Exactly what `next.config.ts` lets `next/image` load, so a bad URL fails the build
  * here with a line number instead of throwing inside a render.
  */
-const cdragonIconUrl = z
+const iconUrl = z
   .string()
   .regex(
-    /^https:\/\/raw\.communitydragon\.org\/[^/?]+\/game\/assets\/[^?]+$/,
-    "must be a CommunityDragon asset URL like https://raw.communitydragon.org/16.18/game/assets/…",
+    /^https:\/\/(raw\.communitydragon\.org\/[^/?]+\/game\/assets\/|ddragon\.leagueoflegends\.com\/cdn\/[^/?]+\/img\/)[^?]+$/,
+    "must be a CommunityDragon or Data Dragon icon URL like https://raw.communitydragon.org/16.18/game/assets/…",
   );
 
 export const augmentSchema = z.strictObject({
@@ -348,7 +348,7 @@ export const augmentSchema = z.strictObject({
       issue.code === "invalid_value" ? `must be one of ${AUGMENT_RARITIES.map((r) => `"${r}"`).join(", ")}` : undefined,
   }),
   tier: z.enum(TIER_RANKS),
-  icon_url: cdragonIconUrl.nullable(),
+  icon_url: iconUrl.nullable(),
   description: z.string().trim().min(1, "must not be empty").max(600, "must be at most 600 characters").optional(),
 });
 
