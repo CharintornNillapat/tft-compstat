@@ -117,8 +117,9 @@ Start the daily job by hand on `main`: GitHub, Actions, "Sync static, meta, BIS,
 2. Runs `sync:meta --seed`: writes Set 19 tier lists and comps to Supabase and revalidates the site. This live write happens before the build gate.
    Since T039, expect in this step: no `resolved "DA_Sona19"` line; a `skipped N unknown names` line that lists the units sync:static does not store (on 2026-12-15: `DA_BaronNashor19, DA_Rakan19, DA_Smeech19, DA_Sona19, TFT19_Seraphine`); no `problems in the generated files`; then, from the seed, one line each for `data/curated/18/champion-tiers.yaml` and `data/curated/18/item-tiers.yaml` ending `so it is seeded as not current.`, and `Seeded` with the counts.
 3. Runs `sync:bis` and `sync:openers`.
-4. Runs `pnpm build` against the new `data/curated/19/` files.
-5. Commits them to `main` as `chore(auto): daily meta, bis, and openers sync`, which redeploys Vercel.
+4. Runs "Check for changes". Since T040 it prints `data/curated changed:` and one line per file; the new Set 19 files show as `?? data/curated/19/...` (augment tiers, BIS, champion and item tiers, openers, and each comp). Before T040 it printed `data/curated is unchanged; nothing to build or commit.` here and skipped steps 5 and 6 (run 49535387233).
+5. Runs `pnpm build` against the new `data/curated/19/` files.
+6. Commits them to `main` as `chore(auto): daily meta, bis, and openers sync`, which redeploys Vercel.
 
 ### L3. Track the new key's account and keep only Set 19 matches (owner, T038)
 
@@ -143,7 +144,7 @@ pnpm riot:purge
 - The workflow run is green and its commit adds files under `data/curated/19/`.
 - The Vercel production deployment of that commit succeeded.
 - `/comps`, `/tiers`, `/bis` and the planner show Set 19 units.
-- `main` CI can stay red on `src/lib/curated/patch-consistency.test.ts` until T034 adds patch 19.1. That is expected.
+- `main` CI can stay red on `src/lib/curated/patch-consistency.test.ts` until T034 adds patch 19.1. That is expected. Once `data/curated/19/` is on `main`, the test reads Set 19, so its message changes to a missing `{ set: 19, patch: "19.1", ... }` line in `src/lib/sync/patches.ts`. The bot's push starts no CI run by itself (a push made with the workflow's own token starts no workflow), so this shows on the next PR or push.
 - Leave GitHub Issue #1 open until a scheduled run is green (T035). Closing it is the owner's call.
 - Path T037 only: nothing goes back to CommunityDragon on its own. When CommunityDragon later ships Set 19, the daily job stops at `sync:static` with a line starting `Set 19 is active and cleared for MetaTFT static data`. That is the switch-back alarm, not a fault. The owner then runs two read-only dry runs, `pnpm sync:static --set 19 --dry-run` and `pnpm sync:static --set 19 --source metatft --dry-run`, and gives both outputs to the team. A new strict task has TFT Strict Reviewer check that the two agree and removes 19 from `METATFT_STATIC_SETS`. After that merge, the owner runs `pnpm sync:static --set 19` once and starts the daily job by hand.
 

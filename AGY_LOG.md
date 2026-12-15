@@ -25,6 +25,20 @@ Newest entry first. One entry per finished task, in this template — **every fi
 
 ---
 
+## Task T040: sync-meta.yml change check sees new files
+* **AGY-Task:** T040
+* **Date:** 2026-12-15
+* **Roadmap:** none (team task T040, phase-003-set-19-publish; row in docs/audit/task-ledger.md)
+* **Scope:** The daily job and runbook L2 decided whether to build and commit with `git diff --quiet -- data/curated`, which never lists new (untracked) files. On run 49535387233 every Set 19 file was new, so the step said "unchanged" and `data/curated/19/` never reached `main`. Make the check count new, modified and deleted files and print them.
+* **Changes Delivered:**
+  1. **Check (`.github/workflows/sync-meta.yml`):** "Check for changes" now runs `git status --porcelain --untracked-files=all -- data/curated`, prints `data/curated changed:` and the file list, and sets `changed=true` when it lists anything. The step id, the output name, the two `if:` lines, the build, the commit step (`git add data/curated` stays, it already stages new and deleted files) and the failure issue step are unchanged. The header comment names added files.
+  2. **Test (`scripts/sync-meta-workflow.test.ts`, new):** 3 tests parse the workflow with `yaml` and pin the check command, the `diff` output gate on build and commit, and `git add data/curated`; 1 test runs plain `git` in a temp repo to pin that `git status` lists a new, a modified and a deleted file under the path while `git diff --quiet` misses the new one.
+  3. **Docs:** `docs/runbooks/set-19-rollover.md` (L2 steps 4 to 6 and the Check bullet on CI), `context/architecture.md` (§10 daily workflow paragraph).
+  4. **Owner decisions (stop 2a, 2026-12-15, option A for all):** D1 YAML and git tests plus a Git Bash run of the exact step; D2 keep `git add data/curated`; D3 the owner reruns L2 by hand on `main` after the merge.
+* **Gates:** targeted Vitest red first (1 failed, 3 passed of 4: test 1 fails on `git diff --quiet`), then 4/4 · typecheck and lint pass · test 667/670, so `pnpm check` exits 1 on the 3 older `patch-consistency` failures (T034) · knip passes · build 68/68 pages · Git Bash run of the old and the new step text in a throwaway repo: a new file only gives `changed=false` (old) and `changed=true` with `?? data/curated/19/x.yaml` (new); clean tree, modified, deleted and outside-only trees agree with the spec.
+* **Not done:** the owner's L2 rerun on `main` after the merge (or the next scheduled run) and the production checks in the spec (the log lists `?? data/curated/19/...`, the build runs, the bot commit adds the Set 19 files, `/augments` and `/bis` show Set 19). The workflow was not started and no sync script ran. Patch labels stay with T034. The work commit carries the `AGY-Task: T040` trailer.
+* **Deployed:** no
+
 ## Task T039: sync:meta resolver, augment "+" names, current list follows the active set
 * **AGY-Task:** T039
 * **Date:** 2026-12-15
