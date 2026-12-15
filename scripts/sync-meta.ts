@@ -11,9 +11,10 @@
  * The feed reports `api_name`s and an eight-bucket placement histogram, so average
  * placement is computed rather than scraped and no display-name lookup is needed in
  * the happy path. Names are still resolved against `champions` / `items` before
- * anything is written: an unknown name is reported and skipped, and a near miss
- * (the feed changing case or an underscore) is matched through the same
- * `suggestApiNames` the seed's "Did you mean …?" uses, so it never reaches the file.
+ * anything is written, by `resolveFeedRows`: an exact match wins, a name that differs
+ * from exactly one stored api name in case or punctuation only is corrected, and
+ * anything else (a summon, a unit `sync:static` does not store such as a cost 7 one,
+ * or a unit the patch added) is reported and skipped. No edit-distance guess is made.
  *
  * The generated files are validated by `validateTierList` — the very code
  * `pnpm seed:curated` runs — before they are written. Anything it rejects aborts
@@ -39,9 +40,11 @@ import {
   groupByTier,
   rankRows,
   readExistingTierList,
+  resolveFeedRows,
   tierListFingerprint,
   type MetaRow,
   type RankedEntry,
+  type Resolution,
   type TierChange,
   type ThinRow,
 } from "@/lib/curated/meta-sync";
@@ -88,7 +91,6 @@ import {
 import {
   checkCompSet,
   formatIssue,
-  suggestApiNames,
   validateComp,
   validateTierList,
   type SeedComp,
@@ -200,51 +202,6 @@ async function fetchFeed(kind: TierListKind, query: Record<string, string>): Pro
   };
 }
 
-type Resolution = {
-  rows: MetaRow[];
-  /** Feed name → api name, where the two differed. Printed so a rename is visible. */
-  corrected: { from: string; to: string }[];
-  /** Feed rows with no match in the static tables. */
-  unknown: string[];
-  /** Rows that resolved but are deliberately not rated (wrong set, summon, wrong kind). */
-  excluded: number;
-};
-
-/**
- * Feed names → `api_name`s, dropping anything a tier list has no business listing.
- * Exact match first; otherwise `suggestApiNames` is trusted only when it returns a
- * single candidate, so an ambiguous near miss is reported rather than guessed at.
- */
-function resolveRows(
-  rows: readonly MetaRow[],
-  candidates: ReadonlyMap<string, { name: string }>,
-  keep: (apiName: string) => boolean,
-): Resolution {
-  const resolved: MetaRow[] = [];
-  const corrected: Resolution["corrected"] = [];
-  const unknown: string[] = [];
-  let excluded = 0;
-
-  for (const row of rows) {
-    let apiName = row.apiName;
-    if (!candidates.has(apiName)) {
-      const suggestions = suggestApiNames(apiName, candidates);
-      if (suggestions.length !== 1) {
-        unknown.push(apiName);
-        continue;
-      }
-      apiName = suggestions[0]!;
-      corrected.push({ from: row.apiName, to: apiName });
-    }
-    if (!keep(apiName)) {
-      excluded++;
-      continue;
-    }
-    resolved.push({ apiName, places: row.places });
-  }
-  return { rows: resolved, corrected, unknown, excluded };
-}
-
 type Plan = {
   kind: TierListKind;
   file: string;
@@ -272,7 +229,7 @@ async function planTierList(input: {
   const before = existsSync(file) ? await readFile(file, "utf8") : undefined;
   const existing = before === undefined ? undefined : readExistingTierList(before);
 
-  const resolution = resolveRows(feed.rows, input.candidates, input.keep);
+  const resolution = resolveFeedRows(feed.rows, input.candidates, input.keep);
   const { entries, thin } = rankRows(resolution.rows, minGames);
   const tiers = groupByTier(entries);
   // A file that was not the site's current list stays that way; a new one becomes it.
@@ -350,7 +307,8 @@ function reportPlan(plan: Plan, index: References["index"]) {
   if (plan.resolution.unknown.length) {
     console.log(
       `  skipped ${plural(plan.resolution.unknown.length, "unknown name")}: ${plan.resolution.unknown.join(", ")}` +
-        "\n    Not in the static tables. Run pnpm sync:static if the patch added them.",
+        "\n    Not in the static tables: a summon, a unit sync:static does not store (such as a cost 7 one)," +
+        "\n    or a unit the patch added (then run pnpm sync:static). A similar name is never used instead.",
     );
   }
   if (plan.thin.length) {

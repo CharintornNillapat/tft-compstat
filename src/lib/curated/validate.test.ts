@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   checkCompSet,
   checkTierListSet,
+  currentListsForActiveSet,
   formatIssue,
   formatPath,
   suggestApiNames,
@@ -161,6 +162,11 @@ describe("validateTierList: schema and consistency", () => {
       "lists no entries",
     );
     expect(validate(championYaml, { kind: "item" }).issues[0]).toMatchObject({ path: "kind" });
+  });
+
+  it("keeps champion api names strict: a trailing + is rejected", () => {
+    const { issues } = validate(variant("DA_18_KhaZix", "DA_18_KhaZix+"));
+    expect(issues.map(formatIssue)).toEqual([expect.stringContaining("tiers.A[0]: must be an api_name like DA_18_Ashe")]);
   });
 
   it("reports YAML syntax errors with their position", () => {
@@ -450,5 +456,44 @@ describe("validateComp: gem flag, curated stats and item priority", () => {
       path: "board",
       message: "priority 2 is used but 1 is not; priorities run 1, 2, 3 in order",
     });
+  });
+});
+
+describe("currentListsForActiveSet", () => {
+  const list = (file: string, setId: number, isCurrent: boolean): SeedTierList => ({
+    file,
+    slug: file.replace(".yaml", ""),
+    kind: "champion",
+    setId,
+    patch: "18.1",
+    title: "t",
+    summary: null,
+    isCurrent,
+    entries: [],
+  });
+
+  it("seeds another set's current list as not current, with a note", () => {
+    const { lists, notes } = currentListsForActiveSet([list("s18.yaml", 18, true), list("s19.yaml", 19, true)], 19);
+    expect(lists.map((l) => l.isCurrent)).toEqual([false, true]);
+    expect(notes).toHaveLength(1);
+    expect(notes[0]).toContain("s18.yaml");
+    expect(checkTierListSet(lists)).toEqual([]);
+  });
+
+  it("keeps the flags as written when no set is active", () => {
+    const input = [list("s18.yaml", 18, true), list("s19.yaml", 19, true)];
+    const { lists, notes } = currentListsForActiveSet(input, undefined);
+    expect(lists).toEqual(input);
+    expect(notes).toEqual([]);
+    expect(checkTierListSet(lists).map((issue) => issue.message)).toEqual([
+      expect.stringContaining("only one can be current"),
+    ]);
+  });
+
+  it("still rejects two current lists inside the active set", () => {
+    const { lists } = currentListsForActiveSet([list("a.yaml", 19, true), list("b.yaml", 19, true)], 19);
+    expect(checkTierListSet(lists).map((issue) => issue.message)).toEqual([
+      expect.stringContaining("only one can be current"),
+    ]);
   });
 });

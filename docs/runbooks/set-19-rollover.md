@@ -115,6 +115,7 @@ Start the daily job by hand on `main`: GitHub, Actions, "Sync static, meta, BIS,
 
 1. Runs `sync:static`. Path CD: it passes (newest set 19 equals active set 19). Path T037: it refreshes Set 19 from MetaTFT as P4 describes.
 2. Runs `sync:meta --seed`: writes Set 19 tier lists and comps to Supabase and revalidates the site. This live write happens before the build gate.
+   Since T039, expect in this step: no `resolved "DA_Sona19"` line; a `skipped N unknown names` line that lists the units sync:static does not store (on 2026-12-15: `DA_BaronNashor19, DA_Rakan19, DA_Smeech19, DA_Sona19, TFT19_Seraphine`); no `problems in the generated files`; then, from the seed, one line each for `data/curated/18/champion-tiers.yaml` and `data/curated/18/item-tiers.yaml` ending `so it is seeded as not current.`, and `Seeded` with the counts.
 3. Runs `sync:bis` and `sync:openers`.
 4. Runs `pnpm build` against the new `data/curated/19/` files.
 5. Commits them to `main` as `chore(auto): daily meta, bis, and openers sync`, which redeploys Vercel.
