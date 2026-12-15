@@ -1,0 +1,14 @@
+# Task ledger
+
+Every ICM task updates this file in Stage 02. Leave the `Commit` cell empty during the phase; `TFT Lead`'s post-merge deploy record fills it once per phase.
+
+Status values: `todo`, `in-progress`, `done`, `dropped` (with one-line reason).
+
+Tasks 1 to 32 (pre-ICM) are recorded in `AGY_LOG.md`. ICM tasks start at **T033** (Phase 1).
+
+## Backlog
+
+| Item | Source | Status |
+|---|---|---|
+| Diagnose daily `sync-meta.yml` failures (GitHub Issue #1, failing since 2026-12-10) and plan/execute new TFT set rollover (Set 18 -> new active set, `scripts/sync-static.ts`, `data/curated/<setId>/`, live rollover runbook) | Owner request 2026-12-15; GitHub Issue #1 (`sync-failure`) | todo |
+| Fix stale comps not updating when the TFT meta shifts (audit `scripts/sync-meta.ts`, `scripts/seed-curated.ts`, `src/lib/curated/comp-sync.ts`, `scripts/lib/revalidate.ts`, and `.github/workflows/sync-meta.yml` end to end) | Owner request 2026-12-15 | todo |

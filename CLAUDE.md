@@ -36,3 +36,8 @@ The five default role labels: `needs-triage`, `needs-info`, `ready-for-agent`, `
 ### Domain docs
 
 This repo has no root `CONTEXT.md` or `docs/adr/` yet (Task 31: the reference to them here previously implied they existed) — `context/architecture.md` and `context/roadmap.md` are the source of truth for plans and data contracts, per the first bullet above. See `docs/agents/domain.md` for how to use a `CONTEXT.md` and ADRs if this repo ever adopts them; that doc already says to proceed silently when they're absent, which is the case today.
+
+## ICM workflow (OpenBot)
+
+- Multi-agent development follows the ICM workflow defined in `AGENTS.md`, `workflow/orchestrator/MASTER.md`, `workflow/orchestrator/runtimes.md`, and `workflow/orchestrator/loaders/openbot.md`.
+- Live task tracking and phase reports live in `docs/audit/task-ledger.md` and `docs/audit/phase-report.md` (continuing at T033 after `AGY_LOG.md` Task 32). Keep `AGY_LOG.md` and `context/roadmap.md` synced when a task's spec targets them.

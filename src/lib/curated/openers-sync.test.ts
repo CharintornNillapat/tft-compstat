@@ -256,7 +256,7 @@ describe("deriveSlammableItems", () => {
     expect(items.length).toBeLessThanOrEqual(3);
   });
 
-  it("pads with fallback completed items when fewer than 2 items exist", () => {
+  it("returns an empty list rather than padding with generic items when carries have none (Task 32)", () => {
     const clusterEmptyCarries: OpenerCluster = {
       coreUnits: ["DA_18_Ornn", "DA_18_Xayah", "DA_18_Alistar"],
       comps: [
@@ -273,9 +273,27 @@ describe("deriveSlammableItems", () => {
       avgPlace: 4.6,
     };
     const items = deriveSlammableItems(clusterEmptyCarries, mockReferences);
-    expect(items.length).toBeGreaterThanOrEqual(2);
-    expect(items.length).toBeLessThanOrEqual(3);
-    expect(items).toContain("DA_SunfireCape");
+    expect(items).toEqual([]);
+  });
+
+  it("returns a single genuinely derived item rather than padding it to two (Task 32)", () => {
+    const clusterOneItem: OpenerCluster = {
+      coreUnits: ["DA_18_Ornn", "DA_18_Xayah", "DA_18_Alistar"],
+      comps: [
+        {
+          slug: "sparse-comp",
+          name: "Sparse",
+          tier: "B",
+          earlyUnits: ["DA_18_Ornn", "DA_18_Xayah", "DA_18_Alistar"],
+          carries: [{ apiName: "DA_18_Xayah", priority: 1, items: ["DA_SunfireCape"] }],
+        },
+      ],
+      totalPickRate: 1,
+      bestTier: "B",
+      avgPlace: 4.6,
+    };
+    const items = deriveSlammableItems(clusterOneItem, mockReferences);
+    expect(items).toEqual(["DA_SunfireCape"]);
   });
 });
 

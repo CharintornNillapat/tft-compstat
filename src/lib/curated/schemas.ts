@@ -214,12 +214,20 @@ export const OPENER_TIERS = ["S", "A", "B"] as const satisfies readonly TierRank
 export type OpenerTier = (typeof OPENER_TIERS)[number];
 
 /**
- * Every limit below is a layout constraint, not a taste one. The card is a glance
+ * Every max below is a layout constraint, not a taste one. The card is a glance
  * on a second monitor: a fifth unit or a fourth slam pushes the icon row into a
  * second line at 400px, and a ninth opener turns the section into a page.
  */
 export const OPENER_UNITS = { min: 3, max: 4 } as const;
-export const OPENER_ITEMS = { min: 2, max: 3 } as const;
+/**
+ * `min: 0` on purpose (Task 32, architecture §6.4): a thin cluster's real slam
+ * list can be one item or none. `deriveSlammableItems` used to pad a short list
+ * up to 2 with a hardcoded universal fallback (Sunfire Cape, Guinsoo's, etc.) —
+ * that made every sparse board look like it had a real recommendation when it
+ * didn't. Honest-and-short beats padded-and-wrong, so the card now renders
+ * whatever was actually derived, down to zero.
+ */
+export const OPENER_ITEMS = { min: 0, max: 3 } as const;
 export const OPENER_PIVOTS = { min: 2, max: 3 } as const;
 export const MAX_OPENERS = 8;
 
@@ -243,7 +251,7 @@ export const openerSchema = z.strictObject({
   tier: z.enum(OPENER_TIERS),
   /** 1- and 2-cost units only; `openers.ts` checks the costs against the static tables. */
   core_units: sized(apiName, OPENER_UNITS, "champion api_names"),
-  /** Universal early slams, in the order to build them. */
+  /** Early slams actually built on this opener's carries, in build order. Can be short or empty. */
   slammable_items: sized(apiName, OPENER_ITEMS, "item api_names"),
   /** Comps this opener pivots into; each must be a published comp slug. */
   transition_to: sized(compSlug, OPENER_PIVOTS, "comp slugs"),
