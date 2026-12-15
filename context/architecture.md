@@ -56,7 +56,7 @@ A minimalist, dark, data-dense TFT companion site built for a second monitor whi
 | Styling | Tailwind CSS v4, dark only | Design tokens in `@theme` (`src/app/globals.css`); `tabular-nums` everywhere |
 | DB | Supabase Postgres + RLS | Supabase CLI migrations in `supabase/migrations/`; generated types in `src/lib/supabase/types.ts` |
 | Validation | Zod | Env vars, YAML seeds, Riot DTO subset |
-| Static game data | CommunityDragon `cdragon/tft/en_us.json` | Champion, trait and item names, costs, breakpoints, icons (§4.8) |
+| Static game data | CommunityDragon `cdragon/tft/en_us.json`; MetaTFT's set lookup for a set in `METATFT_STATIC_SETS` that CommunityDragon lacks (§4.8) | Champion, trait and item names, costs, breakpoints, icons (§4.8) |
 | Charts | Inline SVG (sparkline, placement histogram) | No chart library needed at this scale |
 | Tests | Vitest | Pure functions: limiter, header parsing, comp signature, stats, seed schemas |
 | Tooling | pnpm 12, ESLint 9 (flat config), Supabase CLI as a devDependency, `tsx` for scripts | Bundled Next docs live in `node_modules/next/dist/docs/`. Check them before using a Next API (see `AGENTS.md`). |
@@ -382,7 +382,7 @@ Zero rows returned means the sync is skipped (already running or on cooldown). I
 - **Types:** `src/lib/supabase/types.ts` is generated from the linked project by `pnpm db:types`. Never edit it by hand; rerun it after every migration push.
 
 ### 4.8 Static data sync (Phase 2)
-`scripts/sync-static.ts` (`pnpm sync:static [--set N] [--dry-run]`) wraps the pure transform in `src/lib/static/cdragon.ts`. Phase 2 needed no schema change.
+`scripts/sync-static.ts` (`pnpm sync:static [--set N] [--source cdragon|metatft] [--dry-run] [--allow-set-rollover]`) wraps the pure transforms in `src/lib/static/cdragon.ts` and, for path T037, `src/lib/static/metatft-static.ts`. Phase 2 needed no schema change; T037 needed none either.
 
 **Sources**
 - The version comes from CommunityDragon `latest/content-metadata.json` (`16.18.…` → `16.18`). The sync then fetches `cdragon/tft/en_us.json` from that **pinned** directory, the same one the icon URLs use.
@@ -436,9 +436,17 @@ Zero rows returned means the sync is skipped (already running or on cooldown). I
 **Writes**
 - The writes are idempotent upserts in FK order: set, traits, champions, items (in batches of 500).
 - The old active set is cleared before the new one is set.
-- **A set rollover is refused unless `--allow-set-rollover` is passed** (Phase 6 Task 29). `sync:static` reads `tft_sets.is_active` before writing and throws when the live game data names a different set, naming both. The daily workflow (§10) runs this unattended and does **not** pass the flag: a new set has no `data/curated/<setId>/` folder, so flipping the flag would leave `/comps`, `/tiers` and `/bis` prerendering an empty site. The refusal is the alarm for a set rollover; a dry run reports what it would do instead of throwing.
+- **A set rollover is refused unless `--allow-set-rollover` is passed** (Phase 6 Task 29). `sync:static` reads `tft_sets.is_active` before writing and throws when the live game data names a different set, naming both. The daily workflow (§10) runs this unattended and does **not** pass the flag: a new set has no `data/curated/<setId>/` folder, so flipping the flag would leave `/comps`, `/tiers` and `/bis` prerendering an empty site. The refusal is the alarm for a set rollover. The check runs before the `--dry-run` exit, so a dry run that meets a rollover throws too; only `--dry-run --allow-set-rollover` prints "would roll the active set" and writes nothing. A new set's static rows cannot be loaded without the flip: `writeSnapshot` clears the old flag and upserts the new set as active in the same run. The alarm stays silent while CommunityDragon lacks the new set: in December 2026 the default run kept picking Set 18 and passed, and the daily job failed one step later in `sync:meta` ("Set 19 has no static data yet"). The owner's runbook is `docs/runbooks/set-19-rollover.md` (T033).
 - Reads page past PostgREST's 1000-row cap.
 - A failed run is fixed by re-running it.
+
+**MetaTFT static source (T037)**
+- Used only for a set listed in `METATFT_STATIC_SETS` (`src/lib/static/sources.ts`, 19 since T037) while CommunityDragon does not list it. Explicit runs choose it with `--set N --source metatft`; an explicit `--set` without `--source` always reads CommunityDragon. The daily run (no `--set`) refreshes the active set from MetaTFT when the active set is on the list and CommunityDragon's newest set is older; it never passes `--allow-set-rollover`, and no rollover happens because the target is the active set.
+- When CommunityDragon starts listing a set that is still on the list, the daily run stops with `Set N is active and cleared for MetaTFT static data, but CommunityDragon <version> now lists it.` Switching back is an attended team task: compare the two dry runs, then remove the set from the list.
+- Reads `https://data.metatft.com/lookups/TFTSet<N>_latest_en_us.json`: shop units of cost 1 to 5 (other forms and instruments are left out), traits with MetaTFT's style codes (1 bronze, 3 silver, 4 gold, 5 prismatic, 6 unique), every item with its kind from readable tags, Team Planner ids from `codeValue`, ability and item text labelled with `_metadata.patch` ("pbe"). Trait descriptions and effects stay empty: MetaTFT's sparse curve tables do not give reliable numbers.
+- Icons come from Riot Data Dragon (`https://ddragon.leagueoflegends.com/cdn/<version>/img/<group>/<file>`); `tft_sets.patch` stores that Data Dragon version. A missing icon stays null with one warning.
+- Every MetaTFT run is cross-checked against TFT Academy's public API (`better_champions`, `better_traits`, `better_items`, filtered to the set): champion pool, costs, traits, Team Planner ids, trait pool, breakpoints, typed kinds, and shared items' kind, components and emblem trait. A mismatch stops the run before the rollover guard and writes nothing. Items only one side lists, untyped traits and traits with no breakpoints are printed as notes. Nothing from TFT Academy is stored. If TFT Academy cannot be read, a first load or flip stops and a refresh of the active set warns.
+- Writes, the rollover guard and the revalidation are the same code as the CommunityDragon path.
 
 ### 4.9 Curated comps (Phase 3)
 - **Migration:** `supabase/migrations/20260911180000_seed_comp.sql` adds one function and no tables.
@@ -467,7 +475,7 @@ Zero rows returned means the sync is skipped (already running or on cooldown). I
 ### 5.1 Endpoints used
 | Purpose | Endpoint | Host routing | Calls |
 |---|---|---|---|
-| Riot ID → puuid (setup only) | `/riot/account/v1/accounts/by-riot-id/{name}/{tag}` | account region (americas/asia/europe) | 1× ever |
+| Riot ID → puuid (setup only) | `/riot/account/v1/accounts/by-riot-id/{name}/{tag}` | account region (americas/asia/europe) | 1 per setup run |
 | Profile icon/level | `/tft/summoner/v1/summoners/by-puuid/{puuid}` | platform (na1, th2…) | ≤1/day |
 | Recent match IDs | `/tft/match/v1/matches/by-puuid/{puuid}/ids?start=0&count=20` | match region (americas/asia/europe/sea) | 1/sync |
 | Match detail | `/tft/match/v1/matches/{matchId}` | match region | only **new** IDs |
@@ -483,7 +491,7 @@ Zero rows returned means the sync is skipped (already running or on cooldown). I
 ### 5.2 Rate-limit safety (defense in depth)
 | Layer | Mechanism | Guarantee |
 |---|---|---|
-| 1. Cache-first | Match details are immutable, so an ID already in `matches` is never refetched | Steady state is **2 calls per sync** (ids + league) |
+| 1. Cache-first | Match details are immutable, so an ID already in `matches` is never refetched. A match of another set than the active one is not stored, so it is fetched again on each sync until it leaves the 20-id window (T038) | Steady state is **2 calls per sync** (ids + league), plus 1 per other-set match still in the window |
 | 2. Per-sync budget | Hard cap of **25 calls per sync run**; new matches capped at 20 | One sync can never exceed 25 |
 | 3. Global gate | `acquire_sync_lock` + `next_allowed_at = now() + 120s` cooldown | At most one sync per 2 min across all Vercel instances, so **≤25 calls per 2 min** (limit is 100) |
 | 4. In-process limiter | Dual sliding window at conservative budgets (**15/1s, 80/120s**), concurrency 3 | Spike-safe even inside one run (limit is 20/1s) |
@@ -501,8 +509,10 @@ syncPlayer(puuid, trigger: 'cron' | 'manual' | 'stale-read'):
   try
     ids     = GET match ids (count=20)          # 1 call
     missing = ids − (select match_id from matches where match_id = any(ids))
+    active  = id of the one tft_sets row with is_active    # only if missing is non-empty; none → error
     for id in missing (limiter, concurrency 3):
       dto = GET match(id) → Zod-parse subset (passthrough keeps raw)
+      if (dto.info.tft_set_number ?? 0) ≠ active: skippedOtherSet++, store nothing   # T038
       tx: upsert matches(raw) + player_matches(derive(dto, puuid))
     league = GET league by puuid → insert rank_snapshot if tier/LP changed   # 1 call
     if trigger='cron': GET summoner → update riot_accounts               # ≤1 call/day
@@ -518,9 +528,11 @@ syncPlayer(puuid, trigger: 'cron' | 'manual' | 'stale-read'):
 - `GET /api/cron/sync` runs daily through Vercel Cron and requires `Authorization: Bearer ${CRON_SECRET}`.
 - `refreshMyMatches()` is a Server Action behind the dashboard's refresh button. It's public, but the cooldown bounds it, and the UI shows a countdown.
 - Stale-on-read: when `/me` loads and `last_success_at` is more than 10 min old, it schedules a sync with `after()`. The page renders cached data immediately.
-- `scripts/riot-backfill.ts` runs locally with the same client and limiter and uses `start` offsets for deeper history.
+- `scripts/riot-backfill.ts` runs locally with the same client and limiter and uses `start` offsets for deeper history. It stores only active-set matches too.
 
 A typical sync is ~2–22 calls and ~2–4 s, well inside Vercel function limits.
+
+**Account and set housekeeping (T038).** `src/lib/sync/housekeeping.ts` holds the rules. `getActiveSetNumber` reads the one `tft_sets` row with `is_active = true`; the sync and the backfill store a match only when its `tft_set_number` equals it, a missing set number is never stored as set 0, and no active set ends the sync with an error. Riot encrypts a puuid per API app, so a key from a new app gives the same Riot ID a new puuid: `pnpm riot:setup --replace` deletes the old account's `sync_state`, `rank_snapshots` and `player_matches` (none of these foreign keys cascade), every `matches` row no remaining account references, then the old `riot_accounts` row, and seeds the new one; without `--replace` a real run refuses. `getTrackedPuuid` throws on a second `riot_accounts` row instead of picking one. `pnpm riot:purge` deletes stored matches of other sets once after a set switch; `rank_snapshots` has no set column and stays.
 
 ---
 
@@ -1010,6 +1022,7 @@ CommunityDragon:
   - **description** through `augmentText`, the §4.8 placeholder resolver. Unlike a trait row, an
     augment with any unresolved placeholder gets *no* description, not a visible "?": on 18.2 every
     listed augment resolves (248 of 248).
+- For a set in `METATFT_STATIC_SETS` (§4.8), the augment names, rarities and icons come instead from MetaTFT's set lookup (`augments[]`, readable `rarity`) and Riot Data Dragon's `tft-augments.json` at the version `sync:static` stored. Those augments get no description: MetaTFT's curve-table text does not give reliable numbers. An augment with no Data Dragon icon gets `icon_url: null`.
 
 **Rules** (pure, in `src/lib/curated/augment-sync.ts`):
 - **Tier** is MetaTFT's grade with D folded into C, in the author's order inside a tier. An augment
@@ -1227,8 +1240,8 @@ comps:                        # keyed by comp slug; a comp without an entry show
   - Measured from each route's `page_client-reference-manifest.js` (`entryJSFiles`), since Next 16's build output no longer
     prints first-load JS. Page JavaScript, gzipped: `/planner` 116.1 → 44.6 KB, `/bis` 106.0 → 16.7 KB, `/augments` 16.3 KB;
     every other route 13–20 KB and unchanged. `knip.json` (`ignoreExportsUsedInFile`) keeps `pnpm dlx knip` to real dead code.
-- Icons come from CommunityDragon URLs via `next/image`.
-  - `remotePatterns` allows only `https://raw.communitydragon.org/*/game/assets/**` with no query string.
+- Icons come from CommunityDragon URLs via `next/image`, and from Riot Data Dragon for a set loaded from MetaTFT (§4.8).
+  - `remotePatterns` allows only `https://raw.communitydragon.org/*/game/assets/**` and `https://ddragon.leagueoflegends.com/cdn/*/img/**`, both with no query string.
   - `minimumCacheTTL` is 31 days, because a version-pinned URL's content never changes.
   - Next 16's default `imageSizes` start at 32, so a 16px icon is served as the 32px variant.
   - Every icon has a fixed `width`/`height` and no `sizes`, which is right for fixed-size images: they get `1x`/`2x` density

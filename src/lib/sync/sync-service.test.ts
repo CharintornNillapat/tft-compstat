@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { RiotClient } from "@/lib/riot/client";
 import { RateLimiter } from "@/lib/riot/limiter";
-import { AUTH_ERROR_COOLDOWN_S, COOLDOWN_S, isStale, syncPlayer, type SyncState } from "./sync-service";
+import { AUTH_ERROR_COOLDOWN_S, COOLDOWN_S, getTrackedPuuid, isStale, syncPlayer, type SyncState } from "./sync-service";
 
 /**
  * The sync algorithm (architecture §5.3) against a fake Supabase and a mocked Riot,
@@ -21,6 +21,10 @@ type DbConfig = {
   syncState?: Partial<SyncState>;
   storedMatchIds?: string[];
   rankLatest?: { tier: string | null; division: string | null; lp: number | null }[];
+  /** The active tft_sets row; null means no set is active. Defaults to set 18, the fixture's set. */
+  activeSet?: { id: number } | null;
+  /** riot_accounts rows; defaults to the one tracked account. */
+  accounts?: { puuid: string }[];
 };
 
 /** Minimal stand-in for the supabase-js query builder: chainable and awaitable. */
@@ -44,7 +48,9 @@ function makeDb(config: DbConfig = {}) {
       case "rank_snapshots":
         return config.rankLatest ?? [];
       case "riot_accounts":
-        return [{ puuid: ME }];
+        return config.accounts ?? [{ puuid: ME }];
+      case "tft_sets":
+        return config.activeSet === undefined ? { id: 18 } : config.activeSet;
       default:
         return [];
     }
@@ -63,6 +69,7 @@ function makeDb(config: DbConfig = {}) {
       order: () => builder,
       limit: () => builder,
       range: () => builder,
+      maybeSingle: () => builder,
       upsert: record("upsert"),
       insert: record("insert"),
       update: record("update"),
@@ -340,5 +347,80 @@ describe("every sync result carries a cooldown", () => {
     const nextAllowedAt = Date.parse(result.status === "ok" ? result.nextAllowedAt : "");
     expect(nextAllowedAt).toBeGreaterThanOrEqual(before);
     expect(nextAllowedAt).toBeLessThanOrEqual(Date.now() + 121_000);
+  });
+});
+
+describe("only the active set is stored (T038)", () => {
+  it("stores a match of the active set and reports no skip", async () => {
+    const { db, writes } = makeDb({ storedMatchIds: [] });
+    const { client } = makeClient([json([MATCH_ID]), json(rawMatch), json(LEAGUE)]);
+
+    const result = await syncPlayer(ME, "manual", { db, client });
+
+    expect(result).toMatchObject({ status: "ok", newMatches: 1, skippedOtherSet: 0, calls: 3 });
+    expect(writes.filter((w) => w.table === "matches" && w.op === "upsert")).toHaveLength(1);
+  });
+
+  it("fetches but never stores a match of another set", async () => {
+    const { db, writes } = makeDb({ storedMatchIds: [], activeSet: { id: 19 } });
+    const { client } = makeClient([json([MATCH_ID]), json(rawMatch), json(LEAGUE)]);
+
+    const result = await syncPlayer(ME, "manual", { db, client });
+
+    expect(result).toMatchObject({ status: "ok", newMatches: 0, skippedOtherSet: 1, calls: 3 });
+    expect(writes.some((w) => w.table === "matches" || w.table === "player_matches")).toBe(false);
+    expect(statusOf(writes)).toBe("ok");
+  });
+
+  it("never stores a match with no set number as set 0", async () => {
+    const noSet = structuredClone(rawMatch) as { info: Record<string, unknown> };
+    delete noSet.info.tft_set_number;
+    const { db, writes } = makeDb({ storedMatchIds: [] });
+    const { client } = makeClient([json([MATCH_ID]), json(noSet), json(LEAGUE)]);
+
+    const result = await syncPlayer(ME, "manual", { db, client });
+
+    expect(result).toMatchObject({ status: "ok", newMatches: 0, skippedOtherSet: 1 });
+    expect(writes.some((w) => w.table === "matches" || w.table === "player_matches")).toBe(false);
+  });
+
+  it("stops with an error and stores nothing when no set is active", async () => {
+    const { db, writes } = makeDb({ storedMatchIds: [], activeSet: null });
+    const { client, seen } = makeClient([json([MATCH_ID])]);
+
+    const result = await syncPlayer(ME, "manual", { db, client });
+
+    expect(result).toMatchObject({
+      status: "error",
+      message: "No active set in tft_sets (is_active = true). Run `pnpm sync:static` first.",
+      newMatches: 0,
+      calls: 1,
+    });
+    expect(seen).toHaveLength(1); // the ids only; no match detail is fetched
+    expect(writes.some((w) => w.table === "matches" || w.table === "player_matches")).toBe(false);
+    expect(statusOf(writes)).toBe("error");
+  });
+
+  it("does not need the active set when nothing is missing", async () => {
+    const { db } = makeDb({ storedMatchIds: [MATCH_ID], activeSet: null });
+    const { client } = makeClient([json([MATCH_ID]), json(LEAGUE)]);
+
+    const result = await syncPlayer(ME, "manual", { db, client });
+
+    expect(result).toMatchObject({ status: "ok", newMatches: 0, skippedOtherSet: 0, calls: 2 });
+  });
+});
+
+describe("getTrackedPuuid", () => {
+  it("returns the one tracked account", async () => {
+    const { db } = makeDb();
+    await expect(getTrackedPuuid(db)).resolves.toBe(ME);
+  });
+
+  it("refuses to pick one of two stored accounts", async () => {
+    const { db } = makeDb({ accounts: [{ puuid: "PUUID_A" }, { puuid: "PUUID_B" }] });
+    await expect(getTrackedPuuid(db)).rejects.toThrow(
+      "riot_accounts holds more than one account. Run `pnpm riot:setup --replace`.",
+    );
   });
 });

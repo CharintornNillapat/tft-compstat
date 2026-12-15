@@ -203,11 +203,16 @@ pnpm riot:backfill --dry-run      # report which of the last N ids are missing
 pnpm riot:backfill --count 200    # walk deeper history (bypasses the lock on purpose)
 pnpm riot:backfill --start 100    # begin deeper in the list
 
-pnpm rederive --dry-run           # recompute player_matches from matches.raw — 0 Riot calls
+pnpm rederive --dry-run           # recompute player_matches from matches.raw, 0 Riot calls
 pnpm rederive --all               # every row
+
+pnpm riot:purge --dry-run         # count stored matches outside the active set
+pnpm riot:purge                   # delete them; run once after the active set changes
 ```
 
 Use `pnpm rederive` after changing `derive.ts`, `comp-signature.ts` or `patches.ts`: the raw match JSON is cached, so derivation changes never cost API calls.
+
+Every sync and `riot:backfill` store a match only when its set is the active set (`tft_sets.is_active`). A match of another set is fetched, left out, and counted as `skippedOtherSet` in the sync result; it is fetched again on each sync until it leaves the last 20 ids. No active set stops the sync with an error. After the active set changes, run `pnpm riot:purge --dry-run`, then `pnpm riot:purge`, once.
 
 **Expected costs**, from the Phase 4 verification — useful as a baseline when something looks wrong:
 
@@ -307,7 +312,28 @@ Finally, load `/me` and confirm the warning banner is gone and the sync badge re
 
 **A dead key now cools down for a day, not two minutes, but only on the triggers nobody is watching.** An `AuthError` from `cron` or `/me`'s stale-on-read sets `next_allowed_at` a full day out (`AUTH_ERROR_COOLDOWN_S`), so a key that dies overnight doesn't get retried, and fail, on every page view until someone notices. A `manual` failure (the refresh button, or `pnpm riot:sync` with no flags) keeps the short cooldown, so diagnosing a fresh failure by hand still only costs two minutes between tries — but `acquire_sync_lock`'s gate is the same one row for every trigger, so if a background trigger already set the day-long cooldown before you got there, step 2 needs `--force` to clear it rather than run into it.
 
-> `pnpm riot:setup` without `--dry-run` is only needed if the **Riot ID or platform** changes, not for a key swap — the puuid is unchanged.
+> `pnpm riot:setup` without `--dry-run` is needed when the **Riot ID or platform** changes, and when the new key comes from a **different Riot app** (next step). A new key for the same app keeps the puuid and needs no setup run.
+
+### 4. A key from a new Riot app: replace the stored account
+
+Riot encrypts every puuid per API app. A key from a different app resolves the same Riot ID to a **new puuid**, and the stored one then fails: `pnpm riot:sync` and `/me` report `Unexpected status 400` after 1 call, while `pnpm riot:setup --dry-run` still passes because it resolves the puuid again.
+
+The old account's data cannot be moved over: `matches.raw` holds the old app's puuids, so `pnpm rederive` cannot find the player in it. Delete it and sync again from Riot:
+
+```bash
+# 1. Read-only: probes Riot and prints the stored account it would replace, with row counts.
+pnpm riot:setup --dry-run
+
+# 2. Deletes the old account's sync_state, rank_snapshots and player_matches, every
+#    matches row no account still references, then the old riot_accounts row, and
+#    seeds the new puuid. Without --replace it stops and writes nothing.
+pnpm riot:setup --replace
+
+# 3. Fills the new account's matches (the last 20, active set only) through the gate.
+pnpm riot:sync --force
+```
+
+Rank history starts again with the next snapshot: the old snapshots belong to the old puuid and go with it. Step 2 is safe to run again: a failure partway leaves at most no tracked account (the cron answers 503 until then), and the same command finishes the job. Do the key swap on Vercel (steps 1 and 2 above) before step 2 here, or the cron keeps calling Riot with a key of the old app.
 
 ---
 
@@ -385,6 +411,7 @@ TTFB is unchanged exactly as predicted — the static shell never depended on th
 | Refresh button appears to do nothing | Inside the cooldown | The countdown on the button shows the remaining time. |
 | Cron returns 401 | Wrong or missing `CRON_SECRET`, or a non-`Bearer` scheme | Compare `.env.local` with the Vercel variable; remember a change needs a redeploy. |
 | Cron returns 503 | `riot_accounts` is empty | `pnpm riot:setup` |
+| `riot:sync` or `/me` shows `Unexpected status 400` after a key swap | The key is from a different Riot app, so the stored puuid is not valid for it | [Replace the stored account](#4-a-key-from-a-new-riot-app-replace-the-stored-account) |
 | Seed exits 1 with `file:line:col` | A bad reference in YAML | Working as intended — fix the file. Nothing was written. |
 | Live pages show stale curated content | `SITE_URL` empty during the seed | Set it and re-run the seed, or wait out the one-day `cacheLife`. |
 | Riot calls fail against a dead host | Riot consolidated the shard | `pnpm riot:setup --dry-run` asks Riot which shard the account is on and reports a disagreement. `th2` → `sg2` happened in 2026-09. |
@@ -406,9 +433,10 @@ TTFB is unchanged exactly as predicted — the static shell never depended on th
 | `pnpm seed:curated` | YAML → tier lists and comps |
 | `pnpm sync:meta` | MetaTFT ranked stats → the two tier-list YAML files, and the generated comps |
 | `pnpm sync:bis` | MetaTFT unit builds → `champion-bis.yaml` |
-| `pnpm riot:setup` | Riot ID → puuid; probe routing; seed `riot_accounts` + `sync_state` |
+| `pnpm riot:setup` | Riot ID → puuid; probe routing; seed `riot_accounts` + `sync_state`. `--replace` swaps in a new puuid and deletes the old account's data |
 | `pnpm riot:sync` | One sync locally. `--force` clears any cooldown/lock first (§ [Verify](#3-verify-and-why-there-is-no-downtime)) |
-| `pnpm riot:backfill` | Deeper history |
+| `pnpm riot:backfill` | Deeper history, active set only |
+| `pnpm riot:purge` | Delete stored matches outside the active set |
 | `pnpm rederive` | Recompute `player_matches` from cached raw JSON |
 
 Most accept `--dry-run`. Scripts run under `tsx --conditions=react-server --env-file-if-exists=.env.local`: the condition lets them import `server-only` modules, and the flag loads `.env.local` while letting shell variables win.
