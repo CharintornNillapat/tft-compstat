@@ -1,34 +1,66 @@
 # Phase report
 
 ## Phase
-Phase 0: icm-bootstrap (branch `phase-000-icm-bootstrap`, PR #2, merge commit `b95a971`, merged 2026-12-15).
-Goal: bring the ICM workflow onto `main` and ship the unpushed Task 32 commit.
+Phase 1: set-19-rollover (branch `phase-001-set-19-rollover`, cut from `main` at `c95af79` on 2026-12-15).
+Goal: move the site from Set 18 (stale since the 2026-12-01 sync, patch 18.7) to Set 19 (live patch 19.1c on MetaTFT).
 Models: `TFT Lead` claude-opus-5-5, `TFT Builder` claude-sonnet-5-5, `TFT Reviewer` claude-sonnet-5-5, `TFT Strict Reviewer` claude-opus-5-5 (from `workflow/orchestrator/runtimes.md`).
 
 ## Tasks
+Plan (owner, 2026-12-15): move the site from Set 18 to Set 19.
+- T033: prepare Set 19 static data: check `sync:static --set 19` as a dry run and write a runbook for the live run (strict) (pause after spec)
+- T034: create the first `data/curated/19/` files and add patch 19.1 to `src/lib/sync/patches.ts` so the patch-consistency test passes (strict) (pause after spec)
+- T035: switch the active set to 19 and get the daily sync (`sync-meta.yml`) working again (strict) (pause after spec) (stop before commit)
+- T036: add `.gitattributes` so `scripts/git-hooks/*` stays LF (strict) (last)
+- T037 (added 2026-12-15 by owner `go, plan C`, runs after T033 and before T034): use MetaTFT's public Set 19 lookup as the static data source while CommunityDragon has no Set 19, cross-checked against TFT Academy, with no hand-made fallbacks (strict) (pause after spec)
+- T038 (added 2026-12-15 by owner `task next:`): replace the stored Riot account with the puuid of the new permanent key, delete the old account's data, and store only matches of the active set (strict)
+
+Run order: T033, T037, T038 (last). T034, T035 and T036 moved to phase 2 by the owner's answer `A` (2026-12-15); they were never started in this phase.
+
 | Task | Sha | Reviewer | Rounds | Result |
 |---|---|---|---|---|
-| Task 32 (pre-ICM, AGY_LOG): remove silent slammable-item fallback | `b7e0460` | none (pre-ICM) | 0 | shipped via PR #2 |
-| ICM bootstrap: workflow, stage files, audit docs, pre-push hook | `68e0e0d` | none (owner-ordered bootstrap) | 0 | shipped via PR #2 |
+| T033 | f1dc380 | TFT Strict Reviewer | 0 | APPROVED, committed (docs only: runbook + architecture.md:439) |
+| T037 | 058a6f9 | TFT Strict Reviewer | 1 | APPROVED in round 2, committed (MetaTFT static source, TFT Academy cross-check, Data Dragon icons, runbook path T037); commit lacks the `AGY-Task: T037` trailer |
+| T038 | a1a877a | TFT Strict Reviewer | 0 | APPROVED, committed (`riot:setup --replace`, active-set-only sync and backfill, new `riot:purge`, `getTrackedPuuid` guard, runbook step L3; no migration) |
 
 ## Owner questions
-- 2026-12-15: merge PR #2 while CI was red from the pre-existing patch label mismatch? Owner merged.
-- 2026-12-15: record the deploy with main CI red? Owner answered `record`.
+- 2026-12-15, T033 stop 2a: answered `go, plan C`.
+- 2026-12-15, T037 stop 2a: asked `go` / `hold` plus decisions D1 to D6 (D6: accept unknown reuse terms of MetaTFT, TFT Academy, Riot Data Dragon). Answered `go` (all A, D6 accepted).
+- 2026-12-15, after T037 commit (stop 2b): (1) the runbook allows path T037 only after T037 is on `main`, but `release` needs all phase tasks done; asked how to order release, live switch and T034 to T036. (2) asked whether TFT Lead may amend local unpushed commit 058a6f9 to add the missing `AGY-Task: T037` trailer. Answered `A` (after T038): (1) close phase 1 with T033, T037 and T038 and release; (2) no amend chosen, so 058a6f9 stays as is (history not rewritten) and its missing `AGY-Task: T037` trailer is recorded here and in the ledger at the deploy record.
+- 2026-12-15, owner message (not an order): drop Set 18, keep only Set 19, make future set changes routine, and where to put the new permanent Riot API key. Answered read-only (key places: `.env.local` and Vercel env plus redeploy; no GitHub secret uses it). Proposed: close phase 1 with T033 and T037 and release, owner live switch, then phase 2 for Set 18 removal and a set-agnostic rollover. Waiting for the owner's pick, together with the open stop 2b questions.
+- 2026-12-15, owner message (not an order): new Riot key placed; `pnpm riot:setup --dry-run` passes but `pnpm riot:sync` and `/me` fail with "Unexpected status 400" after 1 call. Diagnosed read-only: the new key belongs to a different Riot app, and Riot encrypts the puuid per app. The stored account puuid (`m8OicCHz...`, owning 20 `player_matches`, 1 `rank_snapshots`, 1 `sync_state` row) is no longer valid; the new key resolves `eAE_Q1vf...`. Proposed a strict task to re-key the stored account (keep the history); told the owner not to run `pnpm riot:setup` without `--dry-run` meanwhile (it would add a second account row). Waiting.
+- 2026-12-15, owner message (not an order): "keep only matches of the current set". Read as: no need to keep the old Set 18 match and rank history. Answered read-only with a revised T038 scope (replace the stale account instead of adding a row, drop its old-set data, store only matches of the active set from then on; owner runs the one live write after the Set 19 switch) and the exact `task next:` order to send. Owner sent it; T038 spec requested from TFT Strict Reviewer.
+- 2026-12-15, T038 stop 2a (pause list: `scripts/riot-setup.ts`, `scripts/riot-backfill.ts`, new `scripts/riot-purge.ts`, `AGENTS.md`; production touch points: owner runbook step L3 after L1 and the merge): asked `go` / `hold` plus D1 (`--replace` guard), D2 (other-set matches not recorded, no migration), D3 (separate `pnpm riot:purge`), D4 (orphan sweep covers all orphans), A recommended for each. Answered `go` (all A).
 
 ## Decisions
-- Bootstrap shipped through a PR, because the pre-push hook only lets `docs(deploy): ... [skip ci]` commits onto `main` and local `main` was 1 ahead and 72 behind `origin/main`.
-- `.git/hooks/pre-push` installed from `scripts/git-hooks/pre-push` (hashes match).
+- 2026-12-15: owner chose plan C. Set 19 static data will come from MetaTFT's public lookup (`data.metatft.com/lookups/TFTSet19_latest_en_us.json`) with TFT Academy as a cross-check, as a new strict task T037. Basis: TFT Lead's read-only cross-check on 2026-12-15 (costs, champion traits and 55 item recipes agree across MetaTFT, TFT Academy and OP.GG; 49 of 50 trait breakpoints agree; Beach Pop has no breakpoints in Riot's own data).
+- 2026-12-15: owner gave `go` on the T037 spec, which picks option A for D1 to D6: D1 allow-list `METATFT_STATIC_SETS = {19}` plus `--source` flag; D2 Set 19 trait and augment text left empty; D3 Riot Data Dragon icons (`next.config.ts` host); D4 a TFT Academy mismatch fails the daily job; D5 owner disables the daily workflow after a rollback; D6 owner accepts the unknown reuse terms of MetaTFT (lookup), TFT Academy (check only, nothing stored or shown) and Riot Data Dragon (icon links).
+- 2026-12-15: owner gave `go` on the T038 spec, which picks option A for D1 to D4: D1 a real `riot:setup` replaces a stored account with another puuid only with `--replace`; D2 other-set matches are skipped and not recorded (no migration); D3 old-set matches are removed by a separate owner command `pnpm riot:purge [--dry-run]` after each set switch; D4 `--replace` deletes every orphaned `matches` row. The owner chose not to keep the old Set 18 match and rank history.
+- 2026-12-15: owner answered `A` on the release question: phase 1 closes with T033, T037 and T038 and is released now, so T037 reaches `main` before the owner's live switch (runbook path T037). The PR carries the 3 known red `patch-consistency` tests (T034). T034, T035 and T036 move to phase 2 ("set-19-only": Set 18 curated files removed, Set 19 curated files, patches and set names derived from data, generic rollover runbook, `.gitattributes` last). Deleting live Set 18 static rows will be asked separately.
 
 ## Unsure or unverified
-- `main` CI was not run on the daily `chore(auto)` sync commits, so the start date of the red `check` job on `main` is inferred, not confirmed.
+- Blocker: CommunityDragon has no Set 19 yet (`latest` 16.24, `pbe` 17.1 confirmed by TFT Lead on 2026-12-15; set list from the T033 dry run). The live rollover cannot run until it does; no ETA known. Plan C (T037) works around this.
+- Reuse terms for MetaTFT and TFT Academy data are unknown. MetaTFT's lookup is a test-server (PBE) build from 2026-12-01; TFT Academy's data comes from its site backend, not a documented API.
 
 ## Follow-ups
-- Patch label mismatch: synced `champion-tiers.yaml`, `item-tiers.yaml`, `openers.yaml` say 18.7, while `meta-notes.yaml` and `src/lib/sync/patches.ts` (PATCH_RELEASES) stop at 18.2. Added to the Backlog.
+- For T037 (from the amended T033 spec, runbook step P4): the daily job runs `sync:static` without a set number, which picks CommunityDragon's newest set (`scripts/sync-static.ts:167-182`). After a Set 19 switch through T037 it would try to go back to 18 and fail. T037 must solve this without adding `--allow-set-rollover` to the daily job. The T037 spec solves it in code (allow-list `METATFT_STATIC_SETS = {19}`, daily run refreshes the active set from MetaTFT; no workflow change).
+- After T037 merges and CommunityDragon later lists Set 19, the daily job fails on purpose (switch-back alarm); a strict team task must then remove 19 from the allow-list. If the owner instead goes live on path CD, 19 must be removed from the list before L1.
+- `scripts/git-hooks/pre-push` checks out with CRLF (`core.autocrlf=true`, no `.gitattributes` rule), so the preflight hash check fails although the installed LF hook has identical content. Suggest a `.gitattributes` rule `scripts/git-hooks/* text eol=lf` (pause-list path, strict reviewer).
+
+- From the T038 review (non-blocking): the orphan `matches` sweep runs only on `riot:setup --replace`; `riot:setup --dry-run` now needs the Supabase env; Set 18 games are refetched each sync until they leave the 20-id window; 2 nits (a header space in `scripts/riot-setup.ts`, a dropped ellipsis in the backfill log).
 
 ## Gates
-- PR #2 CI: `check` FAILED, 3 of 596 tests in `src/lib/curated/patch-consistency.test.ts` (patch label mismatch above), 593 passed.
-- Main CI on `b95a971` (run 49448770908): FAILED, same 3 tests.
-- Vercel Production deployment of `b95a971`: success.
+- Release (2026-12-15): branch pushed, PR #3 (https://github.com/CharintornNillapat/tft-compstat/pull/3) opened. Checks: `check` FAILED only on the 3 known `patch-consistency` tests (648/651, run 49512838339); Vercel and Vercel Preview Comments SUCCESS. Preview: https://tft-compstat-mx2u2pgna-charintorn.vercel.app. Waiting for the owner to merge with Create a merge commit (stop 2c).
+- 2026-12-15, owner sent the PR #3 `check` log and checks screenshot (not an order). Confirmed read-only: the only failures are the 3 known `patch-consistency` tests (648/651), no new failure, branch mergeable. Offered: merge as is (recommended) or a small `task next:` fix before merge.
+- 2026-12-15, `merged`: PR #3 MERGED at 2026-12-15T10:00:26Z as merge commit `7889bf8` (2 parents, not squashed); local `main` fast-forwarded. Main CI run 49513783447 FAILED on the same 3 `patch-consistency` tests (648/651). Vercel Production deploy for `7889bf8`: success (https://tft-compstat-mmedy4z1r-charintorn.vercel.app). Stopped at 2d: asked the owner to accept the red CI with `record`, and to run runbook L1, L2 and L3 first, since the PR lists live sync steps. Open.
+- 2026-12-15, owner sent the L1 dry-run output (`pnpm sync:static --set 19 --source metatft --dry-run`, not an order). Checked read-only against runbook P1-T037: source line present; 50 traits (origin 1, class 15, unique 21), 90 champions (costs 1 to 5), 159 items; `TFT Academy cross-check: 0 mismatches` (90 champions, 50 traits, 152 shared items); 32 notes and 4 warnings, all on the runbook's known list (13 untyped traits, 2 traits with no breakpoints, Viego ability text, 7 MetaTFT-only items, 10 TFT Academy-only items, 5 missing icons); no `MetaTFT lookup unavailable`; ends with the expected rollover refusal, exit 1. Verdict: ready. Advised P3 rehearsal, then L1, then the P4 daily dry run before L2.
+- 2026-12-15, owner ran P3, L1 and P4 (output sent, checked read-only): P3 `Dry run: would roll the active set 18 over to 19.`; L1 `Rolling the active set over from 18 to 19`, `Wrote set 19; 658 items from earlier pools marked inactive.`, `Revalidated "static"`; P4 `Refreshing active set 19 from MetaTFT`, 0 mismatches, `Dry run: nothing written.` Same 32 known notes each time. Set 19 is now active live.
+- 2026-12-15, L2 (workflow_dispatch run 49515149631, owner-started): FAILED at `sync:meta --seed`. `sync:static` passed (Set 19 refreshed, 0 mismatches, 0 items marked inactive). `sync:meta` stopped before any write: "2 problems in the generated files; nothing was written": (1) `champion-tiers.yaml` lists `DA_Leona19` twice, because the near-miss resolver mapped MetaTFT's `DA_Sona19` (a cost 7 unit, not in the 90 static champions) to `DA_Leona19`; (2) `augment-tiers.yaml` augments[49] api_name `DA_AllThatShimmers+` fails the schema regex `^[A-Za-z0-9_]+$`. BIS, openers, build and commit skipped; the failure issue step ran. Live check: `/comps` shows Set 19 with "No comps yet", home "No comps published yet", `/tiers` still Set 18 (build-time file), patch label 18.2. L3 does not depend on L2 and can go ahead. Stop 2b: asked the owner to choose fix forward (`task next:`, recommended) or roll back. Open.
+- 2026-12-15, owner ran L3 (output sent, checked read-only against runbook L3): `riot:setup --dry-run` showed the stored account BurdenInMyHand#6969 (puuid `m8OicCHz`) with 20 player_matches, 1 rank_snapshots, 1 sync_state and 20 orphan matches rows, matching the Lead's earlier count; `--replace` deleted them and seeded the new puuid (`eAE_Q1vf`); `riot:sync --force` status ok, newMatches 20, skippedOtherSet 0, 22 calls (so all 20 recent games are Set 19 and parse); `riot:purge --dry-run` and `riot:purge`: active set 19, 0 rows outside it, nothing to purge. Live `/me` (HTTP 200): no "Unexpected status 400" or "Last sync failed" text, rank Gold IV, Set 19. L3 done; the T038 live checks the review could not run now pass.
+- T038 (Strict Reviewer runs, round 1): red run in an isolated HEAD copy (6 failures plus the missing module, as predicted); targeted 38/38 twice; `pnpm check` 648/651 (only the 3 T034 failures); knip and lint pass; build 43/43; 0 em dashes; no script run. Not verified: Set 19 match JSON parsing, live row counts, script behaviour against real Supabase (owner's L3 dry runs are the first check).
+- T037 (Strict Reviewer runs, round 2): targeted Vitest 65/65; `pnpm check` fails only the 3 known `patch-consistency` tests (T034); knip and `pnpm build` pass; Set 18 dry run unchanged; Set 19 `--source metatft --dry-run` 0 mismatches, 32 notes, refused at the rollover guard (active set still 18).
+
+- 2026-12-15, `record` (owner): deploy record closed as-is. Final state: PR #3 merged as `7889bf8`; main CI red only on the 3 known `patch-consistency` tests (T034); Vercel Production success; L1 passed (Set 19 active live); L2 FAILED (handed to new task T039 in phase 2); L3 passed. Ledger `Commit` cells filled (T033 `f1dc380`, T037 `058a6f9` without its `AGY-Task: T037` trailer, T038 `a1a877a`); review follow-ups and the L2 fix added to the Backlog. No `<sha>` placeholders in `docs/audit/refactor-log.md` or `AGY_LOG.md`.
 
 ## Suggested next work
-- Phase 1: fix the 18.7 patch label mismatch so CI on `main` is green again, then diagnose `sync-meta.yml` failures (Issue #1) and stale comp updates from the Backlog.
+- Phase 2 "set-19-only", first T039: fix `sync:meta` (Sona to Leona near-miss, `+` in augment api names), then the owner reruns L2.
+- Then former T034 (Set 19 curated files, patch data, CI green), T035, Set 18 curated removal, patches and set names derived from data, daily job alarm on a new set, generic any-set runbook, T036 `.gitattributes` last.
