@@ -20,6 +20,14 @@ const check = (raw: Raw = copy()) =>
     items: parseAcademyPage(raw.items, "better_items"),
   });
 
+/** The cross-check of a changed MetaTFT lookup. */
+const checkLookup = (lookup: typeof LOOKUP_19, raw: Raw = copy()) =>
+  crossCheckAcademy(buildMetatftSnapshot(lookup, { setId: 19, ddragon: DDRAGON_16_24_1 }), {
+    champions: parseAcademyPage(raw.champions, "better_champions"),
+    traits: parseAcademyPage(raw.traits, "better_traits"),
+    items: parseAcademyPage(raw.items, "better_items"),
+  });
+
 /** The mismatches after one change to the fixture. */
 const mismatchesWith = (change: (raw: Raw) => void) => {
   const raw = copy();
@@ -75,6 +83,23 @@ describe("crossCheckAcademy", () => {
   it("reports a different trait kind", () => {
     const mismatches = mismatchesWith((raw) => (row(raw, "traits", "DA_Choreographer19").type = "origin"));
     expect(mismatches).toEqual(["DA_Choreographer19: kind class on MetaTFT, origin on TFT Academy."]);
+  });
+
+  it("notes, not stops on, a unique type that two shop champions carry", () => {
+    const lookup = structuredClone(LOOKUP_19);
+    lookup.units[0]!.traitApiNames = ["DA_KDA19", "DA_Choreographer19", "DA_IonicSpark19"];
+    lookup.traits.find((t) => t.apiName === "DA_IonicSpark19")!.type = "unique";
+    const raw = copy();
+    row(raw, "champions", "DA_19_Ahri").traitContributions = { DA_KDA19: 1, DA_Choreographer19: 1, DA_IonicSpark19: 1 };
+    const result = checkLookup(lookup, raw);
+    expect(result.mismatches).toEqual([]);
+    expect(result.notes).toContain("DA_IonicSpark19: MetaTFT gives no trait type; TFT Academy says origin.");
+  });
+
+  it("still reports a unique type that one shop champion carries", () => {
+    const lookup = structuredClone(LOOKUP_19);
+    lookup.traits.find((t) => t.apiName === "DA_Choreographer19")!.type = "unique";
+    expect(checkLookup(lookup).mismatches).toEqual(["DA_Choreographer19: kind unique on MetaTFT, class on TFT Academy."]);
   });
 
   it("reports a different item kind, recipe and emblem trait", () => {
