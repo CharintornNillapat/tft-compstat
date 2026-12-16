@@ -23,6 +23,7 @@ export const PATCH_RELEASES: readonly PatchRelease[] = [
   { set: 18, patch: "18.1", released: "2026-08-26" },
   { set: 18, patch: "18.2", released: "2026-09-10" },
   { set: 19, patch: "19.1", released: "2026-12-01" },
+  { set: 19, patch: "19.2", released: "2026-12-15" },
 ];
 
 /** `"<set>.?"` when no release matches — visibly unknown rather than silently wrong. */
