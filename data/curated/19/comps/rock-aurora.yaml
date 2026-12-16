@@ -3,7 +3,7 @@
 # treated as hand-written, and is never overwritten or pruned.
 #
 # Source: MetaTFT https://api-hc.metatft.com/tft-comps-api, cluster rock-aurora, DIAMOND+.
-# Sample: 28,147 boards, avg 4.34, patch 19.1, set 19.
+# Sample: 21,773 boards, avg 4.35, patch 19.2, set 19.
 # Board, stars and items are each unit's most-played choice in this comp.
 # The comps feed ignores rank and day filters, so the bracket above is applied here
 # from its own per-rank breakdown. It publishes no placement histogram, so there is
@@ -13,22 +13,22 @@ name: Rock Aurora
 tier: A
 style: fast8
 difficulty: 2
-patch: "19.1"
+patch: "19.2"
 order: 6
-summary: "Ends at level 8 with Alistar carrying. MetaTFT DIAMOND+: 28,147 boards, avg 4.34, picked 6.4% of boards."
-avg_place: 4.34
+summary: "Ends at level 8 with Aurora carrying. MetaTFT DIAMOND+: 21,773 boards, avg 4.35, picked 6.4% of boards."
+avg_place: 4.35
 pick_rate: 6.4
 level_recommended: 8
 early_units: [ DA_Annie19, DA_Gnar19, DA_Karthus19, DA_Olaf19 ]
-flex_units: [ DA_Rell19, DA_Graves19 ]
+flex_units: [ DA_Rell19 ]
 board:
-  - { unit: DA_Aurora19, row: 3, col: 0, carry: true, priority: 2, items: [ DA_JeweledGauntlet, DA_SpearOfShojin, DA_StrikersFlail ] }
-  - { unit: DA_Alistar19, row: 0, col: 1, carry: true, priority: 1, items: [ DA_ProtectorsVow, DA_ProtectorsVow, DA_ProtectorsVow ] }
+  - { unit: DA_Aurora19, row: 3, col: 0, carry: true, priority: 1, items: [ DA_JeweledGauntlet, DA_SpearOfShojin, DA_StrikersFlail ] }
+  - { unit: DA_Alistar19, row: 0, col: 1, carry: true, priority: 2, items: [ DA_ProtectorsVow, DA_ProtectorsVow, DA_ProtectorsVow ] }
   - { unit: DA_Swain19, row: 0, col: 3, items: [ DA_ThiefsGloves ] }
   - { unit: DA_Locke19, row: 0, col: 2, items: [ DA_ThiefsGloves ] }
   - { unit: DA_Galio19, row: 0, col: 4, items: [ DA_ThiefsGloves ] }
   - { unit: DA_Bard19, row: 3, col: 6, items: [ DA_Morellonomicon, DA_VoidStaff ] }
-  - { unit: DA_Mel19, row: 3, col: 4, items: [ DA_Morellonomicon, DA_VoidStaff ] }
+  - { unit: DA_Mel19, row: 3, col: 4, items: [ DA_Morellonomicon ] }
   - { unit: DA_Pyke19, row: 2, col: 0, star: 1, items: [ DA_ThiefsGloves ] }
 guide: |-
   **Early:** the most-played opener is Annie, Gnar, Karthus, Olaf.
@@ -36,9 +36,9 @@ guide: |-
   **Levelling:** level 7 by 3-6, level 8 by 4-2.
 
   **Items**, in the order to build them:
-  - **Alistar**: Protector's Vow, Protector's Vow, Protector's Vow
   - **Aurora**: Jeweled Gauntlet, Spear of Shojin, Striker's Flail
+  - **Alistar**: Protector's Vow, Protector's Vow, Protector's Vow
 
   **Positioning:** every unit is on the hex it was played on most often in this comp, so treat it as a starting point rather than a solved board.
 
-  _Generated from MetaTFT DIAMOND+ boards on patch 19.1: 28,147 boards, avg 4.34. These are the boards people played, not a plan somebody wrote — read the numbers before trusting the comp._
+  _Generated from MetaTFT DIAMOND+ boards on patch 19.2: 21,773 boards, avg 4.35. These are the boards people played, not a plan somebody wrote — read the numbers before trusting the comp._

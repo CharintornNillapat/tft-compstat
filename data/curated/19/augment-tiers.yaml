@@ -2,13 +2,13 @@
 # The next sync rewrites this file.
 #
 # Source: MetaTFT https://api-hc.metatft.com/tft-stat-api/augments_tiers (grades) and https://api-hc.metatft.com/tft-comps-api/comp_augment_tiers
-# (per comp), updated 2026-12-15T13:33:24.669Z. Names and rarity: MetaTFT's set 19 lookup. Icons: Data Dragon 16.24.1. No text.
+# (per comp), updated 2026-12-16T08:01:40.728Z. Names and rarity: MetaTFT's set 19 lookup. Icons: Data Dragon 16.24.1. No text.
 # Tiers are MetaTFT's S-D grades with D folded into C, not percentile bands: Riot's match data
 # for set 19 carries no augments, so there is no placement to rank them by.
 # A comp's picks are its guide's best grades, preferring augments it rates above the other guides
 # on average, one per augment family, and only from a guide whose named carries the comp fields.
-patch: "19.1"
-source: "MetaTFT augment tier list by META Spencer, updated 2026-12-15. Expert grades rather than placement stats: set 19 match data carries no augments."
+patch: "19.2"
+source: "MetaTFT augment tier list by META Spencer, updated 2026-12-16. Expert grades rather than placement stats: set 19 match data carries no augments."
 augments:
   - api_name: DA_TheDrop
     name: The Drop
@@ -30,11 +30,6 @@ augments:
     rarity: Gold
     tier: S
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_MagicRoll.png
-  - api_name: DA_TheDropGold
-    name: The Drop II
-    rarity: Gold
-    tier: S
-    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_TheDropGold.png
   - api_name: DA_KDA19_StarPower
     name: Star Power
     rarity: Gold
@@ -220,6 +215,11 @@ augments:
     rarity: Silver
     tier: A
     icon_url: null
+  - api_name: DA_TheDropGold
+    name: The Drop II
+    rarity: Gold
+    tier: A
+    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_TheDropGold.png
   - api_name: DA_SmallGrabBag
     name: Small Grab Bag
     rarity: Silver
@@ -435,11 +435,6 @@ augments:
     rarity: Prismatic
     tier: A
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_CommerceCore.png
-  - api_name: DA_DuplicatorDeal
-    name: Duplicator Deal
-    rarity: Prismatic
-    tier: A
-    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_DuplicatorDeal.png
   - api_name: DA_ExpectedUnexpectedness
     name: Expected Unexpectedness
     rarity: Prismatic
@@ -465,6 +460,11 @@ augments:
     rarity: Prismatic
     tier: A
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_GoldenGamblePlusPlus.png
+  - api_name: DA_ThreeStepsAhead
+    name: Three Steps Ahead
+    rarity: Prismatic
+    tier: A
+    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_ThreeStepsAhead.png
   - api_name: DA_InvestedPlusPlus
     name: Invested++
     rarity: Prismatic
@@ -605,11 +605,6 @@ augments:
     rarity: Prismatic
     tier: A
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_BuriedTreasuresIII.png
-  - api_name: DA_ThreeStepsAhead
-    name: Three Steps Ahead
-    rarity: Prismatic
-    tier: A
-    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_ThreeStepsAhead.png
   - api_name: DA_MarksmanApprentice
     name: Marksman Apprentice
     rarity: Silver
@@ -640,6 +635,11 @@ augments:
     rarity: Gold
     tier: A
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_Classical19_CombatAugment.png
+  - api_name: DA_FrontlineFoundation
+    name: Frontline Foundation
+    rarity: Gold
+    tier: A
+    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_FrontlineFoundation.png
   - api_name: DA_AugmentedPower
     name: Augmented Power
     rarity: Silver
@@ -905,11 +905,6 @@ augments:
     rarity: Gold
     tier: B
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_CelestialBlessingII.png
-  - api_name: DA_FrontlineFoundation
-    name: Frontline Foundation
-    rarity: Gold
-    tier: B
-    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_FrontlineFoundation.png
   - api_name: DA_CaretakersFavor
     name: Caretaker's Favor
     rarity: Gold
@@ -1211,7 +1206,7 @@ augments:
     tier: B
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_DeadlierBlades.png
   - api_name: DA_PandorasBox
-    name: Pandora's Box
+    name: Supercombobulator
     rarity: Prismatic
     tier: B
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_PandorasBox.png
@@ -1320,6 +1315,11 @@ augments:
     rarity: Prismatic
     tier: B
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_LuckyGloves.png
+  - api_name: DA_DuplicatorDeal
+    name: Duplicator Deal
+    rarity: Prismatic
+    tier: B
+    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_DuplicatorDeal.png
   - api_name: DA_MoneyMonsoon
     name: Money Monsoon
     rarity: Prismatic
@@ -1450,11 +1450,11 @@ augments:
     rarity: Gold
     tier: B
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_DangerousDuetII.png
-  - api_name: DA_Sett19_HeroAugment
-    name: Punch Line
-    rarity: Silver
+  - api_name: DA_19_HundredPercentChanceOfSlay
+    name: 100% Chance of Slay
+    rarity: Gold
     tier: B
-    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_Sett19_HeroAugment.png
+    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_19_HundredPercentChanceOfSlay.png
   - api_name: DA_Annie19_HeroAugment
     name: Tibbers! I Can't See the Stage
     rarity: Gold
@@ -1515,6 +1515,21 @@ augments:
     rarity: Prismatic
     tier: B
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_Cloning.png
+  - api_name: DA_Lillia19_HeroAugment
+    name: Dancin' n' Prancin'
+    rarity: Silver
+    tier: B
+    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_Lillia19_HeroAugment.png
+  - api_name: DA_Kennen19_HeroAugment
+    name: He's Electric
+    rarity: Silver
+    tier: B
+    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_Kennen19_HeroAugment.png
+  - api_name: DA_Pentakill19_GatheringStorm
+    name: Gathering Storm
+    rarity: Gold
+    tier: B
+    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_Pentakill19_GatheringStorm.png
   - api_name: DA_VIPAccessPlus
     name: Blind Box
     rarity: Silver
@@ -1720,16 +1735,6 @@ augments:
     rarity: Prismatic
     tier: C
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_19_HitmakerCirclet.png
-  - api_name: DA_Lillia19_HeroAugment
-    name: Dancin' n' Prancin'
-    rarity: Silver
-    tier: C
-    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_Lillia19_HeroAugment.png
-  - api_name: DA_Elise19_HeroAugment
-    name: Bite Marks
-    rarity: Silver
-    tier: C
-    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_Elise19_HeroAugment.png
   - api_name: DA_DemonVision19_RockAllNite
     name: Rock All Nite
     rarity: Gold
@@ -1745,21 +1750,16 @@ augments:
     rarity: Gold
     tier: C
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_Jazz19_DigOnThis.png
-  - api_name: DA_Pentakill19_GatheringStorm
-    name: Gathering Storm
-    rarity: Gold
-    tier: C
-    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_Pentakill19_GatheringStorm.png
   - api_name: DA_Omelas
     name: Sacrificial Dummy
     rarity: Gold
     tier: C
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_Omelas.png
-  - api_name: DA_Kennen19_HeroAugment
-    name: He's Electric
+  - api_name: DA_Elise19_HeroAugment
+    name: Bite Marks
     rarity: Silver
     tier: C
-    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_Kennen19_HeroAugment.png
+    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_Elise19_HeroAugment.png
   - api_name: DA_19_DemonVisionCrown
     name: Rock Crown
     rarity: Prismatic
@@ -1775,6 +1775,11 @@ augments:
     rarity: Prismatic
     tier: C
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_CursedCrown.png
+  - api_name: DA_Sett19_HeroAugment
+    name: Punch Line
+    rarity: Silver
+    tier: C
+    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_Sett19_HeroAugment.png
   - api_name: DA_Heavenscale19_TheImmortalJourney
     name: The Immortal Journey
     rarity: Prismatic
@@ -1817,7 +1822,7 @@ comps:
   ionic-spark-jinx-frontman:
     source: JINX > Ionic Spark > Lvl 8 push
     augments: [ DA_VerticalityI, DA_FighterApprentice, DA_IonicSpark19_LightUpTheSky, DA_IonicSpark19_OurHeartsAligned ]
-  ionic-spark-jinx-mel:
+  ionic-spark-jinx-yuumi:
     source: JINX > Ionic Spark > Lvl 8 push
     augments: [ DA_VerticalityI, DA_FighterApprentice, DA_IonicSpark19_LightUpTheSky, DA_IonicSpark19_OurHeartsAligned ]
   juggernaut-vayne-graves:
@@ -1829,9 +1834,12 @@ comps:
   k-da-ahri-alune:
     source: AHRI > Lvl 8 push
     augments: [ DA_FlowingTears, DA_SmallGrabBag, DA_BigGrabBag, DA_HoldTheLine, DA_WandOverflow ]
-  k-da-ahri-bodyguard:
+  k-da-ahri-garen:
     source: AHRI > Lvl 8 push
     augments: [ DA_FlowingTears, DA_SmallGrabBag, DA_BigGrabBag, DA_HoldTheLine, DA_WandOverflow ]
-  k-da-neeko:
+  k-da-ahri-leona:
+    source: AHRI > Lvl 8 push
+    augments: [ DA_FlowingTears, DA_SmallGrabBag, DA_BigGrabBag, DA_HoldTheLine, DA_WandOverflow ]
+  k-da-seraphine:
     source: NEEKO > K/DA > Lvl 5 & 6 reroll
     augments: [ DA_PandorasBench, DA_FlowingTears, DA_KDA19_StarPower, DA_ConstructACompanion, DA_PrismaticTicket, DA_WandOverflow ]

@@ -3,109 +3,80 @@
 # `notes:` is the exception: it is carried across syncs, so hover notes survive.
 #
 # Source: MetaTFT https://api-hc.metatft.com/tft-stat-api, ranked queue 1100, DIAMOND+, last 3 days.
-# Sample: 437,800 games on patch 19.1, set 19. Feed updated 2026-12-15T13:34:18.778Z.
+# Sample: 41,440 games on patch 19.2, set 19. Feed updated 2026-12-16T08:04:15.925Z.
 # Tiers are percentile bands of the ranking: S top 15%, A next 30%, B next 35%, C the rest. A tier is therefore relative to this list.
-# Where they fell, as size and worst average placement: S 14 to 3.95, A 27 to 4.13, B 33 to 4.37, C 18 to 4.87.
+# Where they fell, as size and worst average placement: S 9 to 3.91, A 19 to 4.09, B 22 to 4.30, C 13 to 4.53.
 # Within a tier, entries run best average placement first. Rated with at least 500 games.
-slug: items-19.1
+slug: items-19.2
 kind: item
-patch: "19.1"
+patch: "19.2"
 current: true
-summary: "MetaTFT DIAMOND+ ranked averages, patch 19.1: 437,800 games over the last 3 days."
+summary: "MetaTFT DIAMOND+ ranked averages, patch 19.2: 41,440 games over the last 3 days."
 tiers:
   S:
-    - DA_Mosher19_Emblem
-    - DA_Artifact_BlightingJewel
-    - DA_Choreographer19_Emblem
-    - DA_Artifact_TitanicHydra
-    - DA_Hitmaker19_Emblem
-    - DA_Bodyguard19_Emblem
-    - DA_Juggernaut19_Emblem
-    - DA_TacticiansShield
     - DA_Manager19_Emblem
-    - DA_BrambleVest
+    - DA_Mosher19_Emblem
+    - DA_Bodyguard19_Emblem
+    - DA_Choreographer19_Emblem
+    - DA_EdgeOfNight
+    - DA_HandOfJustice
     - DA_IonicSpark
-    - DA_ThiefsGloves
-    - DA_Quicksilver
-    - DA_Swiftstriker19_Emblem
+    - DA_BrambleVest
+    - DA_Juggernaut19_Emblem
   A:
     - DA_TitansResolve
-    - DA_EdgeOfNight
+    - DA_ThiefsGloves
     - DA_Bloodthirster
-    - DA_ArchangelsStaff
-    - DA_Frontman19_Emblem
-    - DA_HandOfJustice
-    - DA_HextechGunblade
+    - DA_Quicksilver
+    - DA_Hitmaker19_Emblem
     - DA_Artifact_GamblersBlade
-    - DA_Artifact_HellfireHatchet
-    - DA_Artifact_HorizonFocus
+    - DA_SteadfastHeart
+    - DA_NashorsTooth
+    - DA_HextechGunblade
+    - DA_ArchangelsStaff
+    - DA_SteraksGage
+    - DA_TacticiansCrown
+    - DA_GiantSlayer
+    - DA_Swiftstriker19_Emblem
+    - DA_Artifact_Dawncore
     - DA_AdaptiveHelm
     - DA_RabadonsDeathcap
-    - DA_SteadfastHeart
-    - DA_GiantSlayer
-    - DA_TacticiansCrown
-    - DA_BlueBuff
-    - DA_NashorsTooth
-    - DA_Heartsteel19_Emblem
-    - DA_Artifact_StatikkShiv
-    - DA_ProtectorsVow
-    - DA_IllBeats19_Emblem
-    - DA_SteraksGage
-    - DA_Artifact_LichBane
     - DA_Evenshroud
     - DA_Artifact_GoldCollector
-    - DA_DragonsClaw
-    - DA_TrueDamage19_Emblem
   B:
     - DA_StrikersFlail
+    - DA_ProtectorsVow
+    - DA_DragonsClaw
+    - DA_IllBeats19_Emblem
+    - DA_BlueBuff
+    - DA_Frontman19_Emblem
     - DA_VoidStaff
-    - DA_Virtuosos19_Emblem
+    - DA_KrakensFury
+    - DA_TrueDamage19_Emblem
     - DA_Pentakill19_Emblem
     - DA_WarmogsArmor
     - DA_Deathblade
-    - DA_DemonVision19_Emblem
-    - DA_Renegade19_Emblem
-    - DA_Artifact_WitsEnd
-    - DA_Artifact_Dawncore
-    - TFT_Emblem_CHANGEME
-    - DA_Item_Artifact_TalismanOfAscension
-    - DA_IonicSpark19_Emblem
     - DA_Crownguard
-    - DA_SpearOfShojin
-    - DA_Artifact_SilvermereDawn
-    - DA_Oceansong19_Emblem
-    - DA_KrakensFury
-    - DA_Arcanist19_Emblem
+    - TFT_Emblem_CHANGEME
     - DA_KDA19_Emblem
-    - DA_SpiritVisage
+    - DA_Renegade19_Emblem
+    - DA_SpearOfShojin
     - DA_SunfireCape
-    - DA_Morellonomicon
-    - DA_JeweledGauntlet
+    - DA_SpiritVisage
     - DA_RedBuff
-    - DA_Jazz19_Emblem
-    - DA_Artifact_EternalPact
-    - DA_Artifact_LightshieldCrest
-    - DA_Artifact_Mittens
+    - DA_Heartsteel19_Emblem
+    - DA_JeweledGauntlet
+  C:
+    - DA_Morellonomicon
+    - DA_DemonVision19_Emblem
+    - DA_Oceansong19_Emblem
     - DA_TacticiansCape
+    - DA_LastWhisper
     - DA_Artifact_MogulsMail
     - DA_InfinityEdge
-    - DA_Artifact_SeekersArmguard
-  C:
-    - DA_LastWhisper
     - DA_GuinsoosRageblade
-    - DA_Artifact_InfinityForce
-    - DA_Artifact_Manazane
+    - DA_Arcanist19_Emblem
     - DA_GargoyleStoneplate
-    - DA_Artifact_NavoriFlickerblade
-    - DA_Artifact_Fishbones
-    - DA_Artifact_Hullcrusher
-    - DA_Artifact_CappaJuice
-    - DA_Artifact_AegisOfDawn
-    - DA_Artifact_VoidGauntlet
-    - DA_Artifact_TheIndomitable
-    - DA_Artifact_DeathsDefiance
-    - DA_Artifact_ZhonyasParadox
-    - DA_Artifact_RapidFireCannon
-    - DA_Artifact_AegisOfDusk
-    - DA_Artifact_LudensTempest
-    - DA_Artifact_ForbiddenIdol
+    - DA_Virtuosos19_Emblem
+    - DA_IonicSpark19_Emblem
+    - DA_Jazz19_Emblem
