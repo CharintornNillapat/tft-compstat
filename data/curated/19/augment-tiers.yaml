@@ -2,7 +2,7 @@
 # The next sync rewrites this file.
 #
 # Source: MetaTFT https://api-hc.metatft.com/tft-stat-api/augments_tiers (grades) and https://api-hc.metatft.com/tft-comps-api/comp_augment_tiers
-# (per comp), updated 2026-12-16T08:01:40.728Z. Names and rarity: MetaTFT's set 19 lookup. Icons: Data Dragon 16.24.1. No text.
+# (per comp), updated 2026-12-16T13:50:39.871Z. Names and rarity: MetaTFT's set 19 lookup. Icons: Data Dragon 16.24.1. No text.
 # Tiers are MetaTFT's S-D grades with D folded into C, not percentile bands: Riot's match data
 # for set 19 carries no augments, so there is no placement to rank them by.
 # A comp's picks are its guide's best grades, preferring augments it rates above the other guides
@@ -1842,4 +1842,4 @@ comps:
     augments: [ DA_FlowingTears, DA_SmallGrabBag, DA_BigGrabBag, DA_HoldTheLine, DA_WandOverflow ]
   k-da-seraphine:
     source: NEEKO > K/DA > Lvl 5 & 6 reroll
-    augments: [ DA_PandorasBench, DA_FlowingTears, DA_KDA19_StarPower, DA_ConstructACompanion, DA_PrismaticTicket, DA_WandOverflow ]
+    augments: [ DA_PandorasBench, DA_FlowingTears, DA_ConstructACompanion, DA_PrismaticTicket, DA_WandOverflow, DA_Cloning ]

@@ -3,7 +3,7 @@
 # treated as hand-written, and is never overwritten or pruned.
 #
 # Source: MetaTFT https://api-hc.metatft.com/tft-comps-api, cluster k-da-draven, DIAMOND+.
-# Sample: 5,207 boards, avg 4.58, patch 19.2, set 19.
+# Sample: 5,495 boards, avg 4.56, patch 19.2, set 19.
 # Board, stars and items are each unit's most-played choice in this comp.
 # The comps feed ignores rank and day filters, so the bracket above is applied here
 # from its own per-rank breakdown. It publishes no placement histogram, so there is
@@ -14,20 +14,20 @@ tier: B
 style: reroll_3
 difficulty: 2
 patch: "19.2"
-order: 19
-summary: "Ends at level 7 with Braum carrying. MetaTFT DIAMOND+: 5,207 boards, avg 4.58, picked 1.5% of boards."
-avg_place: 4.58
-pick_rate: 1.53
+order: 20
+summary: "Ends at level 7 with Draven carrying. MetaTFT DIAMOND+: 5,495 boards, avg 4.56, picked 1.5% of boards."
+avg_place: 4.56
+pick_rate: 1.47
 level_recommended: 7
 early_units: [ DA_Braum19, DA_Draven19, DA_Gnar19, DA_Olaf19 ]
 flex_units: [ DA_TwistedFate19, DA_Vayne19, DA_Illaoi19, DA_Samira19 ]
 board:
-  - { unit: DA_Braum19, row: 0, col: 3, star: 3, carry: true, priority: 1, items: [ DA_Crownguard, DA_GargoyleStoneplate, DA_SpiritVisage ] }
-  - { unit: DA_Draven19, row: 3, col: 6, star: 3, carry: true, priority: 2, items: [ DA_InfinityEdge, DA_LastWhisper, DA_SpearOfShojin ] }
+  - { unit: DA_Braum19, row: 0, col: 3, star: 3, carry: true, priority: 2, items: [ DA_Crownguard, DA_GargoyleStoneplate, DA_SpiritVisage ] }
+  - { unit: DA_Draven19, row: 3, col: 6, star: 3, carry: true, priority: 1, items: [ DA_InfinityEdge, DA_LastWhisper, DA_SpearOfShojin ] }
   - { unit: DA_Kaisa19, row: 3, col: 5, star: 3, carry: true, priority: 3, items: [ DA_GuinsoosRageblade, DA_KrakensFury, DA_LastWhisper ] }
   - { unit: DA_Gragas19, row: 0, col: 2, items: [ DA_ThiefsGloves ] }
   - { unit: DA_Yorick19, row: 0, col: 4, items: [ DA_ThiefsGloves ] }
-  - { unit: DA_Gnar19, row: 3, col: 0, items: [ DA_LastWhisper ] }
+  - { unit: DA_Gnar19, row: 3, col: 0, items: [ DA_TacticiansCrown ] }
   - { unit: DA_Olaf19, row: 0, col: 1, items: [ DA_ThiefsGloves ] }
 guide: |-
   **Early:** the most-played opener is Braum, Draven, Gnar, Olaf.
@@ -35,10 +35,10 @@ guide: |-
   **Levelling:** level 7 by 3-6.
 
   **Items**, in the order to build them:
-  - **Braum**: Crownguard, Gargoyle Stoneplate, Spirit Visage
   - **Draven**: Infinity Edge, Last Whisper, Spear of Shojin
+  - **Braum**: Crownguard, Gargoyle Stoneplate, Spirit Visage
   - **Kai'Sa**: Guinsoo's Rageblade, Kraken's Fury, Last Whisper
 
   **Positioning:** every unit is on the hex it was played on most often in this comp, so treat it as a starting point rather than a solved board.
 
-  _Generated from MetaTFT DIAMOND+ boards on patch 19.2: 5,207 boards, avg 4.58. These are the boards people played, not a plan somebody wrote — read the numbers before trusting the comp._
+  _Generated from MetaTFT DIAMOND+ boards on patch 19.2: 5,495 boards, avg 4.56. These are the boards people played, not a plan somebody wrote — read the numbers before trusting the comp._

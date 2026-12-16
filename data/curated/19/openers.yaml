@@ -14,8 +14,8 @@ openers:
       - DA_Taric19
     slammable_items:
       - DA_GargoyleStoneplate
-      - DA_SteraksGage
-      - DA_SpearOfShojin
+      - DA_SpiritVisage
+      - DA_Crownguard
     transition_to:
       - swiftstriker-kayle
       - juggernaut-vayne-graves
@@ -45,10 +45,11 @@ openers:
       - DA_Qiyana19
     slammable_items:
       - DA_HandOfJustice
-      - DA_SpearOfShojin
       - DA_EdgeOfNight
+      - DA_NashorsTooth
     transition_to:
       - k-da-qiyana
+      - bodyguard-jax-seraphine
       - true-damage-senna-amumu
     notes: Qiyana holds items while Kennen anchors the frontline. Pivot toward K/DA Qiyana.
   - name: Arcanist Juggernauts
@@ -76,28 +77,13 @@ openers:
       - DA_Olaf19
     slammable_items:
       - DA_SpearOfShojin
-      - DA_JeweledGauntlet
-      - DA_StrikersFlail
+      - DA_GargoyleStoneplate
+      - DA_SteraksGage
     transition_to:
       - rock-aurora
       - k-da-ahri-alune
-      - pentakill-kayle
+      - k-da-ahri-garen
     notes: Annie holds items while Olaf anchors the frontline. Pivot toward K/DA Ahri Alune.
-  - name: Classical Swarm
-    tier: A
-    core_units:
-      - DA_Katarina19
-      - DA_Nasus19
-      - DA_RenataGlasc19
-      - DA_Samira19
-    slammable_items:
-      - DA_Crownguard
-      - DA_GargoyleStoneplate
-      - DA_SpiritVisage
-    transition_to:
-      - classical-thresh-mel
-      - swiftstriker-kayle
-    notes: Samira holds items while Nasus anchors the frontline. Pivot toward Classical Thresh Mel.
   - name: Ionic Spark Arcanists
     tier: A
     core_units:
@@ -127,3 +113,17 @@ openers:
       - illbeats-draven
       - swiftstriker-kayle
     notes: Gnar holds items while Illaoi anchors the frontline. Pivot toward Illbeats Draven.
+  - name: Slayer Swarm
+    tier: A
+    core_units:
+      - DA_Camille19
+      - DA_Katarina19
+      - DA_Kayn19
+    slammable_items:
+      - DA_Crownguard
+      - DA_GargoyleStoneplate
+      - DA_SpiritVisage
+    transition_to:
+      - slayer-amumu
+      - swiftstriker-kayle
+    notes: Camille holds items while Katarina anchors the frontline. Pivot toward Slayer Amumu.
