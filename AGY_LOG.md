@@ -25,6 +25,20 @@ Newest entry first. One entry per finished task, in this template — **every fi
 
 ---
 
+## Task T041: the daily sync stops on R&B's trait kind; store no kind for a contradicted unique type
+* **AGY-Task:** T041
+* **Date:** 2026-12-16
+* **Roadmap:** none (team task T041, phase-005-sync-fix; ledger Backlog row for the 2026-12-16 daily sync failure)
+* **Scope:** Scheduled `sync-meta.yml` run 49663120132 stopped on `DA_RnB19: kind unique on MetaTFT, origin on TFT Academy` (the Crownguard name line in the same log is only a note). MetaTFT's 19.2 lookup types R&B unique while Mel and Rell both carry it. Let the sync pass without storing that label.
+* **Changes Delivered:**
+  1. **Rule (`src/lib/static/metatft-static.ts`):** a trait MetaTFT types `unique` that two or more of the lookup's shop champions (cost 1 to 5) carry is stored with kind null, with one warning per trait. No TFT Academy value is stored and there is no per-trait or per-set list. Every other kind difference still stops the run.
+  2. **Tests (`src/lib/static/metatft-static.test.ts`, `src/lib/static/academy-check.test.ts`):** 4 new cases: two carriers give null plus the warning and only a cross-check note; one carrier keeps `unique` and still mismatches a different TFT Academy kind.
+  3. **Docs (`context/architecture.md`):** the rule in the MetaTFT static source section, and the stale `/augments` 30d / 1y sentence from the T034 review.
+  4. **Owner decisions (stop 2a):** D1 A rule-based fix; D2 A fold in the T034 docs nit; D3 A error text stays a follow-up; D4 A after-merge steps are the owner's.
+* **Gates:** targeted Vitest red first (2 failed, 25 passed of 27), then 27/27 · check 681/681 · knip 0 · build 68/68 pages, 54 `/comps/[slug]` paths, route shapes 1d / 1w · `sync-static.ts --dry-run` exit 0, 0 mismatches, nothing written.
+* **Not done:** review, commit and merge (Lead and owner); after the merge, the owner's one run of `sync-meta.yml` on `main` and closing Issue #1. Until that run, live data is unchanged (Crownguard stays "Prismatic Crownguard"). The work commit carries the `AGY-Task: T041` trailer.
+* **Deployed:** no
+
 ## Task T034: active-set patch label and the Set 19 brief for 19.1c
 * **AGY-Task:** T034
 * **Date:** 2026-12-16

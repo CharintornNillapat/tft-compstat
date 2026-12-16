@@ -446,6 +446,7 @@ Zero rows returned means the sync is skipped (already running or on cooldown). I
 - Reads `https://data.metatft.com/lookups/TFTSet<N>_latest_en_us.json`: shop units of cost 1 to 5 (other forms and instruments are left out), traits with MetaTFT's style codes (1 bronze, 3 silver, 4 gold, 5 prismatic, 6 unique), every item with its kind from readable tags, Team Planner ids from `codeValue`, ability and item text labelled with `_metadata.patch` ("pbe"). Trait descriptions and effects stay empty: MetaTFT's sparse curve tables do not give reliable numbers.
 - Icons come from Riot Data Dragon (`https://ddragon.leagueoflegends.com/cdn/<version>/img/<group>/<file>`); `tft_sets.patch` stores that Data Dragon version. A missing icon stays null with one warning. File names are percent-encoded: the CDN answers 403 for a raw "+" (`DA_AllThatShimmers+.png`) and 200 for `%2B` (T039).
 - Every MetaTFT run is cross-checked against TFT Academy's public API (`better_champions`, `better_traits`, `better_items`, filtered to the set): champion pool, costs, traits, Team Planner ids, trait pool, breakpoints, typed kinds, and shared items' kind, components and emblem trait. A mismatch stops the run before the rollover guard and writes nothing. Items only one side lists, untyped traits and traits with no breakpoints are printed as notes. Nothing from TFT Academy is stored. If TFT Academy cannot be read, a first load or flip stops and a refresh of the active set warns.
+- A trait MetaTFT types `unique` that two or more of the lookup's shop champions carry is stored with no kind (one warning per trait), so the cross-check prints the "no trait type" note for it instead of a mismatch (T041; MetaTFT's 19.2 lookup types R&B, carried by Mel and Rell, unique, and TFT Academy says origin). Any other kind difference still stops the run. Name differences are always notes, never mismatches: from patch 19.2 Riot and MetaTFT say "Radiant Crownguard" while TFT Academy still says "Prismatic Crownguard".
 - Writes, the rollover guard and the revalidation are the same code as the CommunityDragon path.
 
 ### 4.9 Curated comps (Phase 3)
@@ -1167,8 +1168,8 @@ comps:                        # keyed by comp slug; a comp without an entry show
     alone would give 30d / 1y, and the route was already pinned at 1d / 1w
     (measured Task 29; true since Task 27). The header's `HeaderMetaPill` sits in the root layout, so
     its `cacheLife("days")` read is on every route and a route's reported lifetime is the shortest of
-    its cached reads. Removing the pill returns `/augments` to 30d / 1y, which is how this was
-    confirmed. Left as is deliberately: the pill is tag-revalidated by the sync scripts, its
+    its cached reads. Removing the pill returned `/augments` to 30d / 1y before T034, which is how
+    this was confirmed. Left as is deliberately: the pill is tag-revalidated by the sync scripts, its
     `cacheLife` is only a safety net, and a daily floor on an ambient badge that reports data
     freshness is the right way round. Every other static route was already 1d / 1w.
   - `AugmentBoard` is a client component for the tier and rarity filters and the shared `HoverTip`

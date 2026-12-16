@@ -72,6 +72,26 @@ describe("buildMetatftSnapshot", () => {
     expect(snapshot.warnings).toContain("No breakpoints for DA_OceanSong19 in MetaTFT's data; stored with none.");
   });
 
+  it("stores no kind for a unique type that two or more shop champions carry, with one warning", () => {
+    const lookup = copy();
+    lookup.units[0]!.traitApiNames = ["DA_KDA19", "DA_Choreographer19", "DA_IonicSpark19"];
+    lookup.traits.find((t) => t.apiName === "DA_IonicSpark19")!.type = "unique";
+    const built = build(lookup);
+    expect(built.traits.find((t) => t.api_name === "DA_IonicSpark19")!.kind).toBeNull();
+    expect(built.warnings).toContain(
+      "MetaTFT types DA_IonicSpark19 unique, but 2 shop champions carry it; its kind stays null.",
+    );
+    expect(built.warnings).toContain(
+      "No trait type for DA_KDA19, DA_Heartsteel19, DA_TrueDamage19, DA_OceanSong19; their kind stays null.",
+    );
+  });
+
+  it("keeps a unique type that one shop champion carries", () => {
+    const lookup = copy();
+    lookup.traits.find((t) => t.apiName === "DA_Choreographer19")!.type = "unique";
+    expect(build(lookup).traits.find((t) => t.api_name === "DA_Choreographer19")!.kind).toBe("unique");
+  });
+
   it("classifies items by their readable tags and links the emblem to its trait", () => {
     const items = Object.fromEntries(snapshot.items.map((i) => [i.api_name, i]));
     expect(Object.fromEntries(snapshot.items.map((i) => [i.api_name, i.kind]))).toEqual({

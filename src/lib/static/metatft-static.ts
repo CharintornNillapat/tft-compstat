@@ -7,7 +7,7 @@ import { z } from "zod";
 import type { AugmentInfo } from "@/lib/curated/augment-sync";
 
 import { cleanItemName, MAX_TEAM_PLANNER_CODE, setDisplayName, traitBreakpoints, type StaticSnapshot } from "./cdragon";
-import { AUGMENT_RARITIES, isChampionCost, isTraitKind, type ItemKind, type TraitStyle } from "./game";
+import { AUGMENT_RARITIES, isChampionCost, isTraitKind, type ItemKind, type TraitKind, type TraitStyle } from "./game";
 import { abilityText, itemText, lookupItemSchema, lookupUnitSchema } from "./metatft-text";
 
 /** MetaTFT trait `style` codes; they differ from CommunityDragon's from 4 up. */
@@ -129,8 +129,23 @@ export function buildMetatftSnapshot(
     return url;
   };
 
+  // A unique trait belongs to one champion. A unique type that two or more of the lookup's own
+  // shop champions contradict (MetaTFT's 19.2 lookup types R&B, carried by Mel and Rell, unique)
+  // is not stored: the kind stays null, and the TFT Academy check prints a note for it (T041).
+  const carriers = new Map<string, number>();
+  for (const unit of playable) {
+    for (const trait of new Set(unit.traitApiNames)) carriers.set(trait, (carriers.get(trait) ?? 0) + 1);
+  }
+  const contradicted = new Set<string>();
   const traits = data.traits.map((trait) => {
     const type = trait.type?.toLowerCase();
+    let kind: TraitKind | null = type && isTraitKind(type) ? type : null;
+    const carried = carriers.get(trait.apiName) ?? 0;
+    if (kind === "unique" && carried >= 2) {
+      warnings.push(`MetaTFT types ${trait.apiName} unique, but ${carried} shop champions carry it; its kind stays null.`);
+      contradicted.add(trait.apiName);
+      kind = null;
+    }
     return {
       api_name: trait.apiName,
       set_id: setId,
@@ -139,10 +154,12 @@ export function buildMetatftSnapshot(
       icon_url: iconFor(traitIcons, trait.apiName),
       description: null,
       effects: [],
-      kind: type && isTraitKind(type) ? type : null,
+      kind,
     };
   });
-  const untyped = traits.filter((trait) => trait.kind === null).map((trait) => trait.api_name);
+  const untyped = traits
+    .filter((trait) => trait.kind === null && !contradicted.has(trait.api_name))
+    .map((trait) => trait.api_name);
   if (untyped.length) warnings.push(`No trait type for ${untyped.join(", ")}; their kind stays null.`);
   const unbroken = traits.filter((trait) => !trait.breakpoints.length).map((trait) => trait.api_name);
   if (unbroken.length) warnings.push(`No breakpoints for ${unbroken.join(", ")} in MetaTFT's data; stored with none.`);
