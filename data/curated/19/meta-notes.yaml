@@ -1,0 +1,42 @@
+# Set 19 Patch 19.1c meta takeaways: Riot's December 8 balance update.
+# Entries are short free text (at most 48 characters, at most 6 per list) or
+# objects with entity tags (`champion:`, `item:`, `trait:`) that render mini icons.
+# Tags use Set 19 api_names, because names resolve across every set in the tables.
+patch: "19.1c"
+title: Patch 19.1c brief
+buffs:
+  - trait: DA_Pentakill19
+    text: "Pentakill: AD/AP 15/30/35% → 15/35/40%"
+  - trait: DA_IonicSpark19
+    text: "Ionic Spark: 5-piece AD/AP 22% → 25%"
+  - champion: DA_Yone19
+    text: "Yone: final strike 200/300 → 235/350"
+  - champion: DA_LeeSin19
+    text: "Lee Sin: HP 1200 → 1300, base 200/320 AD"
+  - champion: DA_Akali_TrueDamage19
+    text: "True Damage Akali: 520/780 → 550/835 AP"
+  - champion: DA_Gwen19
+    text: "Gwen: split damage 830/1300 → 870/1375 AP"
+nerfs:
+  - champion: DA_Garen19
+    text: "Garen: Synthwave shield 50% → 40%, 6s → 4s"
+  - champion: DA_Vayne19
+    text: "Vayne: damage reduction 50% → 40%"
+  - "Smeech: AoE 315/475 → 225/350 AD"
+  - trait: DA_KDA19
+    text: "K/DA: 3-star mana reduction 10% → 8%"
+  - item: DA_Artifact_GoldCollector
+    text: "The Collector: gold chance 33% → 25%"
+  - item: Prodigy Emblem
+    text: "Prodigy Emblem: mana per 1% HP 10 → 15"
+adjustments:
+  - trait: DA_Illbeats19
+    text: "Illbeats: 4-piece bonus 65% → 50%, Decibels up"
+  - champion: DA_Aphelios19
+    text: "Aphelios: mana 40/180 → 50/180, chakram up"
+  - champion: DA_TwistedFate19
+    text: "Twisted Fate: 4-of-a-kind cashout 8 → 6 gold"
+  - "Lifeguard on Duty: AD per second 12% → 9%"
+  - trait: DA_Heartsteel19
+    text: "Heartsteel Prismatic Tour: goals lowered"
+tip: "December 8 balance pass: Pentakill and Ionic Spark verticals get a push; Garen's Synthwave shield, Vayne and Smeech come down."

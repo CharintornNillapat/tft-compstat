@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import type { NameBook } from "@/lib/static/names";
 import { parseMetaBrief } from "./meta-brief";
@@ -137,5 +139,14 @@ buffs:
     const issues = parse('patch: "18.2"\n  tip: bad indent\n').issues;
     expect(issues).toHaveLength(1);
     expect(issues[0]).toMatchObject({ message: expect.stringMatching(/^invalid YAML: /) });
+  });
+});
+
+describe("committed brief", () => {
+  it("the Set 19 brief parses with no issues", () => {
+    const file = "data/curated/19/meta-notes.yaml";
+    const { brief, issues } = parseMetaBrief(file, readFileSync(path.join(process.cwd(), file), "utf8"));
+    expect(issues).toEqual([]);
+    expect(brief?.patch).toBe("19.1c");
   });
 });

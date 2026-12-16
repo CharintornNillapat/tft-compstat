@@ -1,11 +1,13 @@
 import "server-only";
-import { readdir, readFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { getStaticNames } from "@/lib/static/lookup";
 
 /**
- * Reading the curated files that are **not** seeded — the patch brief and the
- * stage-2 openers (architecture §7). Both ship inside the deployment and are
- * parsed during prerender, so both need the same "which set folder is live" walk.
+ * Reading the curated files that are **not** seeded: the patch brief, the stage-2
+ * openers, the BIS table and the augment tiers (architecture §7). All ship inside
+ * the deployment and are parsed during prerender, and all come from the active
+ * set's folder only (T034).
  */
 
 /**
@@ -17,31 +19,29 @@ import path from "node:path";
 export const CURATED_DIR = "data/curated";
 const curatedPath = (...parts: string[]) => path.join(process.cwd(), "data", "curated", ...parts);
 
+export type CuratedFile = { file: string; text: string };
+
 /**
- * `name` from the newest set folder that has it, with the repo-relative path for
- * error messages. Sets only ever go up, so the highest number is the live one —
- * and dropping in `data/curated/19/<name>` hands the card over without touching
- * any code. Returns null when no set folder has the file at all.
+ * `name` from one set's folder, with the repo-relative path for error messages.
+ * Null when that folder has no such file. It never looks in another set's folder:
+ * a Set 18 brief under a Set 19 header is the bug this replaced.
  */
-export async function readNewestCuratedFile(name: string): Promise<{ file: string; text: string } | null> {
-  let entries;
+export async function readCuratedFile(setId: number, name: string): Promise<CuratedFile | null> {
   try {
-    entries = await readdir(curatedPath(), { withFileTypes: true });
+    const text = await readFile(curatedPath(String(setId), name), "utf8");
+    return { file: `${CURATED_DIR}/${setId}/${name}`, text };
   } catch {
     return null;
   }
-  const setIds = entries
-    .filter((entry) => entry.isDirectory() && /^\d+$/.test(entry.name))
-    .map((entry) => Number(entry.name))
-    .sort((a, b) => b - a);
+}
 
-  for (const setId of setIds) {
-    try {
-      const text = await readFile(curatedPath(String(setId), name), "utf8");
-      return { file: `${CURATED_DIR}/${setId}/${name}`, text };
-    } catch {
-      continue;
-    }
-  }
-  return null;
+/**
+ * `name` from the active set's folder (`tft_sets.is_active`). Null when no set is
+ * active or the active set has no such file, so the panel hides rather than
+ * showing another set's data. Callers must carry the `static` cache tag, since
+ * `getStaticNames()` decides the folder.
+ */
+export async function readActiveCuratedFile(name: string): Promise<CuratedFile | null> {
+  const { activeSet } = await getStaticNames();
+  return activeSet ? readCuratedFile(activeSet.id, name) : null;
 }

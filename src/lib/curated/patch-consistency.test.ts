@@ -19,7 +19,7 @@ import { PATCH_RELEASES } from "@/lib/sync/patches";
 
 const CURATED = path.join(process.cwd(), "data", "curated");
 
-/** The newest set folder — the live one, as `readNewestCuratedFile` picks it. */
+/** The newest set folder. CI has no database, so it stands in for `tft_sets.is_active`. */
 function newestSetId(): number {
   const ids = readdirSync(CURATED, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && /^\d+$/.test(entry.name))
@@ -43,12 +43,15 @@ function filePatch(setId: number, name: string): string | null {
   return patch;
 }
 
+/** "19.1c" to "19.1": Riot letters mid-patch updates; the feed and `PATCH_RELEASES` do not. */
+const basePatch = (patch: string) => patch.replace(/[a-z]$/, "");
+
 const setId = newestSetId();
 
 const SOURCES = ["meta-notes.yaml", "champion-tiers.yaml", "item-tiers.yaml", "openers.yaml"] as const;
 
 describe(`patch labels agree across set ${setId}`, () => {
-  it("every curated file names the same patch", () => {
+  it("every curated file names the same base patch", () => {
     const found = SOURCES.map((name) => [name, filePatch(setId, name)] as const).filter(
       (entry): entry is readonly [(typeof SOURCES)[number], string] => entry[1] !== null,
     );
@@ -56,12 +59,13 @@ describe(`patch labels agree across set ${setId}`, () => {
 
     // The message carries every file and its label, so a failure names the one that
     // disagrees rather than just reporting "18.2 !== 18.3".
-    const distinct = [...new Set(found.map(([, patch]) => patch))];
+    const distinct = [...new Set(found.map(([, patch]) => basePatch(patch)))];
     expect(distinct, `curated files disagree: ${JSON.stringify(Object.fromEntries(found))}`).toHaveLength(1);
   });
 
   it("PATCH_RELEASES knows that patch, so synced matches carry the same label", () => {
-    const curated = filePatch(setId, "champion-tiers.yaml") ?? filePatch(setId, "meta-notes.yaml");
+    const raw = filePatch(setId, "champion-tiers.yaml") ?? filePatch(setId, "meta-notes.yaml");
+    const curated = raw === null ? null : basePatch(raw);
     expect(curated, "no patch to check against").not.toBeNull();
 
     const known = PATCH_RELEASES.filter((release) => release.set === setId).map((release) => release.patch);
@@ -71,7 +75,8 @@ describe(`patch labels agree across set ${setId}`, () => {
   });
 
   it("the newest release in PATCH_RELEASES is the patch the site is showing", () => {
-    const curated = filePatch(setId, "champion-tiers.yaml") ?? filePatch(setId, "meta-notes.yaml");
+    const raw = filePatch(setId, "champion-tiers.yaml") ?? filePatch(setId, "meta-notes.yaml");
+    const curated = raw === null ? null : basePatch(raw);
     const newest = PATCH_RELEASES.filter((release) => release.set === setId)
       .toSorted((a, b) => a.released.localeCompare(b.released))
       .at(-1);

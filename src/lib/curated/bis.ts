@@ -5,7 +5,7 @@ import type { NameBook } from "@/lib/static/names";
 import { toItemText, type ItemText } from "@/lib/static/tooltip-text";
 import { must } from "@/lib/supabase/result";
 import { getCachedSupabase } from "@/lib/supabase/server";
-import { readNewestCuratedFile } from "./curated-files";
+import { readActiveCuratedFile } from "./curated-files";
 import type { BisRole, ItemKind } from "@/lib/static/game";
 import { CHAMPION_BIS_FILE, championBisFileSchema } from "./schemas";
 import { formatIssue, parseYaml, suggestApiNames, type SeedIssue } from "./validate";
@@ -203,7 +203,7 @@ export async function getChampionBis(): Promise<ChampionBis | null> {
   cacheTag("static");
   cacheLife("days");
 
-  const found = await readNewestCuratedFile(CHAMPION_BIS_FILE);
+  const found = await readActiveCuratedFile(CHAMPION_BIS_FILE);
   if (!found) return null;
 
   const { names } = await getStaticNames();

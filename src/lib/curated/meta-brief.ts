@@ -2,7 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { getStaticNames } from "@/lib/static/lookup";
 import type { NameBook } from "@/lib/static/names";
-import { readNewestCuratedFile } from "./curated-files";
+import { readActiveCuratedFile } from "./curated-files";
 import { META_NOTES_FILE, metaNotesFileSchema, type BriefEntryInput } from "./schemas";
 import { formatIssue, parseYaml, type SeedIssue } from "./validate";
 
@@ -153,7 +153,8 @@ export function parseMetaBrief(
  * Prerendered and cached with `cacheTag("static")` + `cacheLife("days")`,
  * resolving champion and item icons from static data.
  *
- * A missing file returns null and the card simply doesn't render. A malformed one
+ * Read from the active set's folder only. A missing file returns null and the
+ * card simply doesn't render; no older set's brief stands in. A malformed one
  * **throws**, failing the build the way `seed:curated` aborts.
  */
 export async function getMetaBrief(): Promise<MetaBrief | null> {
@@ -161,7 +162,7 @@ export async function getMetaBrief(): Promise<MetaBrief | null> {
   cacheTag("static");
   cacheLife("days");
 
-  const found = await readNewestCuratedFile(META_NOTES_FILE);
+  const found = await readActiveCuratedFile(META_NOTES_FILE);
   if (!found) return null;
 
   const { names } = await getStaticNames();

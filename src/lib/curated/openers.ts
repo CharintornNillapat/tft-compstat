@@ -2,7 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import type { TierRank } from "@/lib/static/game";
 import { getStaticNames } from "@/lib/static/lookup";
-import { readNewestCuratedFile } from "./curated-files";
+import { readActiveCuratedFile } from "./curated-files";
 import { getComps } from "./queries";
 import { OPENERS_FILE } from "./schemas";
 import { formatIssue } from "./validate";
@@ -29,7 +29,7 @@ export async function getOpeners(): Promise<Openers | null> {
   cacheTag("static", "comps");
   cacheLife("days");
 
-  const found = await readNewestCuratedFile(OPENERS_FILE);
+  const found = await readActiveCuratedFile(OPENERS_FILE);
   if (!found) return null;
 
   const [{ names }, { comps }] = await Promise.all([getStaticNames(), getComps()]);
