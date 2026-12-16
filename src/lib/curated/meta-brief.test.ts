@@ -147,6 +147,6 @@ describe("committed brief", () => {
     const file = "data/curated/19/meta-notes.yaml";
     const { brief, issues } = parseMetaBrief(file, readFileSync(path.join(process.cwd(), file), "utf8"));
     expect(issues).toEqual([]);
-    expect(brief?.patch).toBe("19.1c");
+    expect(brief?.patch).toBe("19.2");
   });
 });

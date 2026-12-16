@@ -25,6 +25,20 @@ Newest entry first. One entry per finished task, in this template — **every fi
 
 ---
 
+## Task T042: Set 19 brief for patch 19.2 and the 19.2 release row
+* **AGY-Task:** T042
+* **Date:** 2026-12-16
+* **Roadmap:** none (team task T042, phase-006-set-19-patch-19-2; ledger Backlog row "Patch 19.2 on `main`")
+* **Scope:** The daily sync (bot commit `f4282a0`) moved the Set 19 tier lists, item tiers and openers to 19.2, while the brief said 19.1c and `PATCH_RELEASES` stopped at 19.1, so `patch-consistency.test.ts` failed. Write the 19.2 brief and add the 19.2 row so CI is green. The live header read "Patch 19.1c" as seen on 2026-12-16.
+* **Changes Delivered:**
+  1. **Brief (`data/curated/19/meta-notes.yaml`):** the owner-approved text for 19.2, from Riot's 19.2 patch notes.
+  2. **Patch row (`src/lib/sync/patches.ts`):** `{ set: 19, patch: "19.2", released: "2026-12-15" }`, Riot's scheduled date (Pacific Time) and the UTC date of Riot's notes.
+  3. **Tests (`src/lib/sync/derive.test.ts`, `src/lib/curated/meta-brief.test.ts`):** 1 new case for the 19.2 cut-over; the committed-brief case expects `19.2`.
+  4. **Owner decisions (stop 2a):** D1 A release date 2026-12-15; D2 A brief text as drafted in the spec; D3 A no `pnpm rederive`; D4 A the `/bis` shrink is a ledger Backlog row, not part of this task.
+* **Gates:** targeted Vitest red first (3 failed, 34 passed of 37), then 37/37 · check 682/682 · knip 0 · build 68/68 pages, 54 `/comps/[slug]` paths, route shapes 1d / 1w · prerendered HTML reads "Set 19 · Patch 19.2" and "Patch 19.2 brief", no "19.1c".
+* **Not done:** review, commit and merge (Lead and owner); the live site changes only after the deploy. No `pnpm rederive` (D3 A): 19.2 games synced before the merge keep the label 19.1. `/bis` showing 11 champions on patch 19.1 is a Backlog row for a recheck after the next daily sync. The work commit carries the `AGY-Task: T042` trailer.
+* **Deployed:** no
+
 ## Task T041: the daily sync stops on R&B's trait kind; store no kind for a contradicted unique type
 * **AGY-Task:** T041
 * **Date:** 2026-12-16

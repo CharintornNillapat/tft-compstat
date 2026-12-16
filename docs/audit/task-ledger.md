@@ -33,7 +33,8 @@ Tasks 1 to 32 (pre-ICM) are recorded in `AGY_LOG.md`. ICM tasks start at **T033*
 | [follow-up] T041: MetaTFT's lookup tracks PBE builds (`patch pbe`), so a PBE change can stop the live daily sync before live and TFT Academy catch up | T041 spec | todo |
 | [follow-up] T041: the thrown cross-check error names only a count (`Cross-check failed: N mismatches`); put the mismatch lines into it, in `scripts/sync-static.ts:190-192` | T041 spec (D3 A) | todo |
 | [follow-up] T041: the CommunityDragon path also takes trait types from MetaTFT (`scripts/lib/meta-feed.ts:189-192`) with no holder rule, so R&B would be stored as "Unique" with no warning if Set 19 ever used that path; decide with T035/T036 | T041 review round 1 | todo |
-| Patch 19.2 on `main`: sync run 49749490663 (bot commit `f4282a0`) wrote patch 19.2 into `data/curated/19/champion-tiers.yaml`, `item-tiers.yaml` and `openers.yaml`, while `meta-notes.yaml` says 19.1c and `PATCH_RELEASES` stops at 19.1; `src/lib/curated/patch-consistency.test.ts` fails 3 of 3 locally, so the next CI run on `main` is red; the header still reads 19.1c. Needs a Set 19 brief for 19.2 (owner-approved text) and a `PATCH_RELEASES` 19.2 row | Phase 5 deploy record 2026-12-16 | todo |
+| Patch 19.2 on `main`: sync run 49749490663 (bot commit `f4282a0`) wrote patch 19.2 into `data/curated/19/champion-tiers.yaml`, `item-tiers.yaml` and `openers.yaml`, while `meta-notes.yaml` says 19.1c and `PATCH_RELEASES` stops at 19.1; `src/lib/curated/patch-consistency.test.ts` fails 3 of 3 locally, so the next CI run on `main` is red; the header still reads 19.1c. Needs a Set 19 brief for 19.2 (owner-approved text) and a `PATCH_RELEASES` 19.2 row | Phase 5 deploy record 2026-12-16 | done in Phase 006 (T042) |
+| `/bis` shrank on patch day: sync run 49749490663 (bot commit `f4282a0`) cut `data/curated/19/champion-bis.yaml` from 59 champions to 11 and labelled it `patch: "19.1"` while the other feed files say 19.2; live `/bis` showed "11 champions · patch 19.1" on 2026-12-16. Likely the newest-day patch vote (`scripts/sync-bis.ts:176-187`) and the game floors on a fresh patch; inferred from code, not reproduced. `champion-bis.yaml` and `augment-tiers.yaml` are not in `patch-consistency.test.ts`'s sources. Recheck after the next daily sync | T042 spec 2026-12-16 | todo |
 
 ## Phase 001: set-19-rollover
 
@@ -66,3 +67,9 @@ Tasks 1 to 32 (pre-ICM) are recorded in `AGY_LOG.md`. ICM tasks start at **T033*
 | Task | Description | Status | Gate | Commit |
 |---|---|---|---|---|
 | T041 | Fix the daily sync stop on R&B's trait kind: a trait MetaTFT types `unique` while two or more shop champions carry it is stored with no kind and a warning; other kind conflicts still stop the run; T034 docs nit folded in | done | targeted 27/27 (red first: 2 failed); check pass, test 681/681, knip clean; build 68/68 pages, 54 `/comps/[slug]` paths; `sync-static.ts --dry-run` exit 0, 0 mismatches, nothing written | 9fea7a1 |
+
+## Phase 006: set-19-patch-19-2
+
+| Task | Description | Status | Gate | Commit |
+|---|---|---|---|---|
+| T042 | Set 19 brief for patch 19.2 (owner-approved text), `PATCH_RELEASES` 19.2 released 2026-12-15, CI green | done | targeted 37/37 (red first: 3 failed); check pass, test 682/682, knip clean; build 68/68 pages, 54 `/comps/[slug]` paths; prerendered header `Set 19 · Patch 19.2`, card `Patch 19.2 brief`; no sync, seed or rederive run |  |
