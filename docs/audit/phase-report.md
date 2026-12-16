@@ -1,49 +1,43 @@
 # Phase report
 
 ## Phase
-Phase 5: sync-fix (branch `phase-005-sync-fix`, cut from `main` at `94ac238` on 2026-12-16).
-Goal: the daily `sync-meta.yml` runs again without hiding real data mismatches. The spec found the real stop is the `DA_RnB19` trait kind, not the `DA_CrownguardRadiant` name (see Unsure).
+Phase 6: set-19-patch-19-2 (branch `phase-006-set-19-patch-19-2`, cut from `main` at `95bfdfa` on 2026-12-16).
+Goal: the site and CI agree on patch 19.2. The daily sync on `f4282a0` wrote 19.2 tier, item tier and opener files, while the brief says 19.1c and `PATCH_RELEASES` stops at 19.1, so `src/lib/curated/patch-consistency.test.ts` fails 3 of 3 and the next CI run on `main` will be red.
 Models: `TFT Lead` claude-opus-5-5, `TFT Builder` claude-sonnet-5-5, `TFT Reviewer` claude-sonnet-5-5, `TFT Strict Reviewer` claude-opus-5-5 (from `workflow/orchestrator/runtimes.md`).
 
 ## Tasks
-- T041 (owner `task next: T041`, 2026-12-16): fix the daily sync that fails because the `DA_CrownguardRadiant` name does not match TFT Academy (strict) (pause after spec)
+- T042 (owner `task next: T042`, 2026-12-16): write the 19.2 brief, add 19.2 to `PATCH_RELEASES`, make CI green (strict) (pause after spec)
 
 | Task | Sha | Reviewer | Rounds | Result |
 |---|---|---|---|---|
-| T041 | `9fea7a1` | TFT Strict Reviewer | 1 | APPROVED, 0 blocking |
+| T042 | `975f0bf` | TFT Strict Reviewer | 1 | APPROVED, 0 blocking |
 
 ## Owner questions
-- 2026-12-16, T041 stop 2a (pause after spec; production touch points not `none`; no pause-list path hit). Spec: `workflow/stages/01_spec/output/task-T041-spec.md`.
-  - D1, the fix. A (recommended): a trait MetaTFT types "unique" while 2 or more shop champions carry it is stored with no kind, with one warning; every other kind conflict still stops the run. B: every kind conflict becomes a note. C: an exception for `DA_RnB19` only. D: store TFT Academy's kind. E: no code change.
-  - D2, fold in the T034 nit (`context/architecture.md:1170-1171`). A (recommended): yes, docs-only. B: later task.
-  - D3, the error text names the mismatches. A (recommended): follow-up row, no change now. B: in this task (adds `scripts/sync-static.ts`).
-  - D4, after merge. A (recommended): the owner, or TFT Lead with owner approval, dispatches `sync-meta.yml` once on `main` (not 02:30 to 03:45 UTC), then closes Issue #1 after a green run. B: wait for the next scheduled run.
-  - Answer: owner `go` (2026-12-16), all recommended options.
+- 2026-12-16, T042 stop 2a (pause after spec by order; the owner approves the brief text; no pause-list path hit). Spec: `workflow/stages/01_spec/output/task-T042-spec.md`.
+  - D1, `released` date for 19.2. A (recommended): `"2026-12-15"` (Riot schedule and notes' UTC date, same rule as 19.1). B: `"2026-12-16"`.
+  - D2, brief text (spec 7.1). A (recommended): the draft as written. B: the draft with swaps from spec D2 B. C: the owner writes or edits the text.
+  - D3, `pnpm rederive`. A (recommended): do not run it. B: the owner runs `pnpm rederive --all` after merge (live write).
+  - D4, `/bis` shrank to 11 champions on "patch 19.1" after `f4282a0`. A (recommended): Backlog row, Lead rechecks after the 2026-12-17 sync. B: fold a fix into T042.
+  - Answer: owner `Go` (2026-12-16), all recommended options and the brief text as drafted.
 
 ## Decisions
-- T041 (owner `go`, 2026-12-16): D1 A (unique type with 2 or more shop holders stored as null kind, with a warning), D2 A (fold in the `architecture.md:1170-1171` fix), D3 A (error text is a follow-up row), D4 A (one `sync-meta.yml` dispatch on `main` after merge, then close Issue #1 after a green run).
+- T042 (owner `Go`, 2026-12-16): D1 A (`released: "2026-12-15"`), D2 A (brief text from spec 7.1 verbatim), D3 A (no `pnpm rederive`), D4 A (`/bis` Backlog row; Lead rechecks `/bis` after the 2026-12-17 sync).
 
 ## Unsure or unverified
-- Lead read-only finding (2026-12-16): scheduled run 49663120132 (2026-12-15 22:26 UTC, on `aa657af`) failed in "Sync static game data" with "Cross-check failed: 1 mismatches with TFT Academy; nothing written". Issue #1 got a "Failed again" comment.
-- Correction from the T041 spec: the one fatal line is `DA_RnB19: kind unique on MetaTFT, origin on TFT Academy.` The Crownguard line is a note and cannot stop a run. The Lead's first reading and the task title were wrong.
-- Name: "Radiant Crownguard" is correct from patch 19.2 (Riot 19.2 notes, Data Dragon 16.24.1, MetaTFT). TFT Academy, tactics.tools and OP.GG still show "Prismatic Crownguard". The next green sync stores "Radiant Crownguard".
-- MetaTFT's lookup now reads release `rls-19.2.0...` (`patch pbe`), and Riot posted 19.2 notes dated 2026-12-16. The site's "Patch 19.1c" label, the 19.1c brief and `PATCH_RELEASES` may soon be stale. Live patch status not checked. Not in T041 scope.
-- Production values for R&B kind (null) and the Crownguard name are inferred from the 13:33 UTC run log, not queried. Review nit (accepted, not blocking): `AGY_LOG.md` states the live "Prismatic Crownguard" name as fact.
+- 19.2 release date: the T042 spec found Riot's notes stamped `2026-12-15T19:00:00.000Z` and Riot's schedule "TFT 19.2 | December 15, 2026" (PT). The exact live hour per region is not published by Riot. The label is plain "19.2".
+- Live `/bis` showed "11 champions · patch 19.1" on 2026-12-16 (was 59) after bot commit `f4282a0`. Cause inferred from `scripts/sync-bis.ts:176-187`, not reproduced (T042 spec D4).
+- MetaTFT reported "41,440 games on patch 19.2" in the 2026-12-16 sync; MetaTFT may track PBE builds (T041 follow-up).
 
 ## Follow-ups
-- T041 review: the CommunityDragon path (`scripts/lib/meta-feed.ts:189-192`) has no holder rule; Backlog row added, decide with T035/T036.
-- T041 spec: 3 Backlog rows (Crownguard name note on TFT Academy, MetaTFT tracks PBE builds, error text names the mismatches).
+- T042 spec D4 A: live `/bis` "11 champions · patch 19.1"; Backlog row added; Lead rechecks `/bis` after the 2026-12-17 daily sync (03:00 UTC).
+- T042 D3 A: 19.2 games synced before the merge keep the stored label 19.1 (no page shows it).
 
 ## Gates
-- 2026-12-16, phase 5 cut: `main` and `origin/main` both `94ac238`, clean tree.
-- 2026-12-16, T041 spec done (Strict Reviewer): throwaway reproduction on live data gives 0 mismatches with the fix; 2 new tests fail on current code; 93/93 `src/lib/static/` tests pass with the fix. No repo file changed except the spec.
-- 2026-12-16, T041 build (Builder) and strict review (own reruns): red 2 failed of 27, then 27/27; `pnpm check` exit 0, 681/681, knip clean; build 68/68 pages, 54 `/comps/[slug]` paths, routes 1d / 1w; read-only dry run exit 0, 0 mismatches, nothing written. Committed `9fea7a1` on `phase-005-sync-fix` (9 files).
-- 2026-12-16, release (owner `release`): branch pushed, PR #7 opened to `main`; checks `check` (CI run 49747080900), Vercel and Vercel Preview Comments all pass; mergeable. Preview: https://tft-compstat-git-phase-005-sync-fix-charintorn.vercel.app.
-- 2026-12-16, merged (owner `merged`): PR #7 merged at 07:58 UTC as merge commit `3092057`. Main CI run 49748711593 pass; Vercel production status success. Branch `phase-005-sync-fix` deleted locally (kept on origin, as for earlier phases).
-- D4 A follow-through: at the merge record no run after `3092057` existed; done below.
-- 2026-12-16, sync rerun (owner approved "อนุมัติให้รัน"): TFT Lead dispatched `sync-meta.yml` on `main` at 08:03 UTC, run 49749490663, all steps success. Static step: MetaTFT lookup `rls-19.2.0.6144448`, the R&B warning, `TFT Academy cross-check: 0 mismatches`, the R&B and Crownguard notes, `Wrote set 19`. The bot pushed `f4282a0` (31 files under `data/curated/19/`); Vercel status for `f4282a0` success. No CI run on `f4282a0` (bot pushes do not start CI). Issue #1 closed as completed by TFT Lead on the owner's order ("ปิด Issue #1"), with a comment linking PR #7 and run 49749490663.
-- 2026-12-16, Lead local check on `f4282a0` (read-only): `src/lib/curated/patch-consistency.test.ts` fails 3 of 3. The synced `champion-tiers.yaml`, `item-tiers.yaml` and `openers.yaml` now say patch 19.2, while `meta-notes.yaml` says 19.1c and `PATCH_RELEASES` stops at 19.1. The next CI run on `main` will be red until a 19.2 brief and a `PATCH_RELEASES` 19.2 row land. The site header still reads the brief's 19.1c. Backlog row added.
-- 2026-12-16, phase 5 closed (owner `record`): ledger and this report committed to `main` with `[skip ci]`.
+- 2026-12-16, phase 6 cut: `main` and `origin/main` both `95bfdfa`, clean tree.
+- 2026-12-16, T042 spec done (Strict Reviewer): baseline 3 failed of 36 in the three target test files; in a throwaway copy, red 3 of 37 before the `PATCH_RELEASES` row and 37/37 after. Brief draft parses against `metaNotesFileSchema`. No repo file changed except the spec.
+- 2026-12-16, T042 build (Builder) and strict review (own reruns): red 3 of 37 (the 3 named), then 37/37; `pnpm check` 682/682, knip clean; build 68/68 pages, 54 `/comps/[slug]` paths; prerendered home shows "Set 19 · Patch 19.2" and "Patch 19.2 brief", no "19.1c"; line endings kept; 0 em dashes. Committed `975f0bf` on `phase-006-set-19-patch-19-2` (9 files, with `AGY-Task: T042`).
+- 2026-12-16, release (owner `release`): branch pushed, PR #8 opened to `main`; checks `check` (CI run 49806945373), Vercel and Vercel Preview Comments all pass; mergeable, state clean. Preview: https://tft-compstat-git-phase-006-set-19-patch-19-2-charintorn.vercel.app (Vercel login wall, so not viewed by the Lead).
+- 2026-12-16, merged (owner `merged`): PR #8 merged at 13:25 UTC as merge commit `2264507`. Main CI run 49807409348 pass; Vercel production status success. Live `https://tft-compstat.vercel.app/` (read-only GET) shows "Set 19 · Patch 19.2" and "Patch 19.2 brief" with the Arcanist line, and no "19.1c". Branch `phase-006-set-19-patch-19-2` deleted locally (kept on origin).
 
 ## Suggested next work
-- First: T042 for patch 19.2 (Set 19 brief for 19.2 with owner-approved text, `PATCH_RELEASES` 19.2 row with Riot's release date, CI green on the synced 19.2 files). Then T035, Set 18 removal (including the Set 18 comp pages from `getCompSlugs` and the T034 display-name tag follow-up), set-agnostic rollover, T036 `.gitattributes` last. Next free task id after T041: T042.
+- After T042: T035, Set 18 removal (including the Set 18 comp pages from `getCompSlugs` and the T034 display-name tag follow-up), set-agnostic rollover, T036 `.gitattributes` last. Next free task id after T042: T043.
