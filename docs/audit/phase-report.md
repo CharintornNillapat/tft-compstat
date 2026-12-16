@@ -29,7 +29,7 @@ Models: `TFT Lead` claude-opus-5-5, `TFT Builder` claude-sonnet-5-5, `TFT Review
 - MetaTFT reported "41,440 games on patch 19.2" in the 2026-12-16 sync; MetaTFT may track PBE builds (T041 follow-up).
 
 ## Follow-ups
-- T042 spec D4 A: live `/bis` "11 champions · patch 19.1"; Backlog row added; Lead rechecks `/bis` after the 2026-12-17 daily sync (03:00 UTC).
+- T042 spec D4 A: live `/bis` "11 champions · patch 19.1"; Backlog row added. Partial recheck after the delayed scheduled sync (see Gates): 33 champions, still labelled patch 19.1. Recheck again after the 2026-12-17 daily sync (03:00 UTC).
 - T042 D3 A: 19.2 games synced before the merge keep the stored label 19.1 (no page shows it).
 
 ## Gates
@@ -38,6 +38,8 @@ Models: `TFT Lead` claude-opus-5-5, `TFT Builder` claude-sonnet-5-5, `TFT Review
 - 2026-12-16, T042 build (Builder) and strict review (own reruns): red 3 of 37 (the 3 named), then 37/37; `pnpm check` 682/682, knip clean; build 68/68 pages, 54 `/comps/[slug]` paths; prerendered home shows "Set 19 · Patch 19.2" and "Patch 19.2 brief", no "19.1c"; line endings kept; 0 em dashes. Committed `975f0bf` on `phase-006-set-19-patch-19-2` (9 files, with `AGY-Task: T042`).
 - 2026-12-16, release (owner `release`): branch pushed, PR #8 opened to `main`; checks `check` (CI run 49806945373), Vercel and Vercel Preview Comments all pass; mergeable, state clean. Preview: https://tft-compstat-git-phase-006-set-19-patch-19-2-charintorn.vercel.app (Vercel login wall, so not viewed by the Lead).
 - 2026-12-16, merged (owner `merged`): PR #8 merged at 13:25 UTC as merge commit `2264507`. Main CI run 49807409348 pass; Vercel production status success. Live `https://tft-compstat.vercel.app/` (read-only GET) shows "Set 19 · Patch 19.2" and "Patch 19.2 brief" with the Arcanist line, and no "19.1c". Branch `phase-006-set-19-patch-19-2` deleted locally (kept on origin).
+- 2026-12-16, after merge: the scheduled `sync-meta.yml` run 49812406829 (event `schedule`, started 13:51 UTC on `6456c73`, so GitHub delayed the 03:00 UTC slot) passed and the bot pushed `60a1ad7` (30 files under `data/curated/19/`); Vercel status success; no CI run (bot push). Lead local check on `60a1ad7`: `patch-consistency.test.ts` 3/3 pass. `champion-bis.yaml` now lists 33 champions (was 11), still `patch: "19.1"`; live `/bis` reads "33 champions · patch 19.1".
+- 2026-12-16, phase 6 closed (owner `record`): this report committed to `main` with `[skip ci]`.
 
 ## Suggested next work
-- After T042: T035, Set 18 removal (including the Set 18 comp pages from `getCompSlugs` and the T034 display-name tag follow-up), set-agnostic rollover, T036 `.gitattributes` last. Next free task id after T042: T043.
+- First: recheck `/bis` (count and patch label) after the 2026-12-17 sync; if it still says 19.1, spec a `scripts/sync-bis.ts` patch-vote fix and add `champion-bis.yaml` and `augment-tiers.yaml` to the patch cross-check. Then T035, Set 18 removal (including the Set 18 comp pages from `getCompSlugs` and the T034 display-name tag follow-up), set-agnostic rollover, T036 `.gitattributes` last. Next free task id after T042: T043.
