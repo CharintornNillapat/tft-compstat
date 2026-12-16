@@ -25,6 +25,22 @@ Newest entry first. One entry per finished task, in this template — **every fi
 
 ---
 
+## Task T034: active-set patch label and the Set 19 brief for 19.1c
+* **AGY-Task:** T034
+* **Date:** 2026-12-16
+* **Roadmap:** none (team task T034, phase-004-set-19-patch; row in docs/audit/task-ledger.md). context/roadmap.md Task 29's patch cross-check line is updated for the base patch.
+* **Scope:** The header read "Set 19 · Patch 18.2" and `/` showed Set 18's brief, because the curated reader fell back to the newest set folder that had the file. Read only the active set's folder, add the Set 19 brief for 19.1c, and add 19.1 to `PATCH_RELEASES` so CI is green.
+* **Changes Delivered:**
+  1. **Reader (`src/lib/curated/curated-files.ts`):** `readNewestCuratedFile` is replaced by `readCuratedFile(setId, name)` and `readActiveCuratedFile(name)` (`tft_sets.is_active`). The brief, openers, BIS and augments all use it; a file the active set lacks hides its panel. `getAugmentTiers` is now `cacheTag("static")` + `cacheLife("days")`.
+  2. **Brief (`data/curated/19/meta-notes.yaml`, new):** the owner-approved text for 19.1c, from Riot's December 8 balance update. `data/curated/18/meta-notes.yaml` is untouched.
+  3. **Patch labels (`src/lib/sync/patches.ts`, `src/lib/curated/patch-consistency.test.ts`):** `{ set: 19, patch: "19.1", released: "2026-12-01" }`; the cross-check compares the base patch (one trailing letter stripped), so the brief's `19.1c` agrees with the feed's `19.1`.
+  4. **Tests:** new `src/lib/curated/curated-files.test.ts` (5), one Set 19 case in `src/lib/sync/derive.test.ts`, one committed-brief case in `src/lib/curated/meta-brief.test.ts`.
+  5. **Docs:** `context/architecture.md`, `context/roadmap.md`.
+  6. **Owner decisions (stop 2a):** D1 A all four readers on the active set; D2 A brief says 19.1c; D3 B release date 2026-12-01; D4 A keep the Set 18 brief until T036; D5 A no `pnpm rederive`.
+* **Gates:** targeted Vitest red first (9 failed, 32 passed of 41; then 3 failed of 3 in patch-consistency with the brief added), then 41/41 · check 677/677 · knip 0 · build 68/68 pages, 54 `/comps/[slug]` paths, route shapes 1d / 1w · prerendered HTML reads "Set 19 · Patch 19.1c" and "Patch 19.1c brief".
+* **Not done:** review, commit and merge (Lead and owner); the live site changes only after the deploy. Stored match patch labels are not recomputed (D5 A). Set 18 comp pages and Set 18 files stay for T035/T036. The work commit carries the `AGY-Task: T034` trailer.
+* **Deployed:** no
+
 ## Task T040: sync-meta.yml change check sees new files
 * **AGY-Task:** T040
 * **Date:** 2026-12-15

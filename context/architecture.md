@@ -129,7 +129,7 @@ src/lib/
   stats/{types,row,filter,summary,comps,champions,rank}.ts  pure functions
   stats/queries.ts           uncached reads for /me and / (anon client)
   curated/{schemas,validate,queries}.ts
-  curated/curated-files.ts   reads the two never-seeded YAML files from the newest set folder
+  curated/curated-files.ts   reads the never-seeded YAML files from the active set's folder only
   curated/meta-brief.ts      pure parse + cached read of meta-notes.yaml (§8)
   curated/openers.ts         pure validate + cached read of openers.yaml, against the static tables (§8)
   curated/bis.ts             pure validate + cached read of champion-bis.yaml (§8)
@@ -643,7 +643,7 @@ Set 18 broke the old approach: `game_version` no longer carries a number (§6.1)
 
 The match's own `tft_set_number` picks the set, then the latest release at or before `game_datetime` gives the label. A match older or newer than anything known falls back to `"<set>.?"`, which is honest rather than wrong and is easy to grep for. **The table needs a line per patch**; a missed one mislabels matches but breaks nothing, and `scripts/rederive.ts` fixes them from `matches.raw` with 0 API calls.
 
-**A missed line is now caught** (Phase 6 Task 29). The patch label has three independent sources that nothing used to compare: the MetaTFT feed, which writes `patch:` into every generated curated file; the hand-written `meta-notes.yaml`, which drives the header pill and `/`; and this table, which labels every synced match. The feed moves on patch day and the two hand-written ones do not, so the site would print one patch and label matches with another, silently. `src/lib/curated/patch-consistency.test.ts` runs in `pnpm check` and asserts that every curated file of the newest set folder names the same patch, and that `PATCH_RELEASES`' newest entry for that set is that same label. It is the one gate that turns patch day from silent divergence into a red run.
+**A missed line is now caught** (Phase 6 Task 29). The patch label has three independent sources that nothing used to compare: the MetaTFT feed, which writes `patch:` into every generated curated file; the hand-written `meta-notes.yaml`, which drives the header pill and `/`; and this table, which labels every synced match. The feed moves on patch day and the two hand-written ones do not, so the site would print one patch and label matches with another, silently. `src/lib/curated/patch-consistency.test.ts` runs in `pnpm check` and asserts that every curated file of the newest set folder names the same base patch (one trailing mid-patch letter is ignored since T034, so a brief's `19.1c` agrees with the feed's `19.1`), and that `PATCH_RELEASES`' newest entry for that set is that base label. It is the one gate that turns patch day from silent divergence into a red run.
 
 ---
 
@@ -1131,12 +1131,12 @@ comps:                        # keyed by comp slug; a comp without an entry show
     - "Last game" rather than the rank snapshot's `captured_at`: a game is what a sync brings in, so the label cannot claim a freshness the data lacks. The anon client cannot read `sync_state` (§4.6), which is the other reason it is not "last synced".
     - `TopComps` shows `getComps().slice(0, 3)` — the query is tier-ordered, so it is S-tier first and falls back to A-tier on its own — each with up to three carry portraits, up to three key active traits (`TraitHex` + count; Phase 6 Task 22) and the avg / top-4 `CompStatsRow`, plus an "All N →" link.
     - Every panel is an `OverviewPanel` (`src/app/overview-panel.tsx`): one heading style, optional subtitle and right-aligned aside.
-  - **`MetaBrief` (`/`) reads the repo and static tables.** `getMetaBrief()` is `'use cache'` with **`cacheTag("static")`** and **`cacheLife("days")`** (Phase 6 Task 23) to resolve mentioned champion, item, and trait icons from `getStaticNames()` while remaining in the prerendered shell. A missing file renders nothing; a malformed one throws and fails the build.
+  - **`MetaBrief` (`/`) reads the repo and static tables.** `getMetaBrief()` is `'use cache'` with **`cacheTag("static")`** and **`cacheLife("days")`** (Phase 6 Task 23) to resolve mentioned champion, item, and trait icons from `getStaticNames()` while remaining in the prerendered shell. A missing file renders nothing; a malformed one throws and fails the build. Since T034 it reads only the active set's folder (`readActiveCuratedFile`), so a set with no brief shows no card rather than the previous set's.
     - Every path it reads is joined from the **literal** prefix `process.cwd() + "data/curated"`. That is load-bearing, not style: given a path built from `process.cwd()` alone, Turbopack cannot tell what it resolves to, warns "Dynamic filesystem access causes tracing of the whole project", and ships the entire repo inside the server bundle. The static prefix narrows the trace to that one small folder — and is also what gets the YAML into the deployed function, so no `outputFileTracingIncludes` entry is needed (verified in `.next/server/app/page.js.nft.json`).
     - `yaml` therefore moved from `devDependencies` to `dependencies`: Turbopack bundles it into the server chunk, so it is now a runtime dependency of the site and not just of the scripts.
     - It is a direct child of the page's grid with `md:col-span-2`, so it takes the whole second row. The tip renders **first**, in an accent-tinted callout: it is the one line on the brief you can act on.
     - Badges render across three lists: **Buffed** (green `▲`), **Nerfed** (red `▼`), and **Adjusted** (sky blue `◆`, `--color-adjust`). Each badge displays a 16px mini portrait with cost border (`ChampionIcon`), item icon (`ItemIcon`), or trait icon when an entity is auto-detected from the text prefix or specified via explicit YAML object tag (Phase 6 Task 23).
-  - **`OverviewOpeners` (`/`) reads the repo *and* the DB.** `getOpeners()` parses `openers.yaml` the same way, but resolves its api names and pivot slugs through the cached `getStaticNames()` and `getComps()`, so it is `'use cache'` with **`cacheTag("static", "comps")`** and `cacheLife("days")` — a `sync:static` or `seed:curated` has to be able to refresh the names, icons and comp titles it renders, which is exactly what `cacheLife("max")` would prevent. `getComps()` is the same cached read `/comps` and `TopComps` already make, so this adds no query. It shares `readNewestCuratedFile()` (and its literal-prefix tracing rule) with `MetaBrief`.
+  - **`OverviewOpeners` (`/`) reads the repo *and* the DB.** `getOpeners()` parses `openers.yaml` the same way, but resolves its api names and pivot slugs through the cached `getStaticNames()` and `getComps()`, so it is `'use cache'` with **`cacheTag("static", "comps")`** and `cacheLife("days")` — a `sync:static` or `seed:curated` has to be able to refresh the names, icons and comp titles it renders, which is exactly what `cacheLife("max")` would prevent. `getComps()` is the same cached read `/comps` and `TopComps` already make, so this adds no query. It shares `readActiveCuratedFile()` (and its literal-prefix tracing rule) with `MetaBrief`.
     - A file naming a unit that isn't there, a unit that costs more than 2, or a comp that isn't published **fails the build**, listing every such problem at once. That is the point of resolving at build time rather than rendering a fallback: a dead pivot link on a glance panel is worse than a red build.
     - Server-rendered with **no client component of its own** — it is read between rounds, not interacted with. Like `MetaBrief` it spans `md:col-span-2` and makes its own columns (`md:grid-cols-2 xl:grid-cols-4`).
     - **One grid, strongest tier first** (stable sort on `OPENER_TIERS`, so file order survives within a tier), each card keeping its `TierBadge`. Per-tier grids with headings were tried and dropped: 2 + 3 + 3 cards in two columns left an empty slot in every odd tier and made the 960px page ~390px taller. Pivot pills are **neutral** with only the tier letter in `TIER_TEXT`, optionally accompanied by the target comp's main carry portrait (16px, cost border; Phase 6 Task 22) — tier-coloured names in rose read as the red "Nerfed" badges one panel up.
@@ -1160,10 +1160,11 @@ comps:                        # keyed by comp slug; a comp without an entry show
     length, so `6` now navigates and `Me` moved from `5` to `6`. `shortcut-match.test.ts`
     pins the order so the next such move is caught rather than silent.
 - **`/augments`** is fully **Static**: `getAugmentTiers()` reads the generated `augment-tiers.yaml`
-  with **`cacheLife("max")` and no tag** — the `MetaBrief` rule, not the `/bis` one, because the file
-  carries its own names, icons and rarity, so nothing in it comes from the DB and only a deployment
-  can change it.
-  - **The build reports the route at 1d / 1w, not the 30d / 1y that read alone would give it**
+  with **`cacheTag("static")` + `cacheLife("days")`** since T034. The file carries its own names,
+  icons and rarity, but `tft_sets.is_active` decides which set folder it is read from, so a
+  `sync:static` has to be able to refresh it.
+  - **The build reports the route at 1d / 1w.** Before T034 the read was `cacheLife("max")`, which
+    alone would give 30d / 1y, and the route was already pinned at 1d / 1w
     (measured Task 29; true since Task 27). The header's `HeaderMetaPill` sits in the root layout, so
     its `cacheLife("days")` read is on every route and a route's reported lifetime is the shortest of
     its cached reads. Removing the pill returns `/augments` to 30d / 1y, which is how this was

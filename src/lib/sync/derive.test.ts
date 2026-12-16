@@ -93,6 +93,12 @@ describe("patchForMatch", () => {
     expect(patchForMatch(18, at("2026-01-01T00:00:00Z"))).toBe("18.?");
     expect(patchForMatch(99, at("2026-09-12T00:00:00Z"))).toBe(unknownPatch(99));
   });
+
+  it("labels Set 19 games 19.1 from the 19.1 release", () => {
+    expect(patchForMatch(19, at("2026-12-01T19:00:00Z"))).toBe("19.1");
+    expect(patchForMatch(19, at("2026-12-14T12:00:00Z"))).toBe("19.1");
+    expect(patchForMatch(19, at("2026-11-30T23:59:59Z"))).toBe("19.?");
+  });
 });
 
 describe("traitStyle", () => {
