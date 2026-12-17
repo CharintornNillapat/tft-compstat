@@ -18,6 +18,38 @@ export type NameBook = {
   items: Record<string, NameRef>;
 };
 
+/** The static table rows a book is built from (`src/lib/static/lookup.ts`). */
+export type StaticNameRows = {
+  champions: { api_name: string; name: string; cost: number; icon_url: string | null; set_id: number }[];
+  traits: { api_name: string; name: string; icon_url: string | null; set_id: number }[];
+  items: { api_name: string; name: string; icon_url: string | null; is_active: boolean }[];
+};
+
+/** Every row of every set: an older match still resolves its own set's names. */
+export function nameBook(rows: StaticNameRows): NameBook {
+  return {
+    champions: Object.fromEntries(
+      rows.champions.map((row) => [row.api_name, { name: row.name, cost: row.cost, iconUrl: row.icon_url }]),
+    ),
+    traits: Object.fromEntries(rows.traits.map((row) => [row.api_name, { name: row.name, iconUrl: row.icon_url }])),
+    items: Object.fromEntries(rows.items.map((row) => [row.api_name, { name: row.name, iconUrl: row.icon_url }])),
+  };
+}
+
+/**
+ * Only the active set: its champions and traits by `set_id`, and the items in the
+ * active pool (`items.is_active`). For text that matches by display name, where a
+ * retired set's "Ahri" must not win. No active set means an empty book, never every set.
+ */
+export function activeSetNames(rows: StaticNameRows, setId: number | null): NameBook {
+  if (setId === null) return { champions: {}, traits: {}, items: {} };
+  return nameBook({
+    champions: rows.champions.filter((row) => row.set_id === setId),
+    traits: rows.traits.filter((row) => row.set_id === setId),
+    items: rows.items.filter((row) => row.is_active),
+  });
+}
+
 /**
  * Lookups never throw and never render blank. An api name missing from the static
  * tables falls back to itself, which is ugly but honest and easy to spot — a match

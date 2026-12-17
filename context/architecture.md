@@ -467,7 +467,7 @@ Zero rows returned means the sync is skipped (already running or on cooldown). I
   - An emblem adds its trait (`items.grants_trait`) to its holder. One the unit already has adds nothing, and the seed rejects that case.
   - `level` is the number of breakpoints reached (Riot's `tier_current`), and `style` is the style of the highest breakpoint reached.
   - Display order: prismatic, gold, silver, bronze, then unique, then inactive traits. Within a style, higher counts come first, then names alphabetically.
-- **Which comps are shown:** `/comps` lists the published comps of the **active set**. `/comps/[slug]` shows any published comp.
+- **Which comps are shown:** `/comps` lists the published comps of the **active set**, and `/comps/[slug]` shows only those (T043). A retired set's slug renders "Comp not found" like any unknown slug.
 
 ---
 
@@ -624,6 +624,7 @@ Computing on read is sub-millisecond over 20–50 rows and never goes stale. Raw
 - **Name resolution:** `getStaticNames()` caches the whole api-name dictionary under the `static`
   tag, and `pickNames` trims it to what the fetched rows reference before it crosses to the client —
   measured at 135 names rather than the 881 rows in the full tables.
+- **Active-set names** (T043): `getStaticNames().activeNames` holds only the active set's champions and traits (by `set_id`) and the active items (`items.is_active`), empty when no set is active. Code that matches by display name (the `/` brief) uses it, so a retired set's same-named entity never resolves; `names` stays the full book for older matches.
 - **Curated matching rides the same path** (Task 30). `getDashboardData()` is otherwise uncached, but
   it also awaits `getCuratedCompShapes()`, a `"use cache"` read tagged `comps`: curated comps change
   on a seed, not on a sync, so caching them costs nothing in freshness and keeps the shapes out of
@@ -651,7 +652,7 @@ The match's own `tft_set_number` picks the set, then the latest release at or be
 ## 7. Curated seed format (YAML → Zod → upsert)
 
 ```yaml
-# data/curated/<setId>/comps/<slug>.yaml   (one comp per file; see data/curated/18/comps/)
+# data/curated/<setId>/comps/<slug>.yaml   (one comp per file; see data/curated/19/comps/)
 slug: draven-fast-9           # = file name and URL (/comps/draven-fast-9); lowercase words joined by "-"
 name: Draven Fast 9
 tier: S                       # S/A/B/C
@@ -700,7 +701,7 @@ notes: { DA_18_Ashe: "Best 5-cost carry this patch" }   # hover notes; keys must
 ```
 
 ```yaml
-# data/curated/<setId>/meta-notes.yaml   (the patch brief on /; see data/curated/18/)
+# data/curated/<setId>/meta-notes.yaml   (the patch brief on /; see data/curated/19/)
 patch: "18.2"                 # TFT patch label, quoted
 title: Patch 18.2 brief       # optional; defaults to "Patch <patch> brief"
 buffs: [Ashe — Ranger bonus up 15%]   # optional, ≤6 entries, ≤48 chars each
@@ -709,7 +710,7 @@ tip: Hold Recurve Bows for Ashe.      # optional, ≤160 chars
 ```
 
 ```yaml
-# data/curated/<setId>/openers.yaml   (stage-2 openers on /; see data/curated/18/)
+# data/curated/<setId>/openers.yaml   (stage-2 openers on /; see data/curated/19/)
 patch: "18.2"                 # TFT patch label, quoted
 title: Early openers & item slams     # optional; defaults to that string
 openers:                      # 1-8 of them
@@ -1116,8 +1117,8 @@ comps:                        # keyed by comp slug; a comp without an entry show
   - Tags are listed in `src/lib/cache-tags.ts`: `static` (sets, traits, champions, items), `tiers` and `comps`. Tier and comp queries also carry `static`, since they join champion, item and trait data.
   - `/comps` is static (revalidate 1d, expire 1w). `getComps()` returns the active set's published comps, with traits computed on the server, and a client `CompList` filters and sorts them (by tier, avg placement, top-4 rate, or pick rate).
   - `/comps/[slug]` is Partial Prerender.
-    - `generateStaticParams` returns every published slug. Cache Components rejects an empty list, so with no comps it returns the placeholder `__none__`, which renders the 404 page.
-    - Other slugs get the App Shell and stream in on first visit. `notFound()` runs inside Suspense, so an unknown slug is a soft 404: status 200 with `noindex`.
+    - `generateStaticParams` returns every published slug of the active set (T043). Cache Components rejects an empty list, so with no comps it returns the placeholder `__none__`, which renders the 404 page.
+    - Other slugs get the App Shell and stream in on first visit. `getComp` reads only the active set, and `notFound()` runs inside Suspense, so an unknown slug or a retired set's slug is a soft 404: status 200 with `noindex`.
     - `generateMetadata` uses the same cached `getComp(slug)`.
   - `POST /api/revalidate` needs `Authorization: Bearer $REVALIDATE_SECRET`, compared in constant time. The body is `{"tags": [...]}` using known tags only.
   - It calls `revalidateTag(tag, { expire: 0 })`. That's the Next 16 form for callers outside a Server Action, and the next visit renders fresh data instead of serving the pre-seed copy once more. The one-argument form is deprecated.
@@ -1132,7 +1133,7 @@ comps:                        # keyed by comp slug; a comp without an entry show
     - "Last game" rather than the rank snapshot's `captured_at`: a game is what a sync brings in, so the label cannot claim a freshness the data lacks. The anon client cannot read `sync_state` (§4.6), which is the other reason it is not "last synced".
     - `TopComps` shows `getComps().slice(0, 3)` — the query is tier-ordered, so it is S-tier first and falls back to A-tier on its own — each with up to three carry portraits, up to three key active traits (`TraitHex` + count; Phase 6 Task 22) and the avg / top-4 `CompStatsRow`, plus an "All N →" link.
     - Every panel is an `OverviewPanel` (`src/app/overview-panel.tsx`): one heading style, optional subtitle and right-aligned aside.
-  - **`MetaBrief` (`/`) reads the repo and static tables.** `getMetaBrief()` is `'use cache'` with **`cacheTag("static")`** and **`cacheLife("days")`** (Phase 6 Task 23) to resolve mentioned champion, item, and trait icons from `getStaticNames()` while remaining in the prerendered shell. A missing file renders nothing; a malformed one throws and fails the build. Since T034 it reads only the active set's folder (`readActiveCuratedFile`), so a set with no brief shows no card rather than the previous set's.
+  - **`MetaBrief` (`/`) reads the repo and static tables.** `getMetaBrief()` is `'use cache'` with **`cacheTag("static")`** and **`cacheLife("days")`** (Phase 6 Task 23) to resolve mentioned champion, item, and trait icons from `getStaticNames()` while remaining in the prerendered shell. A missing file renders nothing; a malformed one throws and fails the build. Since T034 it reads only the active set's folder (`readActiveCuratedFile`), so a set with no brief shows no card rather than the previous set's. Since T043 it resolves names against `getStaticNames().activeNames`, so a tag or a line naming a retired set's champion, item or trait gets no icon.
     - Every path it reads is joined from the **literal** prefix `process.cwd() + "data/curated"`. That is load-bearing, not style: given a path built from `process.cwd()` alone, Turbopack cannot tell what it resolves to, warns "Dynamic filesystem access causes tracing of the whole project", and ships the entire repo inside the server bundle. The static prefix narrows the trace to that one small folder — and is also what gets the YAML into the deployed function, so no `outputFileTracingIncludes` entry is needed (verified in `.next/server/app/page.js.nft.json`).
     - `yaml` therefore moved from `devDependencies` to `dependencies`: Turbopack bundles it into the server chunk, so it is now a runtime dependency of the site and not just of the scripts.
     - It is a direct child of the page's grid with `md:col-span-2`, so it takes the whole second row. The tip renders **first**, in an accent-tinted callout: it is the one line on the brief you can act on.

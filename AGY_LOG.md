@@ -25,6 +25,21 @@ Newest entry first. One entry per finished task, in this template — **every fi
 
 ---
 
+## Task T043: Cut Set 18 from the code and the site
+* **AGY-Task:** T043
+* **Date:** 2026-12-17
+* **Roadmap:** none (team task T043, phase-007-set-18-removal; ledger Backlog rows getCompSlugs and brief tags)
+* **Scope:** The site and the repo serve only the active set (Set 19): Set 18 comp pages are no longer built or shown, the `/` brief cannot take a name or icon from a retired set, and `data/curated/18/` is gone. No live database write.
+* **Changes Delivered:**
+  1. **Comps (`src/lib/curated/queries.ts`):** `loadComps` and `getCompSlugs` filter `set.is_active`, so a Set 18 slug renders "Comp not found" like any unknown slug. `getCompSlugs` also carries the `static` tag.
+  2. **Names (`src/lib/static/names.ts`, `src/lib/static/lookup.ts`, `src/lib/curated/meta-brief.ts`):** new `getStaticNames().activeNames` (active set only, empty when no set is active), used by the brief. `names` stays the full book for older matches.
+  3. **Tests:** 8 new cases in `src/lib/static/names.test.ts`, `src/lib/curated/meta-brief-scope.test.ts`, `src/lib/curated/queries.test.ts`.
+  4. **Files and docs:** deleted the 35 tracked files under `data/curated/18/`; retired the Set 18 rollback in `docs/runbooks/set-19-rollover.md`; updated `context/architecture.md`.
+  5. **Owner decisions (stop 2a):** D1 A soft 404 for Set 18 comp URLs (no redirect, no proxy); D2 A delete the whole folder and accept that the daily seed unpublishes the 29 Set 18 comps; D3 A docs-only rollback retirement; D4 A the CommunityDragon holder-rule row stays in the Backlog, re-pointed to the set-agnostic rollover task.
+* **Gates:** targeted Vitest red first (7 failed, 1 passed of 8), then 8/8 · check 690/690 in 59 files · knip 0 · build 39/39 pages (was 68), 25 `/comps/[slug]` paths (was 54), no Set 18 slug, route shapes 1d / 1w · brief icons 37 before and 37 after.
+* **Not done:** review, commit and merge (Lead and owner). Deleting the Set 18 rows from live Supabase is a separate owner-confirmed step (spec section 9). After the merge, the next daily `sync-meta.yml` run unpublishes the 29 Set 18 comps (rows kept). The comment at `data/curated/19/meta-notes.yaml:4` says names resolve across every set, which is stale for the brief now; the file is owner-approved text and was not edited. The work commit carries the `AGY-Task: T043` trailer.
+* **Deployed:** no
+
 ## Task T042: Set 19 brief for patch 19.2 and the 19.2 release row
 * **AGY-Task:** T042
 * **Date:** 2026-12-16

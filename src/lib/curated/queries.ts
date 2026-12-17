@@ -339,9 +339,10 @@ export type CompDetail = Omit<CompSummary, "traits"> & {
 // One literal, so supabase-js can infer the row type (the `!inner` join lets the list filter on the set).
 const COMP_COLUMNS = `slug, name, tier, style, difficulty, summary, patch, guide_md, updated_at, early_units, flex_units, is_gem, avg_place, top4_rate, pick_rate, level_recommended, set:tft_sets!inner(name, is_active, mutator), units:comp_units(champion_api_name, hex_row, hex_col, star_goal, is_carry, items, carry_priority)`;
 
-async function loadComps(db: Db, filter: { slug: string } | { activeSet: true }) {
-  let query = db.from("comps").select(COMP_COLUMNS).eq("is_published", true);
-  query = "slug" in filter ? query.eq("slug", filter.slug) : query.eq("set.is_active", true);
+async function loadComps(db: Db, filter: { slug?: string } = {}) {
+  // Always the active set: a retired set's comp is neither listed nor shown by slug (T043).
+  let query = db.from("comps").select(COMP_COLUMNS).eq("is_published", true).eq("set.is_active", true);
+  if (filter.slug !== undefined) query = query.eq("slug", filter.slug);
   const rows = must(await query.order("tier").order("sort_order").order("name"), "comps");
   if (rows.length === 0) return { comps: [], traitDetails: {} };
 
@@ -492,7 +493,7 @@ export async function getComps(): Promise<{
   cacheTag("comps", "static");
   cacheLife("days");
 
-  const { comps, traitDetails } = await loadComps(getCachedSupabase(), { activeSet: true });
+  const { comps, traitDetails } = await loadComps(getCachedSupabase());
   const summaries = comps.map((comp) => comp.summary);
   return {
     setName: comps[0]?.detail.setName ?? null,
@@ -504,7 +505,7 @@ export async function getComps(): Promise<{
   };
 }
 
-/** One published comp with its guide, or null. */
+/** One published comp of the active set with its guide, or null. */
 export async function getComp(slug: string): Promise<CompDetail | null> {
   "use cache";
   cacheTag("comps", "static");
@@ -522,13 +523,23 @@ export async function getComp(slug: string): Promise<CompDetail | null> {
   };
 }
 
-/** Slugs of every published comp, for prerendering `/comps/[slug]`. */
+/**
+ * Slugs of the active set's published comps, for prerendering `/comps/[slug]`. Tagged
+ * `static` too: a set rollover changes which set is active, and so which slugs apply.
+ */
 export async function getCompSlugs(): Promise<string[]> {
   "use cache";
-  cacheTag("comps");
+  cacheTag("comps", "static");
   cacheLife("days");
 
-  const rows = must(await getCachedSupabase().from("comps").select("slug").eq("is_published", true), "comp slugs");
+  const rows = must(
+    await getCachedSupabase()
+      .from("comps")
+      .select("slug, set:tft_sets!inner(is_active)")
+      .eq("is_published", true)
+      .eq("set.is_active", true),
+    "comp slugs",
+  );
   return rows.map((row) => row.slug);
 }
 

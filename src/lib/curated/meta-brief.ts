@@ -165,9 +165,11 @@ export async function getMetaBrief(): Promise<MetaBrief | null> {
   const found = await readActiveCuratedFile(META_NOTES_FILE);
   if (!found) return null;
 
-  const { names } = await getStaticNames();
+  // Active set only: tags and text match by display name, and a retired set's
+  // same-named champion, item or trait must not supply the icon (T043).
+  const { activeNames } = await getStaticNames();
   const { file, text } = found;
-  const { brief, issues } = parseMetaBrief(file, text, names);
+  const { brief, issues } = parseMetaBrief(file, text, activeNames);
   if (!brief) {
     throw new Error(`Invalid ${file}:\n${issues.map((issue) => `  ${formatIssue(issue)}`).join("\n")}`);
   }
