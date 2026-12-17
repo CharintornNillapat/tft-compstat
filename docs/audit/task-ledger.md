@@ -23,16 +23,16 @@ Tasks 1 to 32 (pre-ICM) are recorded in `AGY_LOG.md`. ICM tasks start at **T033*
 | [follow-up] T039: after the Set 19 augment file is committed, check that the `All That Shimmers+` icon loads on the augments page (`%2B` through `next/image`) | T039 review round 1 | done (Phase 3 deploy record: icon loads on live `/augments`, 0 broken images) |
 | [follow-up] T039: during the live seed no tier list is current for a few seconds (Set 18 cleared before Set 19 is set; `tiers` cache revalidated only at the end) | T039 review round 1 | todo |
 | [follow-up] T039: spec gate commands that call `tsx.CMD` break on the space in the repo path; use `node <repo>\node_modules\tsx\dist\cli.mjs` in rehearsal steps | T039 review round 1 | todo |
-| [follow-up] T040: `getCompSlugs` (`src/lib/curated/queries.ts:526-533`) has no set filter, so the 29 Set 18 comp pages are still prerendered next to the 25 Set 19 ones (build 68 pages); belongs with dropping Set 18 (T035/T036) | T040 review round 1 | todo |
+| [follow-up] T040: `getCompSlugs` (`src/lib/curated/queries.ts:526-533`) has no set filter, so the 29 Set 18 comp pages are still prerendered next to the 25 Set 19 ones (build 68 pages); belongs with dropping Set 18 (T035/T036) | T040 review round 1 | done in Phase 007 (T043) |
 | [follow-up] T040: build page counts depend on live Supabase comp rows, so they cannot be compared across tasks; record the `/comps/[slug]` count next to the page count in build gates | T040 review round 1 | todo |
 | Fix the daily `sync-meta.yml` failure of 2026-12-16 (scheduled run 49663120132 on `aa657af`, Issue #1 comment): "Sync static game data" stopped on the TFT Academy cross-check mismatch `DA_RnB19: kind unique on MetaTFT, origin on TFT Academy` (the `DA_CrownguardRadiant` name line in the log is a note and does not stop a run); nothing written | Phase 4 deploy record 2026-12-16 | done in Phase 005 (T041) |
 | [follow-up] T034: `context/architecture.md:1170-1171` still says removing the header pill returns `/augments` to 30d / 1y; since T034 `getAugmentTiers` is `cacheLife("days")` (replacement text in `task-T034-review.md` section 8) | T034 review round 1 | done in Phase 005 (T041) |
 | [follow-up] T034: Prodigy Emblem's Riot id is the placeholder `TFT_Emblem_CHANGEME` (icon loads); re-check the brief tag when Data Dragon gives it a real id, no fallback | T034 review round 1 | todo |
-| [follow-up] T034: brief tags by display name (`resolveBriefEntity`, `meta-brief.ts:44,53,62`) match across every set's static rows; limit name matches to the active set when Set 18 data is dropped (T035/T036) | T034 review round 1 | todo |
+| [follow-up] T034: brief tags by display name (`resolveBriefEntity`, `meta-brief.ts:44,53,62`) match across every set's static rows; limit name matches to the active set when Set 18 data is dropped (T035/T036) | T034 review round 1 | done in Phase 007 (T043) |
 | [follow-up] T041: TFT Academy, tactics.tools and OP.GG still say "Prismatic Crownguard" after Riot's 19.2 fix; re-check that the Crownguard name note goes away once TFT Academy updates, no action in code | T041 spec | todo |
 | [follow-up] T041: MetaTFT's lookup tracks PBE builds (`patch pbe`), so a PBE change can stop the live daily sync before live and TFT Academy catch up | T041 spec | todo |
 | [follow-up] T041: the thrown cross-check error names only a count (`Cross-check failed: N mismatches`); put the mismatch lines into it, in `scripts/sync-static.ts:190-192` | T041 spec (D3 A) | todo |
-| [follow-up] T041: the CommunityDragon path also takes trait types from MetaTFT (`scripts/lib/meta-feed.ts:189-192`) with no holder rule, so R&B would be stored as "Unique" with no warning if Set 19 ever used that path; decide with T035/T036 | T041 review round 1 | todo |
+| [follow-up] T041: the CommunityDragon path also takes trait types from MetaTFT (`scripts/lib/meta-feed.ts:189-192`) with no holder rule, so R&B would be stored as "Unique" with no warning if Set 19 ever used that path; decide with the set-agnostic rollover task | T041 review round 1 | todo |
 | Patch 19.2 on `main`: sync run 49749490663 (bot commit `f4282a0`) wrote patch 19.2 into `data/curated/19/champion-tiers.yaml`, `item-tiers.yaml` and `openers.yaml`, while `meta-notes.yaml` says 19.1c and `PATCH_RELEASES` stops at 19.1; `src/lib/curated/patch-consistency.test.ts` fails 3 of 3 locally, so the next CI run on `main` is red; the header still reads 19.1c. Needs a Set 19 brief for 19.2 (owner-approved text) and a `PATCH_RELEASES` 19.2 row | Phase 5 deploy record 2026-12-16 | done in Phase 006 (T042) |
 | `/bis` shrank on patch day: sync run 49749490663 (bot commit `f4282a0`) cut `data/curated/19/champion-bis.yaml` from 59 champions to 11 and labelled it `patch: "19.1"` while the other feed files say 19.2; live `/bis` showed "11 champions · patch 19.1" on 2026-12-16. Likely the newest-day patch vote (`scripts/sync-bis.ts:176-187`) and the game floors on a fresh patch; inferred from code, not reproduced. `champion-bis.yaml` and `augment-tiers.yaml` are not in `patch-consistency.test.ts`'s sources. Recheck after the next daily sync | T042 spec 2026-12-16 | todo (2026-12-16 scheduled run 49812406829, bot commit `60a1ad7`: 33 champions, still `patch: "19.1"`; recheck after the 2026-12-17 sync) |
 
@@ -67,6 +67,12 @@ Tasks 1 to 32 (pre-ICM) are recorded in `AGY_LOG.md`. ICM tasks start at **T033*
 | Task | Description | Status | Gate | Commit |
 |---|---|---|---|---|
 | T041 | Fix the daily sync stop on R&B's trait kind: a trait MetaTFT types `unique` while two or more shop champions carry it is stored with no kind and a warning; other kind conflicts still stop the run; T034 docs nit folded in | done | targeted 27/27 (red first: 2 failed); check pass, test 681/681, knip clean; build 68/68 pages, 54 `/comps/[slug]` paths; `sync-static.ts --dry-run` exit 0, 0 mismatches, nothing written | 9fea7a1 |
+
+## Phase 007: set-18-removal
+
+| Task | Description | Status | Gate | Commit |
+|---|---|---|---|---|
+| T043 | Cut Set 18 from the code and the site: `/comps/[slug]` and `getComp` read only the active set, the `/` brief resolves names against the active set only, `data/curated/18/` deleted, Set 18 rollback retired in the runbook; no live database write | done | targeted 8/8 (red first: 7 failed, 1 passed); check pass, test 690/690, knip clean; build 39/39 pages, 25 `/comps/[slug]`, no Set 18 slug; brief icons 37/37 | |
 
 ## Phase 006: set-19-patch-19-2
 

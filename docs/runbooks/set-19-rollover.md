@@ -81,7 +81,7 @@ Expect the same source line, summary and cross-check result as P1-T037, then `Dr
 ### P4. The daily job survives the flip
 
 - Path CD: once CommunityDragon's newest set is 19 and Set 19 is active, the daily `pnpm sync:static` step passes. If T037 is merged, that is true only after the team removes 19 from `METATFT_STATIC_SETS` in `src/lib/static/sources.ts`; while 19 is listed there, the daily step stops with a line starting `Set 19 is active and cleared for MetaTFT static data`. Ask the team for that change before L1 on path CD.
-- Path T037: the daily run (no `--set`) refreshes the active set from MetaTFT when that set is in `METATFT_STATIC_SETS` (Set 19 is) and CommunityDragon does not list it yet. It prints a line starting `Refreshing active set 19 from MetaTFT`, runs the same TFT Academy cross-check and writes Set 19 again. No rollover happens, because the target is the active set, and the daily job never gets `--allow-set-rollover`. Check it right after L1 and before L2 with the daily command, read-only: `pnpm sync:static --dry-run`. Expect that line, `TFT Academy cross-check: 0 mismatches`, `Dry run: nothing written.` and exit code 0. If it fails, do not start L2: roll back or ask the team.
+- Path T037: the daily run (no `--set`) refreshes the active set from MetaTFT when that set is in `METATFT_STATIC_SETS` (Set 19 is) and CommunityDragon does not list it yet. It prints a line starting `Refreshing active set 19 from MetaTFT`, runs the same TFT Academy cross-check and writes Set 19 again. No rollover happens, because the target is the active set, and the daily job never gets `--allow-set-rollover`. Check it right after L1 and before L2 with the daily command, read-only: `pnpm sync:static --dry-run`. Expect that line, `TFT Academy cross-check: 0 mismatches`, `Dry run: nothing written.` and exit code 0. If it fails, do not start L2: ask the team.
 
 ### P5. Pick the window
 
@@ -150,17 +150,11 @@ pnpm riot:purge
 
 ## If L2 fails
 
-Supabase may already hold seeded Set 19 tier lists and comps while `main` has no `data/curated/19/`. Database pages show Set 19; build-time pages (BIS, openers, augments) keep the last deployed Set 18 files. Fix forward through the team (T034), or roll back.
+Supabase may already hold seeded Set 19 tier lists and comps while `main` has no `data/curated/19/`. Database pages show Set 19; build-time pages (BIS, openers, augments) keep the last deployed Set 18 files. Fix forward through the team (T034). The rollback to Set 18 is retired (T043); see below.
 
-## Rollback (owner)
+## Rollback to Set 18: retired (T043)
 
-```powershell
-pnpm sync:static --set 18 --allow-set-rollover
-```
+T043 deleted `data/curated/18/` and limited `/comps/[slug]` and the `/` brief to the active set, so Set 18 is no longer a supported fallback. Do not run `pnpm sync:static --set 18 --allow-set-rollover`: Set 18 would be active with no curated files, and the result is untested.
 
-- Same command on both paths. Works only while CommunityDragon still lists Set 18 (it did on 2026-12-15). T037 keeps it unchanged: a run with `--set` and no `--source` always reads CommunityDragon, so after T037 it still loads Set 18 from CommunityDragon.
-- Sets Set 18 active again, re-upserts Set 18 rows, marks items outside the Set 18 pool inactive, and revalidates `static`.
-- Set 19 rows stay with `is_active = false`. That is harmless: comps are read through the active set.
-- After a rollback to Set 18, the sync stores only Set 18 games again. Do not run `pnpm riot:purge` while Set 18 is active: it would delete the stored Set 19 matches.
-- Afterwards, if CommunityDragon has Set 19, the daily job fails at `sync:static` with `Set rollover refused`, which is the intended alarm. If CommunityDragon still tops out at Set 18 (path T037 rollback), the daily job keeps running and writes Set 19 data: `sync:static` refreshes Set 18 and passes, `sync:meta --seed` writes Set 19 tier lists and comps to Supabase with Set 19 augments from MetaTFT, and `sync:bis` and `sync:openers` write `data/curated/19/` (they pick the highest stored set), which the job commits to `main`. This comes from reading the code; it was not run. So right after a path T037 rollback the owner disables the workflow (GitHub, Actions, "Sync static, meta, BIS, and openers", Disable workflow) and enables it again only when going forward to Set 19 again.
-- Unverified: whether the `static` revalidation alone clears Set 19 comps from cached `/comps` and `/tiers`. Check the pages after a rollback.
+- Bringing Set 18 back needs a new strict task: restore `data/curated/18/` from git (it is complete at `8b421b6`), confirm the Set 18 rows still exist in Supabase, and get the owner's go for the rollover command.
+- Once the Set 18 rows are deleted from Supabase (a separate owner-confirmed step), a rollback to Set 18 is no longer possible.
