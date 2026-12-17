@@ -3,24 +3,24 @@
 # treated as hand-written, and is never overwritten or pruned.
 #
 # Source: MetaTFT https://api-hc.metatft.com/tft-comps-api, cluster gu-feng-xayah-leona, DIAMOND+.
-# Sample: 6,854 boards, avg 4.35, patch 19.2, set 19.
+# Sample: 8,971 boards, avg 4.32, patch 19.2, set 19.
 # Board, stars and items are each unit's most-played choice in this comp.
 # The comps feed ignores rank and day filters, so the bracket above is applied here
 # from its own per-rank breakdown. It publishes no placement histogram, so there is
 # no top4_rate to write.
 slug: gu-feng-xayah-leona
 name: Gu Feng Xayah Leona
-tier: A
+tier: S
 style: fast9
 difficulty: 3
 patch: "19.2"
-order: 16
-summary: "Ends at level 9 with Wukong carrying. MetaTFT DIAMOND+: 6,854 boards, avg 4.35, picked 1.8% of boards."
-avg_place: 4.35
-pick_rate: 1.84
+order: 17
+summary: "Ends at level 9 with Wukong carrying. MetaTFT DIAMOND+: 8,971 boards, avg 4.32, picked 2.0% of boards."
+avg_place: 4.32
+pick_rate: 1.97
 level_recommended: 9
 early_units: [ DA_Gnar19, DA_Karthus19, DA_Olaf19, DA_Taric19 ]
-flex_units: [ DA_Rell19, DA_Lucian19 ]
+flex_units: [ DA_Rell19 ]
 board:
   - { unit: DA_Xayah19, row: 3, col: 6, carry: true, priority: 2, items: [ DA_InfinityEdge, DA_LastWhisper, DA_SpearOfShojin ] }
   - { unit: DA_Wukong19, row: 0, col: 3, carry: true, priority: 1, items: [ DA_Crownguard, DA_GargoyleStoneplate, DA_SpiritVisage ] }
@@ -42,4 +42,4 @@ guide: |-
 
   **Positioning:** every unit is on the hex it was played on most often in this comp, so treat it as a starting point rather than a solved board.
 
-  _Generated from MetaTFT DIAMOND+ boards on patch 19.2: 6,854 boards, avg 4.35. These are the boards people played, not a plan somebody wrote — read the numbers before trusting the comp._
+  _Generated from MetaTFT DIAMOND+ boards on patch 19.2: 8,971 boards, avg 4.32. These are the boards people played, not a plan somebody wrote — read the numbers before trusting the comp._

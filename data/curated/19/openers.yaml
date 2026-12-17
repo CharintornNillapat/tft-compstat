@@ -17,9 +17,9 @@ openers:
       - DA_SpiritVisage
       - DA_Crownguard
     transition_to:
-      - swiftstriker-kayle
-      - juggernaut-vayne-graves
       - gu-feng-xayah-leona
+      - juggernaut-vayne-graves
+      - swiftstriker-kayle
     notes: Karthus holds items while Olaf anchors the frontline. Pivot toward Gu Feng Xayah Leona.
   - name: Bodyguard Swarm
     tier: S
@@ -52,22 +52,20 @@ openers:
       - bodyguard-jax-seraphine
       - true-damage-senna-amumu
     notes: Qiyana holds items while Kennen anchors the frontline. Pivot toward K/DA Qiyana.
-  - name: Arcanist Juggernauts
+  - name: Frontman Core
     tier: A
     core_units:
-      - DA_Annie19
-      - DA_Ashe19
-      - DA_Taric19
-      - DA_Ziggs19
+      - DA_Gnar19
+      - DA_Illaoi19
+      - DA_Sett19
     slammable_items:
-      - DA_Deathblade
       - DA_InfinityEdge
-      - DA_LastWhisper
+      - DA_SpearOfShojin
+      - DA_StrikersFlail
     transition_to:
-      - beach-pop-ashe-annie
-      - beach-pop-zac-yuumi
-      - ionic-spark-jinx-frontman
-    notes: Annie holds items while Taric anchors the frontline. Pivot toward Beach Pop Ashe Annie.
+      - illbeats-draven
+      - bodyguard-jax-seraphine
+    notes: Gnar holds items while Illaoi anchors the frontline. Pivot toward Illbeats Draven.
   - name: Pentakill Arcanists
     tier: A
     core_units:
@@ -81,8 +79,8 @@ openers:
       - DA_SteraksGage
     transition_to:
       - rock-aurora
+      - pentakill-yorick
       - k-da-ahri-alune
-      - k-da-ahri-garen
     notes: Annie holds items while Olaf anchors the frontline. Pivot toward K/DA Ahri Alune.
   - name: Ionic Spark Arcanists
     tier: A
@@ -99,31 +97,34 @@ openers:
       - ionic-spark-jinx-frontman
       - ionic-spark-jinx-yuumi
     notes: Annie holds items while Elise anchors the frontline. Pivot toward Ionic Spark Jinx Frontman.
-  - name: Frontman Core
+  - name: Arcanist Juggernauts
     tier: A
     core_units:
-      - DA_Gnar19
-      - DA_Illaoi19
-      - DA_Sett19
+      - DA_Annie19
+      - DA_Ashe19
+      - DA_Taric19
+      - DA_Ziggs19
     slammable_items:
+      - DA_Deathblade
       - DA_InfinityEdge
-      - DA_SpearOfShojin
-      - DA_StrikersFlail
+      - DA_LastWhisper
     transition_to:
-      - illbeats-draven
-      - swiftstriker-kayle
-    notes: Gnar holds items while Illaoi anchors the frontline. Pivot toward Illbeats Draven.
-  - name: Slayer Swarm
-    tier: A
+      - beach-pop-ashe-annie
+      - beach-pop-zac-yuumi
+      - ionic-spark-jinx-frontman
+    notes: Annie holds items while Taric anchors the frontline. Pivot toward Beach Pop Ashe Annie.
+  - name: Classical Swarm
+    tier: B
     core_units:
-      - DA_Camille19
       - DA_Katarina19
-      - DA_Kayn19
+      - DA_Nasus19
+      - DA_RenataGlasc19
+      - DA_Samira19
     slammable_items:
       - DA_Crownguard
       - DA_GargoyleStoneplate
       - DA_SpiritVisage
     transition_to:
-      - slayer-amumu
-      - swiftstriker-kayle
-    notes: Camille holds items while Katarina anchors the frontline. Pivot toward Slayer Amumu.
+      - classical-thresh-mel
+      - bodyguard-jax-seraphine
+    notes: Samira holds items while Nasus anchors the frontline. Pivot toward Classical Thresh Mel.
