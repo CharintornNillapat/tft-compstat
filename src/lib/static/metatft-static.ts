@@ -1,5 +1,5 @@
 // Builds a set's static snapshot from MetaTFT's lookup file, with Riot Data Dragon icons, for a
-// set in METATFT_STATIC_SETS (sources.ts) that CommunityDragon does not list yet. Pure: no
+// set CommunityDragon does not list yet (chooseStaticSource, sources.ts). Pure: no
 // network. A changed shape throws rather than dropping rows.
 
 import { z } from "zod";
@@ -7,8 +7,9 @@ import { z } from "zod";
 import type { AugmentInfo } from "@/lib/curated/augment-sync";
 
 import { cleanItemName, MAX_TEAM_PLANNER_CODE, setDisplayName, traitBreakpoints, type StaticSnapshot } from "./cdragon";
-import { AUGMENT_RARITIES, isChampionCost, isTraitKind, type ItemKind, type TraitKind, type TraitStyle } from "./game";
+import { AUGMENT_RARITIES, isChampionCost, isTraitKind, type ItemKind, type TraitStyle } from "./game";
 import { abilityText, itemText, lookupItemSchema, lookupUnitSchema } from "./metatft-text";
+import { contradictedUniques, contradictedUniqueWarning } from "./trait-kinds";
 
 /** MetaTFT trait `style` codes; they differ from CommunityDragon's from 4 up. */
 export const METATFT_TRAIT_STYLES: Readonly<Record<number, TraitStyle>> = {
@@ -132,20 +133,16 @@ export function buildMetatftSnapshot(
   // A unique trait belongs to one champion. A unique type that two or more of the lookup's own
   // shop champions contradict (MetaTFT's 19.2 lookup types R&B, carried by Mel and Rell, unique)
   // is not stored: the kind stays null, and the TFT Academy check prints a note for it (T041).
-  const carriers = new Map<string, number>();
-  for (const unit of playable) {
-    for (const trait of new Set(unit.traitApiNames)) carriers.set(trait, (carriers.get(trait) ?? 0) + 1);
-  }
-  const contradicted = new Set<string>();
+  const typed = new Map(
+    data.traits.map((trait) => {
+      const type = trait.type?.toLowerCase();
+      return [trait.apiName, type && isTraitKind(type) ? type : null] as const;
+    }),
+  );
+  const contradicted = contradictedUniques(typed, playable.map((unit) => unit.traitApiNames));
+  for (const [apiName, carried] of contradicted) warnings.push(contradictedUniqueWarning(apiName, carried));
   const traits = data.traits.map((trait) => {
-    const type = trait.type?.toLowerCase();
-    let kind: TraitKind | null = type && isTraitKind(type) ? type : null;
-    const carried = carriers.get(trait.apiName) ?? 0;
-    if (kind === "unique" && carried >= 2) {
-      warnings.push(`MetaTFT types ${trait.apiName} unique, but ${carried} shop champions carry it; its kind stays null.`);
-      contradicted.add(trait.apiName);
-      kind = null;
-    }
+    const kind = contradicted.has(trait.apiName) ? null : (typed.get(trait.apiName) ?? null);
     return {
       api_name: trait.apiName,
       set_id: setId,

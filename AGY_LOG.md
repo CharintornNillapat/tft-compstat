@@ -25,6 +25,22 @@ Newest entry first. One entry per finished task, in this template — **every fi
 
 ---
 
+## Task T044: Set-agnostic static source and daily refresh
+* **AGY-Task:** T044
+* **Date:** 2026-12-17
+* **Roadmap:** none (owner request 2026-12-17, phase 008)
+* **Scope:** no set number in the static source choice; daily run refreshes the active set; automatic checked switch-back; CommunityDragon outage fallback for a MetaTFT set; shared holder rule
+* **Changes Delivered:**
+  1. **Source choice (`src/lib/static/sources.ts`):** `METATFT_STATIC_SETS` and `augmentSource` removed. `chooseStaticSource` targets `--set N` or the active set and picks CommunityDragon when it lists the set, else MetaTFT; `storedStaticSource` reads which source wrote a set from the shape of `tft_sets.patch`; `switchBackGaps` names what CommunityDragon lacks.
+  2. **Holder rule (`src/lib/static/trait-kinds.ts`, `src/lib/static/cdragon.ts`, `src/lib/static/metatft-static.ts`):** the T041 rule is one shared function and now runs on the CommunityDragon path too, with the same warning text.
+  3. **Scripts (`scripts/sync-static.ts`, `scripts/sync-meta.ts`):** stored sets are read with their versions, a CommunityDragon outage falls back to MetaTFT only for a set MetaTFT wrote, a switch-back loads both sources and keeps CommunityDragon only with no gaps, and `sync:meta` picks the augment source from the stored version. The rollover guard is unchanged.
+  4. **Tests:** `src/lib/static/sources.test.ts` rewritten, `src/lib/static/trait-kinds.test.ts` new, one new case in `src/lib/static/cdragon.test.ts`.
+  5. **Docs:** `AGENTS.md` data-sources line, `context/architecture.md` (sources, set choice, holder rule, rollover alarm, augments, daily job) and `docs/runbooks/set-19-rollover.md` (P4 and Check).
+  6. **Owner decisions (stop 2a):** D1 to D6 all A.
+* **Gates:** targeted Vitest red first (12 failed, 28 passed of 40), then 43/43 (57/57 with `metatft-static.test.ts`) · check 697/697 in 60 files · knip 0 · build 39/39 pages · dry runs: `sync:static` exit 0 with 0 cross-check mismatches, `sync:static --set 18` refused (exit 1), `sync:meta` exit 0, nothing written.
+* **Not done:** review, commit and merge (Lead and owner). T045 (patch labels and set name as data) and T046 (prepare-then-approve rollover). The `scripts/sync-static.ts` cross-check message of Backlog row 34 is untouched. The switch-back and the outage fallback have not run against live sources: CommunityDragon 16.24 still lists sets up to 18 and was reachable. The work commit carries the `AGY-Task: T044` trailer.
+* **Deployed:** no
+
 ## Task T043: Cut Set 18 from the code and the site
 * **AGY-Task:** T043
 * **Date:** 2026-12-17
