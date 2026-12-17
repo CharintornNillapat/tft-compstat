@@ -99,7 +99,7 @@ import {
 import { CDRAGON_ORIGIN, cdragonAssetUrl, cleanItemName } from "@/lib/static/cdragon";
 import { AUGMENT_RARITIES, ITEM_KINDS, TIER_RANKS, type CompStyle, type TierRank } from "@/lib/static/game";
 import { metatftAugmentInfo } from "@/lib/static/metatft-static";
-import { augmentSource } from "@/lib/static/sources";
+import { storedStaticSource } from "@/lib/static/sources";
 import { augmentText } from "@/lib/static/trait-text";
 import {
   COMPS_ORIGIN,
@@ -920,7 +920,7 @@ async function planAugments(input: {
 
   const [feed, info] = await Promise.all([
     fetchAugmentTierList(),
-    augmentSource(setId) === "metatft" ? fetchMetatftAugments(setId, version) : fetchCdragonAugments(setId, version),
+    storedStaticSource(version) === "metatft" ? fetchMetatftAugments(setId, version) : fetchCdragonAugments(setId, version),
   ]);
   if (feed.setId !== setId) {
     throw new Error(`${SOURCE_NAME} augment grades are for set ${feed.setId}, but the tier feeds report set ${setId}.`);
@@ -973,7 +973,7 @@ async function planAugments(input: {
     provenance: [
       `Source: ${SOURCE_NAME} ${STAT_ORIGIN}/augments_tiers (grades) and ${COMPS_ORIGIN}/comp_augment_tiers`,
       `(per comp), updated ${feed.updated.toISOString()}. ` +
-        (augmentSource(setId) === "metatft"
+        (storedStaticSource(version) === "metatft"
           ? `Names and rarity: MetaTFT's set ${setId} lookup. Icons: Data Dragon ${version}. No text.`
           : `Names, icons, rarity and text: CommunityDragon ${version}.`),
       "Tiers are MetaTFT's S-D grades with D folded into C, not percentile bands: Riot's match data",

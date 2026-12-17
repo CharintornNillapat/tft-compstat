@@ -260,6 +260,29 @@ describe("buildStaticSnapshot", () => {
     expect(typed.warnings.filter((w) => w.startsWith("No trait type for"))).toHaveLength(1);
   });
 
+  it("stores no kind for a unique type that two or more shop champions carry, with one warning (T041 rule)", () => {
+    const shared = parseCdragonTft({
+      ...fixture,
+      setData: [{ ...set18, champions: [...set18.champions, champion("DA_18_Varus", "Varus", 4, ["Hunter"])] }],
+    });
+    const typed = buildStaticSnapshot(shared, {
+      patch: PATCH,
+      traitKinds: new Map([
+        ["DA_18_Hunter", "unique"],
+        ["DA_18_LuxUniqueTrait", "unique"],
+      ]),
+    });
+    const kinds = Object.fromEntries(typed.traits.map((t) => [t.api_name, t.kind]));
+    expect(kinds.DA_18_Hunter).toBeNull();
+    expect(kinds.DA_18_LuxUniqueTrait).toBe("unique");
+    expect(typed.warnings).toContain(
+      "MetaTFT types DA_18_Hunter unique, but 2 shop champions carry it; its kind stays null.",
+    );
+    expect(typed.warnings).toContain(
+      "No trait type for DA_18_Rival, DA_18_Blossom, DA_Riftbeast18, DA_18_Stargazer, DA_18_Stargazer_Wolf; their kind stays null.",
+    );
+  });
+
   it("leaves kind out of the rows entirely without a source, so an upsert keeps stored types", () => {
     expect(snapshot.traits.every((t) => !("kind" in t))).toBe(true);
     expect(snapshot.warnings).not.toContainEqual(expect.stringMatching(/No trait type/));

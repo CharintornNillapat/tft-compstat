@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { TablesInsert } from "@/lib/supabase/types";
 import type { ItemKind, TraitBreakpoint, TraitEffect, TraitKind, TraitStyle } from "./game";
 import { abilityText, itemText, matchLookupUnit, type LookupItem, type LookupUnit } from "./metatft-text";
+import { contradictedUniques, contradictedUniqueWarning } from "./trait-kinds";
 import { traitText } from "./trait-text";
 
 /**
@@ -316,10 +317,6 @@ export function buildStaticSnapshot(data: CdragonTft, options: SnapshotOptions):
       ...(traitKinds ? { kind: traitKinds.get(trait.apiName) ?? null } : {}),
     };
   });
-  if (traitKinds) {
-    const untyped = traits.filter((trait) => trait.kind === null).map((trait) => trait.api_name);
-    if (untyped.length) warnings.push(`No trait type for ${untyped.join(", ")}; their kind stays null.`);
-  }
   const traitByName = new Map<string, string>();
   for (const trait of [...cdSet.traits].sort((a, b) => a.apiName.length - b.apiName.length)) {
     const existing = traitByName.get(trait.name);
@@ -359,6 +356,24 @@ export function buildStaticSnapshot(data: CdragonTft, options: SnapshotOptions):
         : {}),
     };
   });
+  if (traitKinds) {
+    // The T041 holder rule, as on the MetaTFT path: a unique type that two or more shop
+    // champions carry is contradicted by the data, so its kind is not stored.
+    const contradicted = contradictedUniques(
+      new Map(traits.map((trait) => [trait.api_name, trait.kind])),
+      champions.map((champion) => champion.traits),
+    );
+    for (const trait of traits) {
+      const carried = contradicted.get(trait.api_name);
+      if (carried === undefined) continue;
+      trait.kind = null;
+      warnings.push(contradictedUniqueWarning(trait.api_name, carried));
+    }
+    const untyped = traits
+      .filter((trait) => trait.kind === null && !contradicted.has(trait.api_name))
+      .map((trait) => trait.api_name);
+    if (untyped.length) warnings.push(`No trait type for ${untyped.join(", ")}; their kind stays null.`);
+  }
   if (plannerCodes) {
     const unplanned = champions.filter((c) => c.team_planner_code === null).map((c) => c.api_name);
     if (unplanned.length) {

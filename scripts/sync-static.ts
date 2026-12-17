@@ -4,12 +4,14 @@
  * tooltip text come from MetaTFT's lookup file, the one source that has them; without
  * it the stored types and text are kept.
  *
- * A set in `METATFT_STATIC_SETS` that CommunityDragon does not list yet is built from
- * MetaTFT's lookup with Data Dragon icons, and checked against TFT Academy before writing.
+ * No set number is written here. A set CommunityDragon does not list yet is built from
+ * MetaTFT's lookup with Data Dragon icons, and checked against TFT Academy before writing
+ * (`chooseStaticSource`, `src/lib/static/sources.ts`). Once CommunityDragon lists it, the
+ * set moves back on its own if CommunityDragon has every champion and trait MetaTFT lists.
  *
- *   pnpm sync:static              newest standard set in the live game data
- *   pnpm sync:static --set 18     a specific set
- *   pnpm sync:static --set 19 --source metatft   a listed set, from MetaTFT
+ *   pnpm sync:static              the active set (CommunityDragon's newest before the first sync)
+ *   pnpm sync:static --set 20     a specific set, from whichever source lists it
+ *   pnpm sync:static --set 20 --source metatft   a specific set, from MetaTFT
  *   pnpm sync:static --dry-run    fetch and transform only; nothing is written
  *   pnpm sync:static --allow-set-rollover   permit flipping the active set
  *
@@ -38,7 +40,7 @@ import {
 import { ITEM_KINDS, CHAMPION_COSTS, TRAIT_KINDS, type TraitKind } from "@/lib/static/game";
 import { buildMetatftSnapshot } from "@/lib/static/metatft-static";
 import { lookupItemSchema, lookupUnitSchema, parseLookupEntries } from "@/lib/static/metatft-text";
-import { chooseStaticSource, parseStaticSource } from "@/lib/static/sources";
+import { chooseStaticSource, parseStaticSource, type StaticChoice, switchBackGaps } from "@/lib/static/sources";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { chunks, must, selectAll } from "./lib/db";
 import { fetchSetLookup } from "./lib/meta-feed";
@@ -194,16 +196,53 @@ async function loadMetatft(setId: number, activeSet: number | null): Promise<Sta
 }
 
 /**
- * The set `tft_sets.is_active` currently points at, or null before the first sync.
- * Read on its own rather than inside `writeSnapshot` so the rollover check can run
- * during a dry run too.
+ * The set `tft_sets.is_active` points at (null before the first sync) and every stored
+ * set's game-data version. Read on its own rather than inside `writeSnapshot` so the
+ * source choice and the rollover check can run during a dry run too.
  */
-async function activeSetId(): Promise<number | null> {
-  const row = must(
-    await getSupabaseAdmin().from("tft_sets").select("id").eq("is_active", true).maybeSingle(),
-    "active set",
-  );
-  return row?.id ?? null;
+async function storedSets(): Promise<{ active: number | null; patches: Map<number, string> }> {
+  const rows = must(await getSupabaseAdmin().from("tft_sets").select("id, patch, is_active"), "tft_sets");
+  return {
+    active: rows.find((row) => row.is_active)?.id ?? null,
+    patches: new Map(rows.flatMap((row) => (row.patch ? [[row.id, row.patch] as const] : []))),
+  };
+}
+
+type CdragonLatest = { patch: string; data: CdragonTft };
+
+/** CommunityDragon's latest TFT data, or null when it cannot be read (`chooseStaticSource` decides what that means). */
+async function fetchCdragonLatest(): Promise<CdragonLatest | null> {
+  try {
+    const { version } = z
+      .object({ version: z.string() })
+      .parse(await getJson(`${CDRAGON_ORIGIN}/latest/content-metadata.json`));
+    const patch = cdragonPatch(version);
+    console.log(`Fetching CommunityDragon TFT data for game version ${patch}…`);
+    return { patch, data: parseCdragonTft(await getJson(`${CDRAGON_ORIGIN}/${patch}/cdragon/tft/en_us.json`)) };
+  } catch (error) {
+    console.warn(`CommunityDragon unavailable (${(error as Error).message}).`);
+    return null;
+  }
+}
+
+/**
+ * The snapshot for the chosen source. A switch back from MetaTFT loads both and keeps
+ * CommunityDragon only when it has every champion and trait MetaTFT lists.
+ */
+async function loadChosen(choice: StaticChoice, cdragon: CdragonLatest | null, current: number | null): Promise<StaticSnapshot> {
+  const { setId, source, switchBack } = choice;
+  if (source === "metatft") return loadMetatft(setId!, current);
+  if (!cdragon) throw new Error("CommunityDragon unavailable; nothing written.");
+  const fromCdragon = await loadCdragon(cdragon.data, cdragon.patch, setId);
+  if (!switchBack) return fromCdragon;
+  const fromMetatft = await loadMetatft(setId!, current);
+  const gaps = switchBackGaps(fromMetatft, fromCdragon);
+  if (gaps.length) {
+    console.warn(`Staying on MetaTFT for set ${setId}: CommunityDragon ${cdragon.patch} lacks ${gaps.join(", ")}.`);
+    return fromMetatft;
+  }
+  console.log(`Switching set ${setId} back to CommunityDragon ${cdragon.patch}: it has every champion and trait MetaTFT lists.`);
+  return fromCdragon;
 }
 
 async function writeSnapshot({ set, traits, champions, items }: StaticSnapshot) {
@@ -245,22 +284,20 @@ async function main() {
   }
   const sourceArg = parseStaticSource(values.source);
 
-  const { version } = z
-    .object({ version: z.string() })
-    .parse(await getJson(`${CDRAGON_ORIGIN}/latest/content-metadata.json`));
-  const patch = cdragonPatch(version);
-  console.log(`Fetching CommunityDragon TFT data for game version ${patch}…`);
-  const data = parseCdragonTft(await getJson(`${CDRAGON_ORIGIN}/${patch}/cdragon/tft/en_us.json`));
-  const current = await activeSetId();
-  const { setId, source, notice } = chooseStaticSource({
+  const cdragon = await fetchCdragonLatest();
+  const { active: current, patches } = await storedSets();
+  const choice = chooseStaticSource({
     set: setNumber,
     source: sourceArg,
     activeSet: current,
-    cdragonSets: data.setData.filter((set) => set.mutator === `TFTSet${set.number}`).map((set) => set.number),
-    cdragonVersion: patch,
+    storedPatches: patches,
+    cdragon: cdragon && {
+      version: cdragon.patch,
+      sets: cdragon.data.setData.filter((set) => set.mutator === `TFTSet${set.number}`).map((set) => set.number),
+    },
   });
-  if (notice) console.log(notice);
-  const snapshot = source === "metatft" ? await loadMetatft(setId!, current) : await loadCdragon(data, patch, setNumber);
+  if (choice.notice) console.log(choice.notice);
+  const snapshot = await loadChosen(choice, cdragon, current);
 
   const rollover = current !== null && current !== snapshot.set.id;
   if (rollover && !values["allow-set-rollover"]) {
