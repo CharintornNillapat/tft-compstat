@@ -42,10 +42,12 @@ Models: `TFT Lead` claude-opus-5-5, `TFT Builder` claude-sonnet-5-5, `TFT Review
 - 2026-12-17, merged (owner `merged`): PR #9 merged at 11:13 UTC as merge commit `1d88696` (2 parents, not a squash); local `main` fast-forwarded from `8b421b6`. Main CI run 50039779896 success; Vercel production status success on `1d88696`.
 - 2026-12-17, live checks (read-only curl on https://tft-compstat.vercel.app): `/comps/vanguard-ahri` HTTP 200 with "Comp not found" and `noindex`; `/comps` links 25 comp pages, none of the sampled Set 18 slugs; Set 19 `/comps/bodyguard-jax-seraphine` renders; `/` shows "Set 19 · Patch 19.2" and "Patch 19.2 brief", no "Set 18"; `/bis` reads "53 champions · patch 19.2".
 - 2026-12-17, deploy record: ledger T043 Commit cell `f7d4c7e`, Backlog row 37 done, 5 new Backlog rows (T043 follow-ups, live Set 18 row deletion, BIS and augment patch test), Phase 007 section moved after Phase 006; no `<sha>` placeholders in `docs/audit/refactor-log.md` or `AGY_LOG.md`.
+- 2026-12-17, phase 7 closed (owner `record`): deploy record `2ba4c8b` on `main`; no sync has run since the merge (latest scheduled run 50016696480 at 09:05 UTC, before the merge), so the Set 18 unpublish is still to be seen. This report committed to `main` with `[skip ci]`.
 
 ## Suggested next work
 - Next free task id after T043: T044.
-- After the next daily sync on `main`: read its log for the unpublish line with the 29 Set 18 slugs (read-only).
+- Order: 1) read-only unpublish check below, 2) live Set 18 row deletion if the owner wants it, 3) set-agnostic rollover before Set 20, 4) T036 and small cleanups.
+- After the next daily sync on `main` (2026-12-18, often delayed past 03:00 UTC): read its log for the unpublish line with the 29 Set 18 slugs (read-only).
 - Live Set 18 row deletion (owner go only, backup first, then drop the Set 18 rows in `patches.ts` and `SET_NAMES[18]`).
 - Set-agnostic rollover (with the CommunityDragon holder rule, Backlog row 35), so Set 20 needs no code edits.
 - T036 line-ending check (`.gitattributes`) and the small comment cleanups from T043.
