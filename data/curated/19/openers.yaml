@@ -15,7 +15,7 @@ openers:
     slammable_items:
       - DA_GargoyleStoneplate
       - DA_SpiritVisage
-      - DA_Crownguard
+      - DA_GuinsoosRageblade
     transition_to:
       - gu-feng-xayah-leona
       - juggernaut-vayne-graves
@@ -45,11 +45,10 @@ openers:
       - DA_Qiyana19
     slammable_items:
       - DA_HandOfJustice
+      - DA_SpearOfShojin
       - DA_EdgeOfNight
-      - DA_NashorsTooth
     transition_to:
       - k-da-qiyana
-      - bodyguard-jax-seraphine
       - true-damage-senna-amumu
     notes: Qiyana holds items while Kennen anchors the frontline. Pivot toward K/DA Qiyana.
   - name: Frontman Core
@@ -80,23 +79,8 @@ openers:
     transition_to:
       - rock-aurora
       - pentakill-yorick
-      - k-da-ahri-alune
+      - k-da-ahri-garen
     notes: Annie holds items while Olaf anchors the frontline. Pivot toward K/DA Ahri Alune.
-  - name: Ionic Spark Arcanists
-    tier: A
-    core_units:
-      - DA_Annie19
-      - DA_Elise19
-      - DA_Yunara19
-      - DA_Ziggs19
-    slammable_items:
-      - DA_Crownguard
-      - DA_GargoyleStoneplate
-      - DA_SpiritVisage
-    transition_to:
-      - ionic-spark-jinx-frontman
-      - ionic-spark-jinx-yuumi
-    notes: Annie holds items while Elise anchors the frontline. Pivot toward Ionic Spark Jinx Frontman.
   - name: Arcanist Juggernauts
     tier: A
     core_units:
@@ -113,6 +97,21 @@ openers:
       - beach-pop-zac-yuumi
       - ionic-spark-jinx-frontman
     notes: Annie holds items while Taric anchors the frontline. Pivot toward Beach Pop Ashe Annie.
+  - name: Ionic Spark Arcanists
+    tier: B
+    core_units:
+      - DA_Annie19
+      - DA_Elise19
+      - DA_Yunara19
+      - DA_Ziggs19
+    slammable_items:
+      - DA_Crownguard
+      - DA_GargoyleStoneplate
+      - DA_SpiritVisage
+    transition_to:
+      - ionic-spark-jinx-yuumi
+      - ionic-spark-jinx-frontman
+    notes: Annie holds items while Elise anchors the frontline. Pivot toward Ionic Spark Jinx Frontman.
   - name: Classical Swarm
     tier: B
     core_units:

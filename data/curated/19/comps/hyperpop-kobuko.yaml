@@ -3,7 +3,7 @@
 # treated as hand-written, and is never overwritten or pruned.
 #
 # Source: MetaTFT https://api-hc.metatft.com/tft-comps-api, cluster hyperpop-kobuko, DIAMOND+.
-# Sample: 10,651 boards, avg 4.73, patch 19.2, set 19.
+# Sample: 11,399 boards, avg 4.82, patch 19.2, set 19.
 # Board, stars and items are each unit's most-played choice in this comp.
 # The comps feed ignores rank and day filters, so the bracket above is applied here
 # from its own per-rank breakdown. It publishes no placement histogram, so there is
@@ -14,10 +14,10 @@ tier: C
 style: reroll_1
 difficulty: 2
 patch: "19.2"
-order: 14
-summary: "Ends at level 8 with Kobuko carrying. MetaTFT DIAMOND+: 10,651 boards, avg 4.73, picked 2.3% of boards."
-avg_place: 4.73
-pick_rate: 2.34
+order: 17
+summary: "Ends at level 8 with Kobuko carrying. MetaTFT DIAMOND+: 11,399 boards, avg 4.82, picked 2.0% of boards."
+avg_place: 4.82
+pick_rate: 2.04
 level_recommended: 8
 early_units: [ DA_Kobuko19, DA_Lulu19, DA_Seraphine19_Indie, DA_Ziggs19 ]
 flex_units: [ DA_Nidalee19 ]
@@ -27,8 +27,8 @@ board:
   - { unit: DA_Lulu19, row: 3, col: 2, star: 3, items: [ DA_ThiefsGloves ] }
   - { unit: DA_Tristana19, row: 3, col: 6, star: 3, items: [ DA_ThiefsGloves ] }
   - { unit: DA_Swain19, row: 1, col: 2, items: [ DA_ThiefsGloves ] }
-  - { unit: DA_Seraphine19_Indie, row: 3, col: 1, star: 3, carry: true, priority: 3, items: [ DA_Morellonomicon, DA_SpearOfShojin, DA_VoidStaff ] }
-  - { unit: DA_Teemo19, row: 3, col: 3, star: 1, carry: true, priority: 2, items: [ DA_JeweledGauntlet, DA_SpearOfShojin, DA_StrikersFlail ] }
+  - { unit: DA_Seraphine19_Indie, row: 3, col: 1, star: 3, carry: true, priority: 2, items: [ DA_Morellonomicon, DA_SpearOfShojin, DA_VoidStaff ] }
+  - { unit: DA_Teemo19, row: 3, col: 3, star: 1, carry: true, priority: 3, items: [ DA_JeweledGauntlet, DA_SpearOfShojin, DA_StrikersFlail ] }
   - { unit: DA_Garen19, row: 1, col: 3, items: [ DA_ThiefsGloves ] }
 guide: |-
   **Early:** the most-played opener is Kobuko, Lulu, Seraphine, Ziggs.
@@ -37,10 +37,10 @@ guide: |-
 
   **Items**, in the order to build them:
   - **Kobuko**: Gargoyle Stoneplate, Gargoyle Stoneplate, Spirit Visage
-  - **Teemo**: Jeweled Gauntlet, Spear of Shojin, Striker's Flail
   - **Seraphine**: Morellonomicon, Spear of Shojin, Void Staff
+  - **Teemo**: Jeweled Gauntlet, Spear of Shojin, Striker's Flail
   - **Ziggs**: Guinsoo's Rageblade, Jeweled Gauntlet, Striker's Flail
 
   **Positioning:** every unit is on the hex it was played on most often in this comp, so treat it as a starting point rather than a solved board.
 
-  _Generated from MetaTFT DIAMOND+ boards on patch 19.2: 10,651 boards, avg 4.73. These are the boards people played, not a plan somebody wrote — read the numbers before trusting the comp._
+  _Generated from MetaTFT DIAMOND+ boards on patch 19.2: 11,399 boards, avg 4.82. These are the boards people played, not a plan somebody wrote — read the numbers before trusting the comp._
