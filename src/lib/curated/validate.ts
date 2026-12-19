@@ -439,6 +439,35 @@ export function validateComp(input: {
   };
 }
 
+/**
+ * The comps to seed when two set folders use one slug (comps.slug is unique, so seeding
+ * both would move the live comp to the other set): the active set's comp, else the newer
+ * set's. A prepared set's comp therefore never replaces a live one, and takes the slug
+ * once its set is active. Duplicates inside one set are kept for `checkCompSet`.
+ */
+export function compsToSeed(
+  comps: readonly SeedComp[],
+  activeSetId: number | undefined,
+): { comps: SeedComp[]; notes: string[] } {
+  const rank = (setId: number) => (setId === activeSetId ? Number.POSITIVE_INFINITY : setId);
+  const winner = new Map<string, SeedComp>();
+  for (const comp of comps) {
+    const held = winner.get(comp.slug);
+    if (!held || rank(comp.setId) > rank(held.setId)) winner.set(comp.slug, comp);
+  }
+  const notes: string[] = [];
+  const kept = comps.filter((comp) => {
+    const held = winner.get(comp.slug);
+    if (!held || held.setId === comp.setId) return true;
+    const active = activeSetId === undefined ? "no set" : `set ${activeSetId}`;
+    notes.push(
+      `${comp.file}: slug "${comp.slug}" is also set ${held.setId}'s (${held.file}), so it is not seeded while ${active} is active.`,
+    );
+    return false;
+  });
+  return { comps: kept, notes };
+}
+
 /** Checks across files: comp slugs are unique across every set folder. */
 export function checkCompSet(comps: readonly SeedComp[]): SeedIssue[] {
   const bySlug = new Map<string, string>();

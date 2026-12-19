@@ -158,7 +158,14 @@ export function crossCheckAcademy(
   return { compared, mismatches, notes };
 }
 
-/** An unreachable TFT Academy stops a first load or set flip, not a refresh of the active set. */
-export function academyUnavailableOutcome(targetSet: number, activeSet: number | null): "fail" | "warn" {
-  return targetSet === activeSet ? "warn" : "fail";
+/**
+ * An unreachable TFT Academy stops a first load or set flip, not a refresh of the active set
+ * or a prepare (`--prepare` writes the set inactive; the flip that follows needs the check).
+ */
+export function academyUnavailableOutcome(
+  targetSet: number,
+  activeSet: number | null,
+  mode: "write" | "prepare" = "write",
+): "fail" | "warn" {
+  return mode === "prepare" || targetSet === activeSet ? "warn" : "fail";
 }

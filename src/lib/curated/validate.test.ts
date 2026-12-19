@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   checkCompSet,
   checkTierListSet,
+  compsToSeed,
   currentListsForActiveSet,
   formatIssue,
   formatPath,
@@ -349,6 +350,35 @@ describe("validateComp: board rules", () => {
   it("rejects unknown styles and keys", () => {
     expect(validateCompText(compVariant("style: fast8", "style: fast7")).issues[0]?.path).toBe("style");
     expect(validateCompText(compVariant("tier: A", "tier: A\nteir: S")).issues[0]?.message).toMatch(/teir/);
+  });
+});
+
+describe("compsToSeed", () => {
+  const comp = (file: string, slug: string, setId: number) => ({ file, slug, setId }) as SeedComp;
+  const live = comp("data/curated/19/comps/a.yaml", "a", 19);
+  const prepared = comp("data/curated/20/comps/a.yaml", "a", 20);
+  const other = comp("data/curated/20/comps/b.yaml", "b", 20);
+
+  it("keeps the active set's comp when a prepared set reuses its slug", () => {
+    expect(compsToSeed([live, prepared, other], 19)).toStrictEqual({
+      comps: [live, other],
+      notes: [
+        'data/curated/20/comps/a.yaml: slug "a" is also set 19\'s (data/curated/19/comps/a.yaml), so it is not seeded while set 19 is active.',
+      ],
+    });
+  });
+
+  it("hands the slug to the new set once it is active, and to the newer set when neither is", () => {
+    expect(compsToSeed([live, prepared], 20).comps).toStrictEqual([prepared]);
+    expect(compsToSeed([prepared, live], 18).comps).toStrictEqual([prepared]);
+  });
+
+  it("leaves a duplicate inside one set to checkCompSet", () => {
+    const twin = comp("data/curated/19/comps/a-2.yaml", "a", 19);
+    const { comps, notes } = compsToSeed([live, twin], 19);
+    expect(comps).toStrictEqual([live, twin]);
+    expect(notes).toStrictEqual([]);
+    expect(checkCompSet(comps)).toHaveLength(1);
   });
 });
 

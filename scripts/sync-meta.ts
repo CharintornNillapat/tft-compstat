@@ -119,6 +119,7 @@ import {
   getJson,
   modal,
   parseFeedSet,
+  RANKED_QUEUE,
   rankStats,
   SOURCE_NAME,
   STAT_ORIGIN,
@@ -128,9 +129,6 @@ import { loadReferences, type References } from "./lib/references";
 import { fetchDdragon, fetchMetatftLookup } from "./lib/static-sources";
 
 const CURATED_DIR = "data/curated";
-
-/** Ranked TFT. The feed keys its stats by queue, and this is the only one we rate from. */
-const RANKED_QUEUE = "1100";
 
 /** The bracket a tier list is meant to describe: where the meta is actually solved. */
 const DEFAULT_RANKS = "DIAMOND,MASTER,GRANDMASTER,CHALLENGER";
