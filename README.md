@@ -157,15 +157,14 @@ rather write the ratings yourself, just don't run this script; nothing else depe
 > appeared on, not a measurement of the unit: a 5-cost that shows up in games already won
 > reads better than it plays. Treat a synced list as a first draft.
 
-### Daily automation — GitHub Actions
+### Daily automation: GitHub Actions
 
-`.github/workflows/sync-meta.yml` runs `pnpm sync:meta --seed` and then `pnpm sync:bis` every day at
-03:00 UTC (10:00 Bangkok). You can also run it by hand from the Actions tab (**Run workflow**). If anything under
-`data/curated/` changed, `github-actions[bot]` commits `chore(auto): daily meta and bis sync`
-to `main`, and that push redeploys Vercel. A no-op run commits nothing and still passes.
+`.github/workflows/sync-meta.yml` runs every day at 03:00 UTC (10:00 Bangkok); you can also run it by hand from the Actions tab (**Run workflow**). It first plans the run (`pnpm sync:plan`), then runs `pnpm sync:static`, `pnpm sync:meta --seed`, `pnpm sync:bis` and `pnpm sync:openers` for the active set. A failed step does not stop the others: what they changed is still built and committed, and the run then ends red with one `sync-failure` issue that names the failed step and its last log lines. If anything under `data/curated/` changed, `github-actions[bot]` commits `chore(auto): daily meta, bis, and openers sync` to `main`, and that push redeploys Vercel. A no-op run commits nothing and still passes.
+
+When MetaTFT moves to a new set, the job prepares it without switching (a `set-rollover` issue appears), and the owner approves it once with **Run workflow** and `activate_set`: see `docs/runbooks/set-rollover.md`.
 
 It needs these repository secrets (Settings → Secrets and variables → Actions):
-`NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SITE_URL`, `REVALIDATE_SECRET`.
+`NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SITE_URL`, `REVALIDATE_SECRET`.
 `SITE_URL` and `REVALIDATE_SECRET` are for revalidation only. Without them the seed still lands, and the redeploy refreshes the pages.
 
 ### Cache revalidation

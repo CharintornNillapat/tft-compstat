@@ -35,11 +35,11 @@ import {
 } from "@/lib/curated/bis-sync";
 import { CHAMPION_BIS_FILE, championBisFileSchema } from "@/lib/curated/schemas";
 import { formatIssue, parseYaml, type SeedIssue } from "@/lib/curated/validate";
-import { getJson, parseFeedSet, SOURCE_NAME, STAT_ORIGIN } from "./lib/meta-feed";
+import { syncSetFrom } from "@/lib/sync/daily-plan";
+import { getJson, parseFeedSet, RANKED_QUEUE, SOURCE_NAME, STAT_ORIGIN } from "./lib/meta-feed";
 import { loadReferences, type References } from "./lib/references";
 
 const CURATED_DIR = "data/curated";
-const RANKED_QUEUE = "1100";
 /** One request per champion; this is polite and still finishes in well under a minute. */
 const FETCH_CONCURRENCY = 4;
 /** Changes printed in full before the report summarises the rest. */
@@ -153,7 +153,8 @@ async function main() {
   const ranks = values.rank.split(",");
   const bracket = ranks.length > 1 ? `${ranks[0]}+` : values.rank;
 
-  const setId = values.set ? number("set", values.set) : Math.max(...refs.setIds);
+  // The active set unless --set names another: never the newest stored set, which may be a prepared one.
+  const setId = syncSetFrom(values.set, refs.activeSetId);
   // Shop units only, which is every playable unit of the set, Riftbeasts included (§4.8).
   const champions = [...refs.index.champions]
     .filter(([apiName, champion]) => champion.setId === setId && refs.shopUnits.has(apiName))

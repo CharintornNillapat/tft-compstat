@@ -29,13 +29,13 @@ describe("chooseStaticSource", () => {
     expect(choose({ activeSet: 18 })).toStrictEqual({ setId: 18, source: "cdragon" });
   });
 
-  it("keeps the active set when CommunityDragon lists a newer one, and names the owner step", () => {
+  it("keeps the active set when CommunityDragon lists a newer one, and names the approval path", () => {
     expect(choose({ activeSet: 18, cdragon: { version: "17.1", sets: [...UP_TO_18, 20] } })).toStrictEqual({
       setId: 18,
       source: "cdragon",
       notice:
         "CommunityDragon 17.1 lists set 20, newer than the active set 18; the active set stays 18. " +
-        "Switching sets is an owner step: pnpm sync:static --set 20 --allow-set-rollover, once data/curated/20/ is ready.",
+        "The daily workflow prepares a new set once MetaTFT's ranked feed reports it, and the owner approves the switch once (docs/runbooks/set-rollover.md).",
     });
   });
 

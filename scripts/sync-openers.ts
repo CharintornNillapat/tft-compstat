@@ -3,7 +3,7 @@
  *
  *   pnpm sync:openers                  cluster early units, derive, validate, overwrite openers.yaml
  *   pnpm sync:openers --dry-run        everything but the write, and print what would change
- *   pnpm sync:openers --set 18
+ *   pnpm sync:openers --set 20        another stored set (default: the active set)
  *   pnpm sync:openers --max-openers 8
  *
  * Derives stage-2 opener boards from MetaTFT comp clusters (architecture §7, §8):
@@ -30,6 +30,7 @@ import { COMPS_DIR, OPENERS_FILE, compFileSchema } from "@/lib/curated/schemas";
 import { formatIssue, parseYaml } from "@/lib/curated/validate";
 import type { NameBook } from "@/lib/static/names";
 import type { TierRank } from "@/lib/static/game";
+import { syncSetFrom } from "@/lib/sync/daily-plan";
 import { loadReferences, type References } from "./lib/references";
 
 const CURATED_DIR = "data/curated";
@@ -53,7 +54,8 @@ async function main() {
 
   const refs: References = await loadReferences();
 
-  const setId = values.set ? Number(values.set) : Math.max(...refs.setIds);
+  // The active set unless --set names another: never the newest stored set, which may be a prepared one.
+  const setId = syncSetFrom(values.set, refs.activeSetId);
   if (!refs.setIds.has(setId)) {
     throw new Error(`Set ${setId} has no static data. Known sets: ${[...refs.setIds].sort().join(", ")}`);
   }

@@ -41,12 +41,13 @@ Tasks 1 to 32 (pre-ICM) are recorded in `AGY_LOG.md`. ICM tasks start at **T033*
 | Delete the Set 18 rows from live Supabase (owner go, strict-reviewed script, backup first, run outside 09:30 to 10:45 Thai), then drop the Set 17 and Set 18 rows in `data/curated/patch-releases.json` (`SET_NAMES` was removed in T045) | T043 spec section 9 | todo |
 | Add `champion-bis.yaml` and `augment-tiers.yaml` to the `patch-consistency.test.ts` sources so a BIS or augment patch label that lags fails CI | Phase 7 `/bis` check 2026-12-17 | todo |
 | [follow-up] T044: the holder rule on the CommunityDragon path counts form rows as holders (Set 18 `DA_18_LuxUniqueTrait`, 10 Lux rows); count holders by champion name or skip form rows, and at the first Set 19 switch-back run read the log for `unique, but N shop champions carry it` lines other than `DA_RnB19` | T044 review round 1 | todo |
-| [follow-up] T044: extract `loadChosen` in `scripts/sync-static.ts` with injected loaders so its switch-back and outage branches get unit tests (T046 edits this file) | T044 review round 1 | todo |
-| [follow-up] T044: `docs/runbooks/set-19-rollover.md:149` should read "containing", not "ending", `now lists set 19, which MetaTFT wrote` (T046 replaces the runbook) | T044 review round 1 | todo |
+| [follow-up] T044: extract `loadChosen` in `scripts/sync-static.ts` with injected loaders so its switch-back and outage branches get unit tests (T046 edits this file) | T044 review round 1 | done in Phase 010 (T046) |
+| [follow-up] T044: `docs/runbooks/set-19-rollover.md:149` should read "containing", not "ending", `now lists set 19, which MetaTFT wrote` (T046 replaces the runbook) | T044 review round 1 | done in Phase 010 (T046) |
 | [follow-up] T044: check the next daily `sync-meta.yml` run on `main` logs `Reading set 19 from MetaTFT:` (replaces `Refreshing active set 19 from MetaTFT`) with 0 mismatches | T044 review round 1 | todo |
 | [follow-up] T045: at patch 19.3, check the row the daily `sync:meta` adds to `data/curated/patch-releases.json` against Riot's release date (the day 1 = UTC date of `updated` rule is checked on patch 19.2 only) | T045 spec section 8 | todo |
 | [follow-up] T045 review: extract `planPatchRelease` from `scripts/sync-meta.ts` with an injected `fetchDailyGames` and test it (a known label makes no request, an empty feed throws, a new label gives the row and file text with `source: "metatft"`, an out-of-order date throws before a write) | T045 review section 8 | todo |
 | [follow-up] T045 review nit: `context/architecture.md:392` still lists the 17.1, 18.1 and 18.2 release dates by hand, duplicating `data/curated/patch-releases.json`; reword when that section is next touched | T045 review section 8 | todo |
+| [follow-up] T046: at the first real new set, check the prepare run and the owner's approval run against `docs/runbooks/set-rollover.md` (both paths are proven by tests and dry runs only) | T046 spec section 8 | todo |
 
 ## Phase 001: set-19-rollover
 
@@ -103,3 +104,9 @@ Tasks 1 to 32 (pre-ICM) are recorded in `AGY_LOG.md`. ICM tasks start at **T033*
 | Task | Description | Status | Gate | Commit |
 |---|---|---|---|---|
 | T045 | Patch labels and set name as data: release dates move to `data/curated/patch-releases.json`, checked at import, and `sync:meta` adds the row for a new patch from MetaTFT's daily game counts (it stops and prints the hand row when it cannot date one); the set name comes from MetaTFT's lookup on both static paths and `SET_NAMES` is removed; no live write | done | targeted 80/80 (red first: 16 failed, 64 passed); check pass, test 711/711 in 61 files, knip clean; build 39/39 pages; dry runs: meta exit 0 (patch 19.2, no new patch), static exit 0; date probe `19.2 2026-12-15` | `9fccf0c` |
+
+## Phase 010: comp-always-fresh
+
+| Task | Description | Status | Gate | Commit |
+|---|---|---|---|---|
+| T046 | Comps never stall: a failed static, prepare, meta, BIS or openers step no longer stops the others (what changed is built and committed, then the run ends red and one `sync-failure` issue names each failed step with its command and last 20 log lines, secret values removed; a green run closes it); a new set MetaTFT reports is prepared inactive by the daily job (`sync:plan`, `sync:static --set N --prepare`, seeded not current) and approved once with `activate_set`; `sync:bis` and `sync:openers` default to the active set; `loadChosen` extracted and tested; `docs/runbooks/set-19-rollover.md` replaced by `set-rollover.md`; no live write | done | targeted 119/119 in 9 files (red first: 7 failed, 63 passed of 70, 5 files failed at import); check typegen, tsc, eslint, knip clean, test 762/762 in 66 files; build 39/39 pages; read-only runs: `sync:plan` `Plan: refresh set 19.`, `sync:static` dry run exit 0, the three prepare refusals as the spec, `sync:meta` dry run exit 0; report check hides the secret | |

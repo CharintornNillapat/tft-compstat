@@ -98,7 +98,7 @@ export function chooseStaticSource(input: {
       source: "cdragon",
       notice:
         `CommunityDragon ${cdragon.version} lists set ${newest}, newer than the active set ${target}; the active set stays ${target}. ` +
-        `Switching sets is an owner step: pnpm sync:static --set ${newest} --allow-set-rollover, once data/curated/${newest}/ is ready.`,
+        "The daily workflow prepares a new set once MetaTFT's ranked feed reports it, and the owner approves the switch once (docs/runbooks/set-rollover.md).",
     };
   }
   return { setId: target, source: "cdragon" };
