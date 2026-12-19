@@ -27,6 +27,8 @@ Models: `TFT Lead` claude-opus-5-5, `TFT Builder` claude-sonnet-5-5, `TFT Review
 - First daily run after CommunityDragon lists Set 19: read the log for `Switching set 19 back to CommunityDragon` or `Staying on MetaTFT for set 19`, and holder-rule lines other than `DA_RnB19` (phase 8, D2 A).
 - T045 review (Backlog row added): extract and test `planPatchRelease` with an injected `fetchDailyGames` (known label makes no request, empty feed throws, new label gives the row, out-of-order date throws before a write); until then the patch 19.3 ledger row is the only live proof.
 - T045 review nit (Backlog row added): `context/architecture.md:392` still lists the 17.1, 18.1 and 18.2 dates by hand; reword when that section is next touched.
+- First daily sync with T045 code (2026-12-19, not run as of 06:40 UTC): read the log read-only; expect `Set 19, patch 19.2` with no `New patch` line and no change to `data/curated/patch-releases.json`.
+- Patch 19.3 (about two weeks): check the row the daily `sync:meta` adds against Riot's release date (Backlog row), and expect `patch-consistency.test.ts` red until the 19.3 brief is written.
 - T045 review rule candidate: when a spec is assembled from files, check every closing code fence starts its own line before the STATUS line.
 
 ## Gates
@@ -38,6 +40,11 @@ Models: `TFT Lead` claude-opus-5-5, `TFT Builder` claude-sonnet-5-5, `TFT Review
 - 2026-12-19, T045 committed on `phase-009-patch-as-data` as `9fccf0c` (19 files, not pushed).
 - 2026-12-19, release: branch pushed, PR #11 opened (https://github.com/CharintornNillapat/tft-compstat/pull/11); checks `check` pass (51s), Vercel pass, Vercel Preview Comments pass; MERGEABLE CLEAN. `origin/main` moved to the bot data commit `0563926` (only `data/curated/19/` files), no overlap with T045.
 - 2026-12-19, merged: PR #11 merged 06:35 UTC as merge commit `2260907` (parents `0563926` and `9fccf0c`); main CI run 50455140614 success; Vercel production success. Live read-only checks: `/` 200 "Set 19 · Patch 19.2" and "Patch 19.2 brief", 0 "Set 18"; `/comps` 25 comp links; `/bis` "62 champions · patch 19.2" (53 to 62 came from the 2026-12-18 bot sync `0563926`, not T045); `/comps/vanguard-ahri` "Comp not found".
-- 2026-12-19, deploy record: ledger T045 Commit cell `9fccf0c`; two T045 review follow-up rows added to Backlog; no `<sha>` placeholders.
+- 2026-12-19, deploy record: ledger T045 Commit cell `9fccf0c`; two T045 review follow-up rows added to Backlog; no `<sha>` placeholders. Deploy record commit `790e059`.
+- 2026-12-19, phase 9 closed: `main` and `origin/main` both `790e059`, clean tree; local branch `phase-009-patch-as-data` deleted (GitHub branch kept).
 
 ## Suggested next work
+1. After the 2026-12-19 daily sync: read its log (first run with T045 code).
+2. T046: prepare-then-approve set rollover (`--prepare`, `set-rollover` issue, `workflow_dispatch activate_set`), folding in Backlog row 24, a new `docs/runbooks/set-rollover.md` and the default set in `sync-bis.ts:156` and `sync-openers.ts:56`; strict, pause after spec. Uses T045's release file for the first patch of a new set.
+3. Small: the `planPatchRelease` test (T045 follow-up), T036 `.gitattributes` line-ending check, stale Set 18 comments.
+4. Not now: the live Set 18 row delete (irreversible; owner go, backup first).
