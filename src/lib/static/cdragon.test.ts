@@ -169,10 +169,12 @@ describe("pickSet / setDisplayName", () => {
     expect(() => pickSet(data, 19)).toThrowError(/Set 19 not found.*17, 18/);
   });
 
-  it("replaces internal set names", () => {
-    expect(setDisplayName(18, "Set10")).toBe("Enchanted Wilds");
-    expect(setDisplayName(21, "Set21")).toBe("Set 21");
-    expect(setDisplayName(3, "Galaxies")).toBe("Galaxies");
+  it("takes the first real set name and reads an internal one as Set <number>", () => {
+    expect(setDisplayName(18, "Enchanted Wilds", "Set10")).toBe("Enchanted Wilds");
+    expect(setDisplayName(18, undefined, "Set10")).toBe("Set 18");
+    expect(setDisplayName(19, "Set 19", "Neon Nights")).toBe("Neon Nights");
+    expect(setDisplayName(21, null, "  ")).toBe("Set 21");
+    expect(setDisplayName(3, " Galaxies ")).toBe("Galaxies");
   });
 });
 
@@ -183,10 +185,18 @@ describe("buildStaticSnapshot", () => {
     expect(snapshot.set).toEqual({
       id: 18,
       mutator: "TFTSet18",
-      name: "Enchanted Wilds",
+      name: "Set 18",
       patch: PATCH,
       is_active: true,
     });
+  });
+
+  it("names the set from MetaTFT's lookup when it has a real name", () => {
+    expect(buildStaticSnapshot(data, { patch: PATCH, setName: "Enchanted Wilds" }).set.name).toBe("Enchanted Wilds");
+    expect(buildStaticSnapshot(data, { patch: PATCH, setNumber: 17, setName: "Galaxies Reborn" }).set.name).toBe(
+      "Galaxies Reborn",
+    );
+    expect(buildStaticSnapshot(data, { patch: PATCH, setNumber: 17, setName: "Set 17" }).set.name).toBe("Set 17");
   });
 
   it("keeps every playable unit and maps trait names to api names", () => {

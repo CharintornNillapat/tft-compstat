@@ -127,15 +127,18 @@ export function pickSet(data: CdragonTft, setNumber?: number): CdragonSet {
   return parseOrThrow(setSchema, chosen, chosen.mutator);
 }
 
-/** Display names by set number: CommunityDragon's are internal (Set 18 ships as "Set10"). */
-const SET_NAMES: Record<number, string> = {
-  17: "Space Gods",
-  18: "Enchanted Wilds",
-};
-
-export function setDisplayName(number: number, cdragonName: string): string {
-  if (SET_NAMES[number]) return SET_NAMES[number];
-  return /^set\s*\d+$/i.test(cdragonName.trim()) ? `Set ${number}` : cdragonName;
+/**
+ * A set's display name: the first of `names` that is a real name, else `Set <number>`.
+ * Callers pass MetaTFT's `_metadata.setName` first. A blank name and a "SetN" style one
+ * are not real names: CommunityDragon's are internal (Set 18 ships as "Set10"), and
+ * MetaTFT names a new set "Set 19" until it has a title.
+ */
+export function setDisplayName(number: number, ...names: (string | null | undefined)[]): string {
+  for (const name of names) {
+    const trimmed = name?.trim();
+    if (trimmed && !/^set\s*\d+$/i.test(trimmed)) return trimmed;
+  }
+  return `Set ${number}`;
 }
 
 // ─── Traits ─────────────────────────────────────────────────────────────────
@@ -284,6 +287,12 @@ export type SnapshotOptions = {
    * gets null and one warning for all of them.
    */
   tooltips?: TooltipSource;
+  /**
+   * The set's name from MetaTFT's lookup (`_metadata.setName`). Undefined when the lookup
+   * is unavailable: CommunityDragon's own name is used then, and an internal one
+   * ("Set10") reads as `Set <number>` (`setDisplayName`).
+   */
+  setName?: string;
 };
 
 export type TooltipSource = {
@@ -431,7 +440,7 @@ export function buildStaticSnapshot(data: CdragonTft, options: SnapshotOptions):
     set: {
       id: setId,
       mutator: cdSet.mutator,
-      name: setDisplayName(setId, cdSet.name),
+      name: setDisplayName(setId, options.setName, cdSet.name),
       patch,
       is_active: true,
     },

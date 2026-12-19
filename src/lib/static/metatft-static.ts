@@ -230,7 +230,7 @@ export function buildMetatftSnapshot(
     set: {
       id: setId,
       mutator: metadata.set,
-      name: setDisplayName(setId, metadata.setName ?? `Set ${setId}`),
+      name: setDisplayName(setId, metadata.setName),
       // "The version directory the icon URLs use", as on the CommunityDragon path.
       patch: ddragon.version,
       is_active: true,

@@ -25,6 +25,22 @@ Newest entry first. One entry per finished task, in this template — **every fi
 
 ---
 
+## Task T045: Patch labels and set name as data
+* **AGY-Task:** T045
+* **Date:** 2026-12-19
+* **Roadmap:** none (owner request 2026-12-18, phase 009)
+* **Scope:** patch release dates in `data/curated/patch-releases.json`, added by `sync:meta` from MetaTFT's daily game counts; set name from MetaTFT's lookup; `SET_NAMES` removed
+* **Changes Delivered:**
+  1. **Release dates as data (`data/curated/patch-releases.json`, `src/lib/sync/patches.ts`):** `PATCH_RELEASES` is read from the new JSON file (one row per line, with a `source` of `hand` or `metatft`) and checked at import by `parsePatchReleases` (shape, label under its own set, real date, no duplicate, later than the row before). `formatPatchReleases` writes the file text; `releaseDateFromDailyGames` dates a patch from its first day with games and refuses to guess. `patchForMatch` and `unknownPatch` are unchanged.
+  2. **MetaTFT daily counts (`scripts/lib/meta-feed.ts`, `scripts/sync-meta.ts`):** `fetchDailyGames` reads `unit_detail`; `planPatchRelease` adds the row for a patch the file lacks, with the dry-run and write lines. A known patch costs no request, and a run that stops writes no release row.
+  3. **Set name (`src/lib/static/cdragon.ts`, `src/lib/static/metatft-static.ts`, `scripts/lib/meta-feed.ts`, `scripts/sync-static.ts`):** `SET_NAMES` removed; `setDisplayName(number, ...names)` takes the first real name, else `Set <number>`; both static paths use MetaTFT's `_metadata.setName`, and a lookup outage on the CommunityDragon path uses CommunityDragon's own name.
+  4. **Tests:** new `src/lib/sync/patches.test.ts` (12 tests), one test rewritten, one changed and one added in `src/lib/static/cdragon.test.ts`, one added in `src/lib/static/metatft-static.test.ts`, wording in `src/lib/curated/patch-consistency.test.ts` (its three checks stay and read the data file).
+  5. **Docs:** `scripts/rederive.ts` comment, `README.md` rederive line, `context/architecture.md` (set name line and section 6.4).
+  6. **Owner decisions (stop 2a):** D1 to D6 all A.
+* **Gates:** targeted Vitest red first (16 failed, 64 passed of 80), then 80/80 · check 711/711 in 61 files · knip 0 · build 39/39 pages · dry runs: `sync:meta` exit 0 (Set 19, patch 19.2, no new patch), `sync:static` exit 0 (`Set 19 · Set 19 (TFTSet19)`), nothing written · live date probe: `19.2 2026-12-15`, 19.1 refused (oldest day), 19.3 "no games yet".
+* **Not done:** review, commit and merge (Lead and owner). T046 (prepare-then-approve rollover). The first row the job adds itself is unproven until patch 19.3 (follow-up row in the ledger). `src/lib/curated/header-meta.ts:40` still shows `Set <id>`, not the stored name. The work commit carries the `AGY-Task: T045` trailer.
+* **Deployed:** no
+
 ## Task T044: Set-agnostic static source and daily refresh
 * **AGY-Task:** T044
 * **Date:** 2026-12-17
