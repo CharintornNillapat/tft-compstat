@@ -45,6 +45,8 @@ Tasks 1 to 32 (pre-ICM) are recorded in `AGY_LOG.md`. ICM tasks start at **T033*
 | [follow-up] T044: `docs/runbooks/set-19-rollover.md:149` should read "containing", not "ending", `now lists set 19, which MetaTFT wrote` (T046 replaces the runbook) | T044 review round 1 | todo |
 | [follow-up] T044: check the next daily `sync-meta.yml` run on `main` logs `Reading set 19 from MetaTFT:` (replaces `Refreshing active set 19 from MetaTFT`) with 0 mismatches | T044 review round 1 | todo |
 | [follow-up] T045: at patch 19.3, check the row the daily `sync:meta` adds to `data/curated/patch-releases.json` against Riot's release date (the day 1 = UTC date of `updated` rule is checked on patch 19.2 only) | T045 spec section 8 | todo |
+| [follow-up] T045 review: extract `planPatchRelease` from `scripts/sync-meta.ts` with an injected `fetchDailyGames` and test it (a known label makes no request, an empty feed throws, a new label gives the row and file text with `source: "metatft"`, an out-of-order date throws before a write) | T045 review section 8 | todo |
+| [follow-up] T045 review nit: `context/architecture.md:392` still lists the 17.1, 18.1 and 18.2 release dates by hand, duplicating `data/curated/patch-releases.json`; reword when that section is next touched | T045 review section 8 | todo |
 
 ## Phase 001: set-19-rollover
 
@@ -100,4 +102,4 @@ Tasks 1 to 32 (pre-ICM) are recorded in `AGY_LOG.md`. ICM tasks start at **T033*
 
 | Task | Description | Status | Gate | Commit |
 |---|---|---|---|---|
-| T045 | Patch labels and set name as data: release dates move to `data/curated/patch-releases.json`, checked at import, and `sync:meta` adds the row for a new patch from MetaTFT's daily game counts (it stops and prints the hand row when it cannot date one); the set name comes from MetaTFT's lookup on both static paths and `SET_NAMES` is removed; no live write | done | targeted 80/80 (red first: 16 failed, 64 passed); check pass, test 711/711 in 61 files, knip clean; build 39/39 pages; dry runs: meta exit 0 (patch 19.2, no new patch), static exit 0; date probe `19.2 2026-12-15` | |
+| T045 | Patch labels and set name as data: release dates move to `data/curated/patch-releases.json`, checked at import, and `sync:meta` adds the row for a new patch from MetaTFT's daily game counts (it stops and prints the hand row when it cannot date one); the set name comes from MetaTFT's lookup on both static paths and `SET_NAMES` is removed; no live write | done | targeted 80/80 (red first: 16 failed, 64 passed); check pass, test 711/711 in 61 files, knip clean; build 39/39 pages; dry runs: meta exit 0 (patch 19.2, no new patch), static exit 0; date probe `19.2 2026-12-15` | `9fccf0c` |
