@@ -14,6 +14,7 @@
  *   pnpm sync:static --set 20 --source metatft   a specific set, from MetaTFT
  *   pnpm sync:static --dry-run    fetch and transform only; nothing is written
  *   pnpm sync:static --allow-set-rollover   permit flipping the active set
+ *   pnpm sync:static --set 20 --prepare     write a newer set inactive; the active set keeps serving
  *
  * Every step is an idempotent upsert, so re-running fixes a failed run.
  *
@@ -21,6 +22,11 @@
  * workflow runs this unattended, and flipping `tft_sets.is_active` to a set with no
  * curated folder would leave `/comps`, `/tiers` and `/bis` prerendering an empty
  * site. Failing loudly is the point: a new set is a person's decision.
+ *
+ * `--prepare` is how the daily workflow gets a new set ready without that decision: the
+ * set row and every new item are written inactive, items already stored are left as they
+ * are, nothing is deactivated, and the site is not revalidated (`src/lib/static/prepare.ts`,
+ * docs/runbooks/set-rollover.md). The owner's approval run then flips it.
  */
 import { parseArgs } from "node:util";
 import { z } from "zod";
@@ -38,9 +44,11 @@ import {
   type TooltipSource,
 } from "@/lib/static/cdragon";
 import { ITEM_KINDS, CHAMPION_COSTS, TRAIT_KINDS, type TraitKind } from "@/lib/static/game";
+import { loadChosen } from "@/lib/static/load-chosen";
 import { buildMetatftSnapshot } from "@/lib/static/metatft-static";
 import { lookupItemSchema, lookupUnitSchema, parseLookupEntries } from "@/lib/static/metatft-text";
-import { chooseStaticSource, parseStaticSource, type StaticChoice, switchBackGaps } from "@/lib/static/sources";
+import { prepareSnapshot, prepareTarget, type PreparedSnapshot, type StoredStaticRows } from "@/lib/static/prepare";
+import { chooseStaticSource, parseStaticSource } from "@/lib/static/sources";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { chunks, must, selectAll } from "./lib/db";
 import { fetchSetLookup } from "./lib/meta-feed";
@@ -150,7 +158,7 @@ const metadataSchema = z.object({
   _metadata: z.object({ patch: z.string().nullish(), release: z.string().nullish(), generated: z.string().nullish() }),
 });
 
-async function loadMetatft(setId: number, activeSet: number | null): Promise<StaticSnapshot> {
+async function loadMetatft(setId: number, activeSet: number | null, mode: "write" | "prepare"): Promise<StaticSnapshot> {
   const [lookup, { version, files }, academy] = await Promise.all([
     required("MetaTFT", fetchMetatftLookup(setId)),
     required("Data Dragon", fetchDdragon(["tft-champion.json", "tft-trait.json", "tft-item.json"])),
@@ -180,10 +188,14 @@ async function loadMetatft(setId: number, activeSet: number | null): Promise<Sta
   printSummary(snapshot);
 
   if (academy instanceof Error) {
-    if (academyUnavailableOutcome(setId, activeSet) === "fail") {
+    if (academyUnavailableOutcome(setId, activeSet, mode) === "fail") {
       throw new Error(`TFT Academy unavailable (${academy.message}); a first load or set flip needs the cross-check, nothing written.`);
     }
-    console.warn(`TFT Academy unavailable (${academy.message}); cross-check skipped for this refresh of the active set.`);
+    console.warn(
+      mode === "prepare"
+        ? `TFT Academy unavailable (${academy.message}); cross-check skipped while set ${setId} is prepared inactive. The approval run needs it.`
+        : `TFT Academy unavailable (${academy.message}); cross-check skipped for this refresh of the active set.`,
+    );
     return snapshot;
   }
   const { compared, mismatches, notes } = crossCheckAcademy(snapshot, academy);
@@ -229,24 +241,30 @@ async function fetchCdragonLatest(): Promise<CdragonLatest | null> {
   }
 }
 
-/**
- * The snapshot for the chosen source. A switch back from MetaTFT loads both and keeps
- * CommunityDragon only when it has every champion and trait MetaTFT lists.
- */
-async function loadChosen(choice: StaticChoice, cdragon: CdragonLatest | null, current: number | null): Promise<StaticSnapshot> {
-  const { setId, source, switchBack } = choice;
-  if (source === "metatft") return loadMetatft(setId!, current);
-  if (!cdragon) throw new Error("CommunityDragon unavailable; nothing written.");
-  const fromCdragon = await loadCdragon(cdragon.data, cdragon.patch, setId);
-  if (!switchBack) return fromCdragon;
-  const fromMetatft = await loadMetatft(setId!, current);
-  const gaps = switchBackGaps(fromMetatft, fromCdragon);
-  if (gaps.length) {
-    console.warn(`Staying on MetaTFT for set ${setId}: CommunityDragon ${cdragon.patch} lacks ${gaps.join(", ")}.`);
-    return fromMetatft;
+/** Every stored trait and champion with its set, and every stored item, for `prepareSnapshot`. */
+async function storedRows(): Promise<StoredStaticRows> {
+  const db = getSupabaseAdmin();
+  const [traits, champions, items] = await Promise.all([
+    selectAll((from, to) => db.from("traits").select("api_name, set_id").order("api_name").range(from, to), "traits"),
+    selectAll((from, to) => db.from("champions").select("api_name, set_id").order("api_name").range(from, to), "champions"),
+    selectAll((from, to) => db.from("items").select("api_name").order("api_name").range(from, to), "items"),
+  ]);
+  return {
+    traits: new Map(traits.map((row) => [row.api_name, row.set_id])),
+    champions: new Map(champions.map((row) => [row.api_name, row.set_id])),
+    items: new Set(items.map((row) => row.api_name)),
+  };
+}
+
+/** A prepared set: no other set's flag is touched, stored items are never updated, nothing is deactivated. */
+async function writePrepared({ set, traits, champions, newItems }: PreparedSnapshot) {
+  const db = getSupabaseAdmin();
+  must(await db.from("tft_sets").upsert(set), "tft_sets");
+  must(await db.from("traits").upsert(traits), "traits");
+  must(await db.from("champions").upsert(champions), "champions");
+  for (const batch of chunks(newItems, 500)) {
+    must(await db.from("items").upsert(batch, { onConflict: "api_name", ignoreDuplicates: true }), "items");
   }
-  console.log(`Switching set ${setId} back to CommunityDragon ${cdragon.patch}: it has every champion and trait MetaTFT lists.`);
-  return fromCdragon;
 }
 
 async function writeSnapshot({ set, traits, champions, items }: StaticSnapshot) {
@@ -280,6 +298,7 @@ async function main() {
       source: { type: "string" },
       "dry-run": { type: "boolean", default: false },
       "allow-set-rollover": { type: "boolean", default: false },
+      prepare: { type: "boolean", default: false },
     },
   });
   const setNumber = values.set === undefined ? undefined : Number(values.set);
@@ -290,6 +309,9 @@ async function main() {
 
   const cdragon = await fetchCdragonLatest();
   const { active: current, patches } = await storedSets();
+  const prepareSet = values.prepare
+    ? prepareTarget({ set: setNumber, activeSet: current, allowSetRollover: values["allow-set-rollover"] })
+    : undefined;
   const choice = chooseStaticSource({
     set: setNumber,
     source: sourceArg,
@@ -301,7 +323,25 @@ async function main() {
     },
   });
   if (choice.notice) console.log(choice.notice);
-  const snapshot = await loadChosen(choice, cdragon, current);
+  const snapshot = await loadChosen(choice, {
+    cdragon: cdragon && { patch: cdragon.patch, load: (setId) => loadCdragon(cdragon.data, cdragon.patch, setId) },
+    loadMetatft: (setId) => loadMetatft(setId, current, prepareSet === undefined ? "write" : "prepare"),
+  });
+
+  if (prepareSet !== undefined) {
+    const prepared = prepareSnapshot(snapshot, prepareSet, await storedRows());
+    const counts =
+      `${prepared.traits.length} traits, ${prepared.champions.length} champions, ` +
+      `${prepared.newItems.length} new items (${prepared.keptItems} already stored, left as they are)`;
+    if (values["dry-run"]) {
+      console.log(`\nDry run: would prepare set ${prepareSet} inactive: ${counts}. The active set stays ${current}.`);
+      return;
+    }
+    await writePrepared(prepared);
+    // No revalidation: nothing the site serves changed.
+    console.log(`\nPrepared set ${prepareSet} inactive: ${counts}. The active set stays ${current}.`);
+    return;
+  }
 
   const rollover = current !== null && current !== snapshot.set.id;
   if (rollover && !values["allow-set-rollover"]) {

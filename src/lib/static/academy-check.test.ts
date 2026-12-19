@@ -132,4 +132,9 @@ describe("parseAcademyPage / academyUnavailableOutcome", () => {
     expect(academyUnavailableOutcome(19, 19)).toBe("warn");
     expect(academyUnavailableOutcome(19, null)).toBe("fail");
   });
+
+  it("only warns while preparing a newer set inactive", () => {
+    expect(academyUnavailableOutcome(20, 19, "prepare")).toBe("warn");
+    expect(academyUnavailableOutcome(20, 19, "write")).toBe("fail");
+  });
 });

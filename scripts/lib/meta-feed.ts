@@ -42,6 +42,27 @@ export function parseFeedSet(label: string): number {
   return Number(match[1]);
 }
 
+/** Ranked TFT. The feed keys its stats by queue, and this is the only one we rate from. */
+export const RANKED_QUEUE = "1100";
+
+/**
+ * The set MetaTFT's ranked stat feed reports for the current patch, or null (with a
+ * warning) when it cannot be read. The daily plan (`pnpm sync:plan`) reads it to tell a
+ * refresh from a new set; it is the same label `sync:meta` checks before writing.
+ */
+export async function fetchFeedSet(queue: string = RANKED_QUEUE): Promise<number | null> {
+  const url = new URL(`${STAT_ORIGIN}/units`);
+  url.searchParams.set("queue", queue);
+  url.searchParams.set("patch", "current");
+  try {
+    const { tft_set } = parseFeed(z.object({ tft_set: z.string() }), await getJson(url), "unit stats");
+    return parseFeedSet(tft_set);
+  } catch (error) {
+    console.warn(`${SOURCE_NAME} feed set unavailable (${(error as Error).message}).`);
+    return null;
+  }
+}
+
 /** A comp's identity: which units it runs and what MetaTFT calls it. */
 const clusterSchema = z.object({
   Cluster: z.number(),

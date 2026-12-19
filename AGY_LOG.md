@@ -25,6 +25,23 @@ Newest entry first. One entry per finished task, in this template — **every fi
 
 ---
 
+## Task T046: Comps never stall
+* **AGY-Task:** T046
+* **Date:** 2026-12-19
+* **Roadmap:** none (owner request 2026-12-19, phase 010)
+* **Scope:** a failed sync step no longer stops the others; a new set is prepared inactive by the daily job and approved once with `activate_set`
+* **Changes Delivered:**
+  1. **Daily plan (`src/lib/sync/daily-plan.ts`, `scripts/sync-plan.ts`, `scripts/lib/meta-feed.ts`):** `pnpm sync:plan` reads the active set, the stored champions, the `data/curated/<set>/` folders and MetaTFT's ranked feed set (`fetchFeedSet`) and picks `refresh`, `prepare` or `activate`; it refuses a ref other than `main`, a feed older than the active set, and an `activate_set` that is not newer, not the feed's set or not prepared. `syncSetFrom` makes `sync:bis` and `sync:openers` default to the active set, not the newest stored one.
+  2. **Prepare (`src/lib/static/prepare.ts`, `scripts/sync-static.ts`, `src/lib/static/academy-check.ts`, `src/lib/static/sources.ts`):** `pnpm sync:static --set N --prepare` writes set N's row, traits and champions inactive and inserts only items not stored yet (inactive); it never updates a stored item, never clears another set's flag, never revalidates, and refuses `--allow-set-rollover` or a set not newer than the active one. An unreachable TFT Academy only warns while preparing. `loadChosen` moved to `src/lib/static/load-chosen.ts` with injected loaders and tests (Backlog line 44).
+  3. **Seed (`src/lib/curated/validate.ts`, `scripts/seed-curated.ts`):** `compsToSeed` keeps the active set's comp when a prepared set reuses its slug, else the newer set's, and prints a note for the one held back.
+  4. **Workflow (`.github/workflows/sync-meta.yml`, `src/lib/sync/run-report.ts`, `scripts/sync-report.ts`, `package.json`):** a plan step first; static, prepare, meta, BIS and openers run with `continue-on-error`; the build and the push stay hard stops; a summary step writes the issue texts with each failed step, its command and its last 20 log lines, secret values removed; a gate step fails the run after the commit; a green run closes the `sync-failure` issue; a prepare run opens or comments on one `set-rollover` issue; only the `activate` step passes `--allow-set-rollover`.
+  5. **Tests:** new `daily-plan.test.ts` (13), `run-report.test.ts` (7), `prepare.test.ts` (6), `load-chosen.test.ts` (6), `scripts/lib/meta-feed.test.ts` (2); one added in `academy-check.test.ts`, one renamed and updated in `sources.test.ts`, three added in `validate.test.ts`, 13 added in `scripts/sync-meta-workflow.test.ts`.
+  6. **Docs:** new `docs/runbooks/set-rollover.md` replaces `docs/runbooks/set-19-rollover.md` (Backlog line 45); `context/architecture.md` (rollover line, seed rule, daily workflow and failure alarm paragraphs); `README.md` (Daily automation).
+  7. **Owner decisions (stop 2a):** D1 to D8 all A (Backlog line 24 stays todo).
+* **Gates:** targeted Vitest red first (7 failed, 63 passed of 70; 5 files failed at import), then 119/119 in 9 files · check typegen, tsc, eslint and knip clean, test 762/762 in 66 files · build 39/39 pages · read-only runs: `sync:plan` `Plan: refresh set 19.`, `sync:static --dry-run` exit 0 (nothing written), `--set 19 --prepare` and `--prepare --allow-set-rollover` refused with the spec's messages, `--set 20 --prepare --dry-run` stopped at MetaTFT's 403 with nothing written, `sync:meta --dry-run` exit 0 · report check: the failed-step text names the step and command and shows the secret as `***`, no `set-rollover.md`.
+* **Not done:** review, commit and merge (Lead and owner). The prepare and approval paths are unproven against a real new set (follow-up row in the ledger). Backlog line 24 (no tier list current for a few seconds during the live seed) stays todo. The work commit carries the `AGY-Task: T046` trailer.
+* **Deployed:** no
+
 ## Task T045: Patch labels and set name as data
 * **AGY-Task:** T045
 * **Date:** 2026-12-19

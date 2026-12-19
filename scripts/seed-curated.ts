@@ -32,6 +32,7 @@ import {
 import {
   checkCompSet,
   checkTierListSet,
+  compsToSeed,
   currentListsForActiveSet,
   formatIssue,
   validateComp,
@@ -240,13 +241,16 @@ async function main() {
   for (const note of currentNotes) console.log(note);
   issues.push(...checkTierListSet(lists));
 
-  const comps: SeedComp[] = [];
+  const parsedComps: SeedComp[] = [];
   for (const { file, setId } of compFiles) {
     if (missingSet(file, setId)) continue;
     const result = validateComp({ file, text: await readFile(file, "utf8"), setId, index });
     issues.push(...result.issues);
-    if (result.comp) comps.push(result.comp);
+    if (result.comp) parsedComps.push(result.comp);
   }
+  // A prepared set's comp never takes a slug the active set's comp uses.
+  const { comps, notes: compNotes } = compsToSeed(parsedComps, activeSetId);
+  for (const note of compNotes) console.log(note);
   issues.push(...checkCompSet(comps));
 
   if (issues.length) {
