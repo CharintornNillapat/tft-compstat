@@ -3,24 +3,23 @@
 # treated as hand-written, and is never overwritten or pruned.
 #
 # Source: MetaTFT https://api-hc.metatft.com/tft-comps-api, cluster swiftstriker-kayle, DIAMOND+.
-# Sample: 38,157 boards, avg 4.33, patch 19.2, set 19.
+# Sample: 41,485 boards, avg 4.31, patch 19.2, set 19.
 # Board, stars and items are each unit's most-played choice in this comp.
 # The comps feed ignores rank and day filters, so the bracket above is applied here
 # from its own per-rank breakdown. It publishes no placement histogram, so there is
 # no top4_rate to write.
 slug: swiftstriker-kayle
 name: Swiftstriker Kayle
-tier: A
+tier: S
 style: fast9
 difficulty: 3
 patch: "19.2"
-order: 3
-summary: "Ends at level 9 with Kayle carrying. MetaTFT DIAMOND+: 38,157 boards, avg 4.33, picked 6.8% of boards."
-avg_place: 4.33
-pick_rate: 6.84
+order: 4
+summary: "Ends at level 9 with Kayle carrying. MetaTFT DIAMOND+: 41,485 boards, avg 4.31, picked 6.3% of boards."
+avg_place: 4.31
+pick_rate: 6.33
 level_recommended: 9
 early_units: [ DA_Gnar19, DA_Karthus19, DA_Olaf19, DA_Taric19 ]
-flex_units: [ DA_Rell19 ]
 board:
   - { unit: DA_Kayle19, row: 3, col: 0, carry: true, priority: 1, items: [ DA_GuinsoosRageblade, DA_JeweledGauntlet, DA_StrikersFlail ] }
   - { unit: DA_Yorick19, row: 0, col: 3, carry: true, priority: 2, items: [ DA_GargoyleStoneplate, DA_SpiritVisage, DA_WarmogsArmor ] }
@@ -43,4 +42,4 @@ guide: |-
 
   **Positioning:** every unit is on the hex it was played on most often in this comp, so treat it as a starting point rather than a solved board.
 
-  _Generated from MetaTFT DIAMOND+ boards on patch 19.2: 38,157 boards, avg 4.33. These are the boards people played, not a plan somebody wrote — read the numbers before trusting the comp._
+  _Generated from MetaTFT DIAMOND+ boards on patch 19.2: 41,485 boards, avg 4.31. These are the boards people played, not a plan somebody wrote — read the numbers before trusting the comp._
