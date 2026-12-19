@@ -28,7 +28,7 @@ Models: `TFT Lead` claude-opus-5-5, `TFT Builder` claude-sonnet-5-5, `TFT Review
 ## Follow-ups
 - T046 review: add an injected-client unit test for `writePrepared` and `storedRows` (`scripts/sync-static.ts:245-268`) so "set inactive, items insert-only" is pinned at the write call.
 - T046 review: add a pinned `actionlint` step to `ci.yml`; the workflow is checked as text only.
-- First scheduled `sync-meta.yml` run after the T046 merge: read the log against spec section 8 "Expected log" (`Plan: refresh set 19.`, prepare and activate skipped, `All sync steps passed.`, the green-close step runs and closes nothing).
+- First scheduled `sync-meta.yml` run after the T046 merge (2026-12-20 near 09:00 UTC, not run as of 23:45 UTC on 2026-12-19): read the log against spec section 8 "Expected log" (`Plan: refresh set 19.`, prepare and activate skipped, `All sync steps passed.`, the green-close step runs and closes nothing).
 - First real new set (Set 20): check the prepare run and the owner approval run against `docs/runbooks/set-rollover.md` (ledger follow-up row).
 - Patch 19.3 (about two weeks): check the row the daily `sync:meta` adds against Riot's release date (Backlog row), and expect `patch-consistency.test.ts` red until the 19.3 brief is written.
 - `/bis` lists 33 champions after the 2026-12-19 bot sync `3b3d621` (62 the day before). The count has moved between 11 and 62 since 2026-12-15 with the MetaTFT sample size (primary build needs 200 games over 3 days); not a T046 change. Watch it; a floor or a longer window would be a new task.
@@ -42,6 +42,12 @@ Models: `TFT Lead` claude-opus-5-5, `TFT Builder` claude-sonnet-5-5, `TFT Review
 - 2026-12-19, T046 committed on `phase-010-comp-always-fresh` as `71c94f7` (35 files, not pushed); new files stored LF.
 - 2026-12-19, release: branch pushed, PR #12 opened (https://github.com/CharintornNillapat/tft-compstat/pull/12); checks `check` pass (47s), Vercel pass, Vercel Preview Comments pass; MERGEABLE CLEAN; `origin/main` still `53fcec5`.
 - 2026-12-19, first daily sync with T045 code (run 50467175603, before the merge, old workflow): success; `Reading set 19 from MetaTFT:`, TFT Academy 0 mismatches, `Set 19, patch 19.2`, no `New patch`, `data/curated/patch-releases.json` unchanged; bot commit `3b3d621`. Ledger T044 follow-up (next run logs `Reading set 19 from MetaTFT:`) marked done.
-- 2026-12-19, merged: PR #12 merged by the owner at 23:07 UTC as `13e1580` (parents `3b3d621` and `71c94f7`); `main` fast-forwarded; CI on `main` (run 50551801109) success; Vercel production success. Live read-only: `/` 200 `Set 19 · Patch 19.2`, `/comps` 200 with 25 comps and `updatedAt` 2026-12-19T08:48 UTC, `/bis` 200 with 33 champions, `/comps/vanguard-ahri` 200 `Comp not found`. Ledger Phase 010 Commit `71c94f7`; three T046 review follow-up rows added to the Backlog. The first run of the new workflow is the 2026-12-20 schedule (near 09:00 UTC).
+- 2026-12-19, merged: PR #12 merged by the owner at 23:07 UTC as `13e1580` (parents `3b3d621` and `71c94f7`); `main` fast-forwarded; CI on `main` (run 50551801109) success; Vercel production success. Live read-only: `/` 200 `Set 19 · Patch 19.2`, `/comps` 200 with 25 comps and `updatedAt` 2026-12-19T08:48 UTC, `/bis` 200 with 33 champions, `/comps/vanguard-ahri` 200 `Comp not found`. Ledger Phase 010 Commit `71c94f7`; three T046 review follow-up rows added to the Backlog. The first run of the new workflow is the 2026-12-20 schedule (near 09:00 UTC). Deploy record commit `1769e9e`; local branch `phase-010-comp-always-fresh` deleted (GitHub branch kept).
+- 2026-12-19, phase 10 closed: `main` and `origin/main` both `1769e9e`, clean tree; no open GitHub issues; the daily watch routine runs from 2026-12-20 08:00 Asia/Bangkok.
 
 ## Suggested next work
+1. After the 2026-12-20 daily sync: read its log against T046 spec section 8 "Expected log" (first run of the new workflow).
+2. Small, one light task: the `writePrepared` test and pinned `actionlint` step (T046 follow-ups) plus the `planPatchRelease` test (T045 follow-up); all test or CI only.
+3. Small: T036 `.gitattributes` line-ending check, stale Set 18 comments, `context/architecture.md:392` dates.
+4. Watch `/bis` champion count; if it keeps dropping, a task for a floor or a longer MetaTFT window.
+5. Not now: the live Set 18 row delete (irreversible; owner go, backup first).
