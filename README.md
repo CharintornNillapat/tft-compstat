@@ -210,7 +210,7 @@ pnpm riot:purge --dry-run         # count stored matches outside the active set
 pnpm riot:purge                   # delete them; run once after the active set changes
 ```
 
-Use `pnpm rederive` after changing `derive.ts`, `comp-signature.ts` or `patches.ts`: the raw match JSON is cached, so derivation changes never cost API calls.
+Use `pnpm rederive` after changing `derive.ts` or `comp-signature.ts`, and `pnpm rederive --all` after a row lands in `data/curated/patch-releases.json` (the daily `sync:meta` adds one for each new patch): the raw match JSON is cached, so derivation changes never cost API calls.
 
 Every sync and `riot:backfill` store a match only when its set is the active set (`tft_sets.is_active`). A match of another set is fetched, left out, and counted as `skippedOtherSet` in the sync result; it is fetched again on each sync until it leaves the last 20 ids. No active set stops the sync with an error. After the active set changes, run `pnpm riot:purge --dry-run`, then `pnpm riot:purge`, once.
 

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isTraitKind, type TraitKind } from "@/lib/static/game";
+import type { DailyGames } from "@/lib/sync/patches";
 
 /**
  * The MetaTFT HTTP layer shared by `sync-meta`: the stat feed behind the tier lists
@@ -162,7 +163,7 @@ const lookupSchema = z.object({
   // Parsed entry by entry in `metatft-text.ts`, so one odd unit can't fail the whole file.
   units: z.array(z.unknown()).default([]),
   items: z.array(z.unknown()).default([]),
-  _metadata: z.object({ set: z.string(), patch: z.string().nullish() }),
+  _metadata: z.object({ set: z.string(), setName: z.string().nullish(), patch: z.string().nullish() }),
 });
 
 export type SetLookup = {
@@ -170,6 +171,8 @@ export type SetLookup = {
   kinds: Map<string, TraitKind>;
   /** `_metadata.patch`, which reads "pbe" even at the `latest` path (§4.8). */
   patch: string | null;
+  /** `_metadata.setName`, e.g. "Enchanted Wilds"; a new set reads "Set 19" until it has a title. */
+  setName: string | null;
   units: unknown[];
   items: unknown[];
 };
@@ -191,7 +194,43 @@ export async function fetchSetLookup(setId: number): Promise<SetLookup> {
     const kind = trait.type?.toLowerCase();
     if (isTraitKind(kind)) kinds.set(trait.apiName, kind);
   }
-  return { kinds, patch: feed._metadata.patch ?? null, units: feed.units, items: feed.items };
+  return {
+    kinds,
+    patch: feed._metadata.patch ?? null,
+    setName: feed._metadata.setName ?? null,
+    units: feed.units,
+    items: feed.items,
+  };
+}
+
+/* ------------------------------------------------------------ patch release dates (§6.4) */
+
+const dailyGamesSchema = z.object({
+  tft_set: z.string(),
+  /** Epoch milliseconds. */
+  updated: z.number(),
+  /** One row per patch per day, `patch` as [label, mid-patch letter], day 1 being today (UTC). */
+  games: z.array(
+    z.object({ patch: z.tuple([z.string(), z.string()]), day: z.number().int().positive(), count: z.number() }),
+  ),
+});
+
+/**
+ * Ranked games per patch per day over MetaTFT's last days (8 on 2026-12-18), for dating a
+ * new patch (`releaseDateFromDailyGames`). The counts are the same whichever unit is asked
+ * about (verified on two units, 2026-12-18), so any unit of the set will do.
+ */
+export async function fetchDailyGames(query: { setId: number; queue: string; unit: string }): Promise<DailyGames> {
+  const url = new URL(`${STAT_ORIGIN}/unit_detail`);
+  url.searchParams.set("queue", query.queue);
+  url.searchParams.set("unit", query.unit);
+  const feed = parseFeed(dailyGamesSchema, await getJson(url), "daily game counts");
+  if (parseFeedSet(feed.tft_set) !== query.setId) {
+    throw new Error(
+      `${SOURCE_NAME} daily game counts are for ${feed.tft_set}, but the stats are set ${query.setId}. Retry in a moment.`,
+    );
+  }
+  return { updated: feed.updated, days: feed.games.map((row) => ({ patch: row.patch[0], day: row.day, count: row.count })) };
 }
 
 /* ------------------------------------------------------------ augments (§7.5) */

@@ -387,7 +387,7 @@ Zero rows returned means the sync is skipped (already running or on cooldown). I
 **Sources**
 - The version comes from CommunityDragon `latest/content-metadata.json` (`16.18.…` → `16.18`). The sync then fetches `cdragon/tft/en_us.json` from that **pinned** directory, the same one the icon URLs use.
 - The set is the active one (`tft_sets.is_active`). Before the first sync, and for `--source cdragon` with no `--set`, it is the newest *standard* one, whose mutator is exactly `TFTSet<N>` (not `_PAIRS`, `_TURBO`, `_PVEMODE` or events). `--set N` overrides it (T044).
-- Display names come from a small map in `cdragon.ts`. CommunityDragon's names are internal: Set 18 ships as "Set10".
+- The set's display name comes from MetaTFT's lookup (`_metadata.setName`) on both static paths, else CommunityDragon's own name; a blank or "SetN" style name reads as `Set <number>` (`setDisplayName`, T045). CommunityDragon's names are internal (Set 18 ships as "Set10"), and MetaTFT names a new set "Set 19" until it has a title.
 
 **Versions:** TFT patch labels are per set since Set 17 (17.1 on 2026-04-15, 18.1 on 2026-08-26, 18.2 on 2026-09-10). The client data version is separate (16.18 = TFT 18.2). `tft_sets.patch` stores the data version. Curated YAML carries the TFT label shown on the site.
 
@@ -636,17 +636,13 @@ Computing on read is sub-millisecond over 20–50 rows and never goes stale. Raw
   game is usually both, and collapsing them would lose whichever was not chosen.
 
 ### 6.4 Patch labels (`matches.patch`)
-Set 18 broke the old approach: `game_version` no longer carries a number (§6.1). `patch` is therefore derived from `game_datetime` against a table of TFT patch release dates in `src/lib/sync/patches.ts`, the same labels the curated YAML uses:
+Set 18 broke the old approach: `game_version` no longer carries a number (§6.1). `patch` is therefore derived from `game_datetime` against the TFT patch release dates in `data/curated/patch-releases.json`, read by `src/lib/sync/patches.ts` at build time, the same labels the curated YAML uses. The file is a JSON array with one row per line, such as `{"set":19,"patch":"19.2","released":"2026-12-15","source":"hand"}`; `source` is `hand` for a date a person entered and `metatft` for one the daily job read. `parsePatchReleases` refuses a malformed file at import (a label outside its set, a date that does not exist, a label listed twice, or a row not later than the set's row before it), so a bad row fails the build rather than mislabelling matches.
 
-| Set | Patch | Released |
-|---|---|---|
-| 17 | 17.1 | 2026-04-15 |
-| 18 | 18.1 | 2026-08-26 |
-| 18 | 18.2 | 2026-09-10 |
+The match's own `tft_set_number` picks the set, then the latest release at or before `game_datetime` gives the label. A match older or newer than anything known falls back to `"<set>.?"`, which is honest rather than wrong and is easy to grep for. A missed row mislabels matches but breaks nothing, and `scripts/rederive.ts` (`pnpm rederive --all`, owner-run) fixes them from `matches.raw` with 0 API calls.
 
-The match's own `tft_set_number` picks the set, then the latest release at or before `game_datetime` gives the label. A match older or newer than anything known falls back to `"<set>.?"`, which is honest rather than wrong and is easy to grep for. **The table needs a line per patch**; a missed one mislabels matches but breaks nothing, and `scripts/rederive.ts` fixes them from `matches.raw` with 0 API calls.
+**New patches are added by the daily job** (T045). When the MetaTFT feed reports a patch the file lacks, `pnpm sync:meta` dates it from MetaTFT's daily game counts (`tft-stat-api/unit_detail`: one row per patch per day over the last 8 days, the same for every unit, day 1 being the UTC date of its `updated` stamp) and adds the row with `source: "metatft"`; the workflow commits it with the rest of `data/curated/`. The date is the first day the patch had games: patch 19.2 reads 2026-12-15, its release date. When the patch has games on the oldest day the counts cover (the job missed its first week), the run stops and prints the row to add by hand; it never guesses. A new set's first patch is added the same way, by the first `sync:meta` after the set's static data is loaded. Matches synced before the row lands keep the previous label until a rederive.
 
-**A missed line is now caught** (Phase 6 Task 29). The patch label has three independent sources that nothing used to compare: the MetaTFT feed, which writes `patch:` into every generated curated file; the hand-written `meta-notes.yaml`, which drives the header pill and `/`; and this table, which labels every synced match. The feed moves on patch day and the two hand-written ones do not, so the site would print one patch and label matches with another, silently. `src/lib/curated/patch-consistency.test.ts` runs in `pnpm check` and asserts that every curated file of the newest set folder names the same base patch (one trailing mid-patch letter is ignored since T034, so a brief's `19.1c` agrees with the feed's `19.1`), and that `PATCH_RELEASES`' newest entry for that set is that base label. It is the one gate that turns patch day from silent divergence into a red run.
+**A missed or lagging label is caught** (Phase 6 Task 29). The patch label has three sources: the MetaTFT feed, which writes `patch:` into every generated curated file; the hand-written `meta-notes.yaml`, which drives the header pill and `/`; and the release file, which labels every synced match. `src/lib/curated/patch-consistency.test.ts` runs in `pnpm check` and asserts that every curated file of the newest set folder names the same base patch (one trailing mid-patch letter is ignored since T034, so a brief's `19.1c` agrees with the feed's `19.1`), and that the release file's newest row for that set is that base label. Since T045 the job adds the row itself, so on patch day the test stays red only until the brief for the new patch is written: it is the "write the brief" alarm, and it still catches a generated file that lands without its release row.
 
 ---
 

@@ -102,12 +102,20 @@ import { metatftAugmentInfo } from "@/lib/static/metatft-static";
 import { storedStaticSource } from "@/lib/static/sources";
 import { augmentText } from "@/lib/static/trait-text";
 import {
+  formatPatchReleases,
+  PATCH_RELEASES,
+  PATCH_RELEASES_FILE,
+  releaseDateFromDailyGames,
+  type PatchRelease,
+} from "@/lib/sync/patches";
+import {
   COMPS_ORIGIN,
   fetchAugmentTierList,
   fetchClusterInfo,
   fetchCompAugmentTiers,
   fetchCompDetails,
   fetchCompTotals,
+  fetchDailyGames,
   getJson,
   modal,
   parseFeedSet,
@@ -1021,6 +1029,25 @@ function reportAugments(plan: AugmentPlan) {
   console.log(plan.unchanged ? "  no change: the file already says exactly this" : "  grades or picks changed");
 }
 
+/**
+ * The release row for a patch `data/curated/patch-releases.json` does not list yet, dated
+ * from MetaTFT's daily game counts (architecture §6.4), and the file's new text. Undefined
+ * when the file already has the patch. Throws rather than guess a date.
+ */
+async function planPatchRelease(setId: number, feed: Feed): Promise<{ row: PatchRelease; text: string } | undefined> {
+  if (PATCH_RELEASES.some((release) => release.patch === feed.patch)) return undefined;
+  const unit = feed.rows[0];
+  if (!unit) throw new Error(`${SOURCE_NAME} reported patch ${feed.patch} with no unit rows to date it from.`);
+  const games = await fetchDailyGames({ setId, queue: RANKED_QUEUE, unit: unit.apiName });
+  const row: PatchRelease = {
+    set: setId,
+    patch: feed.patch,
+    released: releaseDateFromDailyGames(feed.patch, games),
+    source: "metatft",
+  };
+  return { row, text: formatPatchReleases([...PATCH_RELEASES, row]) };
+}
+
 async function main() {
   const { values } = parseArgs({
     options: {
@@ -1077,6 +1104,10 @@ async function main() {
     `Set ${setId}, patch ${championFeed.patch}: ${num(championFeed.games)} games, ` +
       `${championFeed.rows.length} unit and ${itemFeed.rows.length} item rows.`,
   );
+  const release = await planPatchRelease(setId, championFeed);
+  if (release) {
+    console.log(`New patch ${release.row.patch}: released ${release.row.released} by ${SOURCE_NAME}'s daily game counts.`);
+  }
 
   const plans = await Promise.all([
     planTierList({
@@ -1157,6 +1188,7 @@ async function main() {
         `${plural(writtenTiers.length, "tier list")} and ${plural(writtenComps.length, "comp")}` +
         (stale.length ? `, and remove ${plural(stale.length, "generated comp")}` : "") +
         (writeAugments ? ", and the augment tier list" : "") +
+        (release ? `, and add patch ${release.row.patch} to ${PATCH_RELEASES_FILE}` : "") +
         ".",
     );
     if (values.seed) console.log("--seed does nothing in a dry run; the files on disk did not change.");
@@ -1181,6 +1213,13 @@ async function main() {
   if (stale.length) console.log(`Removed ${plural(stale.length, "generated comp")} that left the selection.`);
   if (writeAugments) {
     console.log(`Wrote ${augments.file}. It is read at build time, so redeploy to publish it.`);
+  }
+  if (release) {
+    await writeFile(PATCH_RELEASES_FILE, release.text, "utf8");
+    console.log(
+      `Added patch ${release.row.patch} (released ${release.row.released}) to ${PATCH_RELEASES_FILE}. ` +
+        "It is read at build time; matches already stored keep their old label until pnpm rederive --all.",
+    );
   }
 
   if (values.seed) runSeed();

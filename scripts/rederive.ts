@@ -1,7 +1,7 @@
 /**
  * Recomputes `player_matches` from `matches.raw` with **0 Riot API calls**
  * (architecture §6.2). Run after changing `derive.ts` or `comp-signature.ts` and
- * bumping `DERIVED_VERSION`, or after adding a patch to `patches.ts`.
+ * bumping `DERIVED_VERSION`, or with `--all` after a row lands in `data/curated/patch-releases.json`.
  *
  *   pnpm rederive                 rows whose derived_version is behind
  *   pnpm rederive --all           every row

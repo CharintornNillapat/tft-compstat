@@ -118,6 +118,15 @@ describe("buildMetatftSnapshot", () => {
     expect(snapshot.set).toEqual({ id: 19, mutator: "TFTSet19", name: "Set 19", patch: "16.24.1", is_active: true });
   });
 
+  it("takes the set name from the lookup, and reads a blank one as Set <number>", () => {
+    const named = copy();
+    named._metadata.setName = "Neon Nights";
+    expect(build(named).set.name).toBe("Neon Nights");
+    const blank = copy();
+    blank._metadata.setName = "  ";
+    expect(build(blank).set.name).toBe("Set 19");
+  });
+
   it("refuses a lookup for another set", () => {
     const lookup = copy();
     lookup._metadata.set = "TFTSet18";

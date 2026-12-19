@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { parse } from "yaml";
 import { describe, expect, it } from "vitest";
-import { PATCH_RELEASES } from "@/lib/sync/patches";
+import { PATCH_RELEASES, PATCH_RELEASES_FILE } from "@/lib/sync/patches";
 
 /**
  * The patch label has three independent sources that nothing used to compare
@@ -10,11 +10,13 @@ import { PATCH_RELEASES } from "@/lib/sync/patches";
  *
  *   1. the MetaTFT feed, which writes `patch:` into every generated curated file
  *   2. `meta-notes.yaml`, hand-written, which drives the header pill and `/`
- *   3. `PATCH_RELEASES`, hand-written, which labels every synced match
+ *   3. `PATCH_RELEASES` (`data/curated/patch-releases.json`), which labels every
+ *      synced match; since T045 `pnpm sync:meta` adds the row for a new patch
  *
- * On patch day the feed moves on its own and the two hand-written ones do not, so
- * the site prints one patch, labels matches with another, and nothing goes red.
- * This test is what goes red.
+ * On patch day the feed moves on its own and the brief does not, so the site would
+ * print one patch in the header and another on the tier lists. This test is what goes
+ * red: until the brief is written, and whenever a generated file lands without its
+ * release row.
  */
 
 const CURATED = path.join(process.cwd(), "data", "curated");
@@ -69,9 +71,12 @@ describe(`patch labels agree across set ${setId}`, () => {
     expect(curated, "no patch to check against").not.toBeNull();
 
     const known = PATCH_RELEASES.filter((release) => release.set === setId).map((release) => release.patch);
-    // A missing line here mislabels every match played on this patch (architecture §6.4).
-    expect(known, `add { set: ${setId}, patch: "${curated}", released: "YYYY-MM-DD" } to src/lib/sync/patches.ts`)
-      .toContain(curated);
+    // A missing row mislabels every match played on this patch (architecture §6.4).
+    expect(
+      known,
+      `${PATCH_RELEASES_FILE} has no row for patch ${curated}: pnpm sync:meta adds it, or add ` +
+        `{"set":${setId},"patch":"${curated}","released":"YYYY-MM-DD","source":"hand"} by hand`,
+    ).toContain(curated);
   });
 
   it("the newest release in PATCH_RELEASES is the patch the site is showing", () => {

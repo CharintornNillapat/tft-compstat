@@ -54,12 +54,15 @@ async function getJson(url: string): Promise<unknown> {
 }
 
 /**
- * Trait types and tooltip text from MetaTFT's lookup, the only source that has either.
- * Each is undefined when unavailable, which leaves `traits.kind` and the text columns
- * untouched rather than clearing them: a tooltip loses a subtitle or a paragraph, and
- * nothing else depends on either.
+ * Trait types and tooltip text from MetaTFT's lookup, the only source that has either,
+ * and the set's name. Each is undefined when unavailable, which leaves `traits.kind` and
+ * the text columns untouched rather than clearing them: a tooltip loses a subtitle or a
+ * paragraph, and nothing else depends on either. The name then comes from CommunityDragon
+ * (`setDisplayName`).
  */
-async function fetchLookup(setId: number): Promise<{ traitKinds?: Map<string, TraitKind>; tooltips?: TooltipSource }> {
+async function fetchLookup(
+  setId: number,
+): Promise<{ traitKinds?: Map<string, TraitKind>; tooltips?: TooltipSource; setName?: string }> {
   try {
     const lookup = await fetchSetLookup(setId);
     const units = parseLookupEntries(lookupUnitSchema, lookup.units);
@@ -76,9 +79,10 @@ async function fetchLookup(setId: number): Promise<{ traitKinds?: Map<string, Tr
         lookup.patch && units.parsed.length
           ? { source: lookup.patch, units: units.parsed, items: new Map(items.parsed.map((item) => [item.apiName, item])) }
           : undefined,
+      setName: lookup.setName ?? undefined,
     };
   } catch (error) {
-    console.warn(`MetaTFT lookup unavailable (${(error as Error).message}); trait types and tooltip text left as they were.`);
+    console.warn(`MetaTFT lookup unavailable (${(error as Error).message}); trait types and tooltip text left as they were, set name from CommunityDragon.`);
     return {};
   }
 }
@@ -127,11 +131,11 @@ function printSummary({ set, traits, champions, items, warnings }: StaticSnapsho
 
 async function loadCdragon(data: CdragonTft, patch: string, setNumber: number | undefined): Promise<StaticSnapshot> {
   const picked = pickSet(data, setNumber);
-  const [{ traitKinds, tooltips }, plannerCodes] = await Promise.all([
+  const [{ traitKinds, tooltips, setName }, plannerCodes] = await Promise.all([
     fetchLookup(picked.number),
     fetchPlannerCodes(patch, picked.mutator),
   ]);
-  const snapshot = buildStaticSnapshot(data, { patch, setNumber, traitKinds, plannerCodes, tooltips });
+  const snapshot = buildStaticSnapshot(data, { patch, setNumber, traitKinds, plannerCodes, tooltips, setName });
   printSummary(snapshot);
   return snapshot;
 }
