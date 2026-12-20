@@ -3,22 +3,21 @@
 # treated as hand-written, and is never overwritten or pruned.
 #
 # Source: MetaTFT https://api-hc.metatft.com/tft-comps-api, cluster gu-feng-xayah-leona, DIAMOND+.
-# Sample: 14,173 boards, avg 4.30, patch 19.2, set 19.
+# Sample: 15,273 boards, avg 4.32, patch 19.2, set 19.
 # Board, stars and items are each unit's most-played choice in this comp.
 # The comps feed ignores rank and day filters, so the bracket above is applied here
 # from its own per-rank breakdown. It publishes no placement histogram, so there is
 # no top4_rate to write.
 slug: gu-feng-xayah-leona
 name: Gu Feng Xayah Leona
-tier: S
+tier: A
 style: fast9
 difficulty: 3
 patch: "19.2"
 order: 16
-gem: true
-summary: "Ends at level 9 with Xayah carrying. MetaTFT DIAMOND+: 14,173 boards, avg 4.30, picked 2.2% of boards."
-avg_place: 4.3
-pick_rate: 2.16
+summary: "Ends at level 9 with Xayah carrying. MetaTFT DIAMOND+: 15,273 boards, avg 4.32, picked 2.1% of boards."
+avg_place: 4.32
+pick_rate: 2.15
 level_recommended: 9
 early_units: [ DA_Annie19, DA_Gnar19, DA_Karthus19, DA_Olaf19 ]
 flex_units: [ DA_Rell19 ]
@@ -43,4 +42,4 @@ guide: |-
 
   **Positioning:** every unit is on the hex it was played on most often in this comp, so treat it as a starting point rather than a solved board.
 
-  _Generated from MetaTFT DIAMOND+ boards on patch 19.2: 14,173 boards, avg 4.30. These are the boards people played, not a plan somebody wrote — read the numbers before trusting the comp._
+  _Generated from MetaTFT DIAMOND+ boards on patch 19.2: 15,273 boards, avg 4.32. These are the boards people played, not a plan somebody wrote — read the numbers before trusting the comp._

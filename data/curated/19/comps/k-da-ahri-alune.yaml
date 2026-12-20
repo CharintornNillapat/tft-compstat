@@ -3,7 +3,7 @@
 # treated as hand-written, and is never overwritten or pruned.
 #
 # Source: MetaTFT https://api-hc.metatft.com/tft-comps-api, cluster k-da-ahri-alune, DIAMOND+.
-# Sample: 29,971 boards, avg 4.61, patch 19.2, set 19.
+# Sample: 27,638 boards, avg 4.67, patch 19.2, set 19.
 # Board, stars and items are each unit's most-played choice in this comp.
 # The comps feed ignores rank and day filters, so the bracket above is applied here
 # from its own per-rank breakdown. It publishes no placement histogram, so there is
@@ -14,10 +14,10 @@ tier: B
 style: fast8
 difficulty: 2
 patch: "19.2"
-order: 8
-summary: "Ends at level 8 with Ahri carrying. MetaTFT DIAMOND+: 29,971 boards, avg 4.61, picked 4.6% of boards."
-avg_place: 4.61
-pick_rate: 4.57
+order: 12
+summary: "Ends at level 8 with Ahri carrying. MetaTFT DIAMOND+: 27,638 boards, avg 4.67, picked 3.9% of boards."
+avg_place: 4.67
+pick_rate: 3.89
 level_recommended: 8
 early_units: [ DA_Annie19, DA_Gnar19, DA_Karthus19, DA_Olaf19 ]
 flex_units: [ DA_DrMundo19, DA_Nidalee19, DA_Aphelios19 ]
@@ -25,10 +25,10 @@ board:
   - { unit: DA_Leona19, row: 0, col: 4, items: [ DA_ThiefsGloves ] }
   - { unit: DA_Garen19, row: 0, col: 3, carry: true, priority: 2, items: [ DA_GargoyleStoneplate, DA_SteraksGage, DA_SteraksGage ] }
   - { unit: DA_Alune19, row: 3, col: 5, carry: true, priority: 3, items: [ DA_Morellonomicon, DA_SpearOfShojin, DA_VoidStaff ] }
-  - { unit: DA_19_Ahri, row: 3, col: 6, carry: true, priority: 1, items: [ DA_JeweledGauntlet, DA_SpearOfShojin, DA_StrikersFlail ] }
   - { unit: DA_KSante19, row: 0, col: 2, items: [ DA_ThiefsGloves ] }
-  - { unit: DA_Malzahar19, row: 3, col: 4, items: [ DA_Manager19_Emblem ] }
+  - { unit: DA_19_Ahri, row: 3, col: 6, carry: true, priority: 1, items: [ DA_JeweledGauntlet, DA_SpearOfShojin, DA_StrikersFlail ] }
   - { unit: DA_Yone19, row: 3, col: 3, items: [ DA_ThiefsGloves ] }
+  - { unit: DA_Malzahar19, row: 3, col: 4, items: [ DA_Manager19_Emblem ] }
   - { unit: DA_Viego19, row: 3, col: 2, items: [ DA_ThiefsGloves ] }
 guide: |-
   **Early:** the most-played opener is Annie, Gnar, Karthus, Olaf.
@@ -42,4 +42,4 @@ guide: |-
 
   **Positioning:** every unit is on the hex it was played on most often in this comp, so treat it as a starting point rather than a solved board.
 
-  _Generated from MetaTFT DIAMOND+ boards on patch 19.2: 29,971 boards, avg 4.61. These are the boards people played, not a plan somebody wrote — read the numbers before trusting the comp._
+  _Generated from MetaTFT DIAMOND+ boards on patch 19.2: 27,638 boards, avg 4.67. These are the boards people played, not a plan somebody wrote — read the numbers before trusting the comp._
