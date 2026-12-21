@@ -51,20 +51,21 @@ openers:
       - k-da-qiyana
       - k-da-seraphine
     notes: Jax holds items while Seraphine anchors the frontline. Pivot toward Bodyguard Jax Seraphine.
-  - name: Frontman Core
+  - name: Ionic Spark Arcanists
     tier: A
     core_units:
-      - DA_Gnar19
-      - DA_Illaoi19
-      - DA_Sett19
+      - DA_Annie19
+      - DA_Elise19
+      - DA_Yunara19
+      - DA_Ziggs19
     slammable_items:
-      - DA_InfinityEdge
-      - DA_SpearOfShojin
-      - DA_StrikersFlail
+      - DA_Crownguard
+      - DA_GargoyleStoneplate
+      - DA_SpiritVisage
     transition_to:
-      - illbeats-draven
-      - bodyguard-jax-seraphine
-    notes: Gnar holds items while Illaoi anchors the frontline. Pivot toward Illbeats Draven.
+      - ionic-spark-jinx-frontman
+      - ionic-spark-jinx-yuumi
+    notes: Annie holds items while Elise anchors the frontline. Pivot toward Ionic Spark Jinx Frontman.
   - name: Pentakill Juggernauts
     tier: A
     core_units:
@@ -111,18 +112,18 @@ openers:
       - beach-pop-zac-yuumi
       - ionic-spark-jinx-frontman
     notes: Annie holds items while Taric anchors the frontline. Pivot toward Beach Pop Ashe Annie.
-  - name: Ionic Spark Arcanists
+  - name: Beach Pop Arcanists
     tier: B
     core_units:
       - DA_Annie19
-      - DA_Elise19
-      - DA_Yunara19
-      - DA_Ziggs19
+      - DA_Renekton19
+      - DA_Taric19
+      - DA_Zoe19
     slammable_items:
+      - DA_Morellonomicon
+      - DA_VoidStaff
       - DA_Crownguard
-      - DA_GargoyleStoneplate
-      - DA_SpiritVisage
     transition_to:
-      - ionic-spark-jinx-yuumi
-      - ionic-spark-jinx-frontman
-    notes: Annie holds items while Elise anchors the frontline. Pivot toward Ionic Spark Jinx Frontman.
+      - beach-pop-zac-yuumi
+      - beach-pop-ashe-annie
+    notes: Annie holds items while Taric anchors the frontline. Pivot toward Beach Pop Zac Yuumi.
