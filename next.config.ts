@@ -13,6 +13,12 @@ const nextConfig: NextConfig = {
     // A pinned URL's content never changes, so keep optimized copies for 31 days.
     minimumCacheTTL: 2_678_400,
   },
+  experimental: {
+    // Next.js 16.4+ defaults this to "security": `next build` checks for advisories and stops
+    // a build that a coding agent runs, and `next dev` adds an upgrade block to AGENTS.md.
+    // Upgrades here go through Dependabot pull requests (.github/dependabot.yml) instead (T047).
+    agentUpgrade: false,
+  },
 };
 
 export default nextConfig;

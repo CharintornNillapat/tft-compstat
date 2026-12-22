@@ -4,7 +4,7 @@ A minimalist, dark, data-dense TFT companion site for a second monitor: curated 
 
 - **Live:** https://tft-compstat.vercel.app
 - **Design docs:** [`context/architecture.md`](context/architecture.md) (the source of truth) and [`context/roadmap.md`](context/roadmap.md). Keep them current when behaviour changes.
-- **Stack:** Next.js 16.3 (App Router, Cache Components), React 19.2, TypeScript strict, Tailwind v4, Supabase Postgres, Vercel Hobby, pnpm 12.
+- **Stack:** Next.js 16.5 (App Router, Cache Components), React 19.3, TypeScript strict, Tailwind v4, Supabase Postgres, Vercel Hobby, pnpm 12.
 
 **The one principle worth remembering:** page renders never call Riot. Pages only read Supabase. Riot is called only by `SyncService`, behind a DB lock and cooldown. Everything in this runbook follows from that — a broken Riot key degrades *freshness*, never *content*.
 
