@@ -52,7 +52,7 @@ A minimalist, dark, data-dense TFT companion site built for a second monitor whi
 
 | Layer | Choice | Notes |
 |---|---|---|
-| Framework | Next.js 16.3 (Turbopack), App Router, React 19.2, TypeScript `strict` + `noUncheckedIndexedAccess` | Server Components by default; Server Actions for mutations; `after()` for background sync; **Cache Components enabled** (§8) |
+| Framework | Next.js 16.5 (Turbopack), App Router, React 19.3, TypeScript `strict` + `noUncheckedIndexedAccess` | Server Components by default; Server Actions for mutations; `after()` for background sync; **Cache Components enabled** (§8) |
 | Styling | Tailwind CSS v4, dark only | Design tokens in `@theme` (`src/app/globals.css`); `tabular-nums` everywhere |
 | DB | Supabase Postgres + RLS | Supabase CLI migrations in `supabase/migrations/`; generated types in `src/lib/supabase/types.ts` |
 | Validation | Zod | Env vars, YAML seeds, Riot DTO subset |
