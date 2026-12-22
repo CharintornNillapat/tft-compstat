@@ -27,6 +27,7 @@ Models: `TFT Lead` claude-opus-5-5, `TFT Builder` claude-sonnet-5-5, `TFT Review
 - Done 2026-12-22: check that GitHub accepted `.github/dependabot.yml` (Insights, Dependency graph, Dependabot) and read the first Dependabot pull request; its CI build is expected red without secrets (D6), so the Lead runs the gates locally before the owner merges one.
 
 ## Gates
+- Close 2026-12-22 (owner `record`): `main` = `origin/main` = `9f1152a`, tree clean, phase branch deleted locally. Open pull requests: Dependabot #14 and #15 only. Phase 11 closed.
 - Post-merge 2026-12-22: PR #13 merged at 02:45 UTC as `e8feca5` (merge commit, parents `dae6165` and `ff929b8`). CI on `main` success, Vercel production success. Live read-only GETs on https://tft-compstat.vercel.app: `/`, `/comps`, `/comps/bodyguard-jax-seraphine`, `/bis`, `/me`, `/tiers/champions`, `/planner` all 200 (0.5 to 1.1 s), `/_next/image` 200 image/png, `/comps` still "Updated Dec 21, 2026". Dependabot read the config: 4 "Dependabot Updates" runs succeeded and opened PR #14 (npm-minor-and-patch, 8 updates) and PR #15 (npm-major: eslint 10, supabase CLI 3, typescript 7).
 - Dependabot PR checks: #14 passes typecheck, lint and test and fails only at Build (`Invalid Supabase (public) environment variables`), as D6 expects. #15 fails at lint: `typescript-eslint does not support TS 7.0`, a real incompatibility; do not merge it.
 - Release 2026-12-22 (owner order of 2026-12-22 covers `release`): branch pushed, PR #13 opened; checks `check`, Vercel and Vercel Preview Comments all SUCCESS, mergeable CLEAN. Waiting for the owner to merge with Create a merge commit.
@@ -35,5 +36,8 @@ Models: `TFT Lead` claude-opus-5-5, `TFT Builder` claude-sonnet-5-5, `TFT Review
 - Preflight 2026-12-22: `main` = `origin/main` = `dae6165`, tree clean, pre-push hook matches (line endings aside), `gh` signed in, pnpm 12.3.4.
 
 ## Suggested next work
-- Dependabot PR #14 (minor and patch): the Lead runs the gates locally on its branch, then the owner may merge it. PR #15 (majors): owner closes it or leaves it; it cannot pass until typescript-eslint supports TS 7.
-- Stability phase from the 2026-12-21 audit: single-call set switch (`scripts/sync-static.ts` `writeSnapshot`), `error.tsx` and `loading.tsx`, no service-role key in CI builds, security headers.
+- Dependabot PR #14 (8 minor and patch updates): the Lead checks out its branch read-only, runs install, audit, `pnpm check`, `pnpm build` and the local smoke check, and reports; the owner then merges it on GitHub.
+- Dependabot PR #15 (eslint 10, supabase CLI 3, typescript 7): close it on GitHub; it cannot pass until typescript-eslint supports TS 7 (ledger follow-up). Optionally ignore the typescript major in `.github/dependabot.yml`.
+- Phase 12 stability (strict, pause after spec), from the 2026-12-21 audit: lazy `/me` admin client so CI and Dependabot builds need no service-role key; single-call set switch in `scripts/sync-static.ts` `writeSnapshot` (database function); `error.tsx` and `loading.tsx`; security headers (CSP, X-Frame-Options, nosniff, Referrer-Policy).
+- Small tests and CI: `writePrepared` write-level test, `actionlint` in CI, `planPatchRelease` test, BIS and augment patch-consistency (ledger rows 42, 51, 52).
+- Cleanup: T036 `.gitattributes`, stale Set 18 comments, `context/architecture.md:392`, `/me` match count via `count` instead of fetching ids.
