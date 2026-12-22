@@ -18,9 +18,25 @@ openers:
       - DA_JeweledGauntlet
     transition_to:
       - swiftstriker-kayle
-      - rock-aurora
       - pentakill-yorick
+      - gu-feng-xayah-leona
     notes: Annie holds items while Olaf anchors the frontline. Pivot toward Gu Feng Xayah Leona.
+  - name: Pentakill Juggernauts
+    tier: S
+    core_units:
+      - DA_Gnar19
+      - DA_Karthus19
+      - DA_Olaf19
+      - DA_Taric19
+    slammable_items:
+      - DA_LastWhisper
+      - DA_Crownguard
+      - DA_GargoyleStoneplate
+    transition_to:
+      - juggernaut-vayne-graves
+      - juggernaut-vayne-twisted-fate
+      - gu-feng-xayah-wukong
+    notes: Karthus holds items while Olaf anchors the frontline. Pivot toward Gu Feng Xayah Wukong.
   - name: True Damage Bodyguards
     tier: S
     core_units:
@@ -35,22 +51,6 @@ openers:
       - k-da-qiyana
       - true-damage-senna-amumu
     notes: Qiyana holds items while Kennen anchors the frontline. Pivot toward K/DA Qiyana.
-  - name: Bodyguard Swarm
-    tier: S
-    core_units:
-      - DA_Jax19
-      - DA_Kennen19
-      - DA_Lillia19
-      - DA_Seraphine19_Indie
-    slammable_items:
-      - DA_SpearOfShojin
-      - DA_Bloodthirster
-      - DA_TitansResolve
-    transition_to:
-      - bodyguard-jax-seraphine
-      - k-da-qiyana
-      - k-da-seraphine
-    notes: Jax holds items while Seraphine anchors the frontline. Pivot toward Bodyguard Jax Seraphine.
   - name: Ionic Spark Arcanists
     tier: A
     core_units:
@@ -66,21 +66,22 @@ openers:
       - ionic-spark-jinx-frontman
       - ionic-spark-jinx-yuumi
     notes: Annie holds items while Elise anchors the frontline. Pivot toward Ionic Spark Jinx Frontman.
-  - name: Pentakill Juggernauts
+  - name: Bodyguard Swarm
     tier: A
     core_units:
-      - DA_Gnar19
-      - DA_Karthus19
-      - DA_Olaf19
-      - DA_Taric19
+      - DA_Jax19
+      - DA_Kennen19
+      - DA_Lillia19
+      - DA_Seraphine19_Indie
     slammable_items:
-      - DA_Crownguard
-      - DA_GargoyleStoneplate
-      - DA_SpiritVisage
+      - DA_SpearOfShojin
+      - DA_Bloodthirster
+      - DA_TitansResolve
     transition_to:
-      - juggernaut-vayne-graves
-      - juggernaut-vayne-twisted-fate
-    notes: Karthus holds items while Olaf anchors the frontline. Pivot toward Juggernaut Vayne Graves.
+      - bodyguard-jax-seraphine
+      - k-da-qiyana
+      - true-damage-senna-amumu
+    notes: Jax holds items while Seraphine anchors the frontline. Pivot toward Bodyguard Jax Seraphine.
   - name: Classical Swarm
     tier: A
     core_units:
@@ -94,7 +95,7 @@ openers:
       - DA_SpiritVisage
     transition_to:
       - classical-thresh-mel
-      - bodyguard-jax-seraphine
+      - juggernaut-vayne-graves
     notes: Samira holds items while Nasus anchors the frontline. Pivot toward Classical Thresh Mel.
   - name: Arcanist Juggernauts
     tier: A

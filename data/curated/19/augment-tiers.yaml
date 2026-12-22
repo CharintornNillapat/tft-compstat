@@ -2,13 +2,13 @@
 # The next sync rewrites this file.
 #
 # Source: MetaTFT https://api-hc.metatft.com/tft-stat-api/augments_tiers (grades) and https://api-hc.metatft.com/tft-comps-api/comp_augment_tiers
-# (per comp), updated 2026-12-21T09:56:26.987Z. Names and rarity: MetaTFT's set 19 lookup. Icons: Data Dragon 16.24.1. No text.
+# (per comp), updated 2026-12-22T09:43:38.983Z. Names and rarity: MetaTFT's set 19 lookup. Icons: Data Dragon 16.24.1. No text.
 # Tiers are MetaTFT's S-D grades with D folded into C, not percentile bands: Riot's match data
 # for set 19 carries no augments, so there is no placement to rank them by.
 # A comp's picks are its guide's best grades, preferring augments it rates above the other guides
 # on average, one per augment family, and only from a guide whose named carries the comp fields.
 patch: "19.2"
-source: "MetaTFT augment tier list by META Spencer, updated 2026-12-21. Expert grades rather than placement stats: set 19 match data carries no augments."
+source: "MetaTFT augment tier list by META Spencer, updated 2026-12-22. Expert grades rather than placement stats: set 19 match data carries no augments."
 augments:
   - api_name: DA_TheDrop
     name: The Drop
@@ -1295,11 +1295,6 @@ augments:
     rarity: Prismatic
     tier: B
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_Min_Max.png
-  - api_name: DA_19_MosherCrown
-    name: Slayer Crown
-    rarity: Prismatic
-    tier: B
-    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_19_MosherCrown.png
   - api_name: DA_LivingForge
     name: Living Forge
     rarity: Prismatic
@@ -1765,6 +1760,11 @@ augments:
     rarity: Prismatic
     tier: C
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_Oceansong19_EconAugment.png
+  - api_name: DA_19_MosherCrown
+    name: Slayer Crown
+    rarity: Prismatic
+    tier: C
+    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_19_MosherCrown.png
   - api_name: DA_Heavenscale19_TheImmortalJourney
     name: The Immortal Journey
     rarity: Prismatic
@@ -1837,6 +1837,3 @@ comps:
   k-da-ahri-garen:
     source: AHRI > Lvl 8 push
     augments: [ DA_FlowingTears, DA_SmallGrabBag, DA_BigGrabBag, DA_HoldTheLine, DA_WandOverflow ]
-  k-da-seraphine:
-    source: NEEKO > K/DA > Lvl 5 & 6 reroll
-    augments: [ DA_PandorasBench, DA_FlowingTears, DA_ConstructACompanion, DA_PrismaticTicket, DA_WandOverflow, DA_Cloning ]
