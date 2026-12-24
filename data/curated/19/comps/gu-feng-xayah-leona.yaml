@@ -3,7 +3,7 @@
 # treated as hand-written, and is never overwritten or pruned.
 #
 # Source: MetaTFT https://api-hc.metatft.com/tft-comps-api, cluster gu-feng-xayah-leona, DIAMOND+.
-# Sample: 19,307 boards, avg 4.35, patch 19.2, set 19.
+# Sample: 21,006 boards, avg 4.36, patch 19.2, set 19.
 # Board, stars and items are each unit's most-played choice in this comp.
 # The comps feed ignores rank and day filters, so the bracket above is applied here
 # from its own per-rank breakdown. It publishes no placement histogram, so there is
@@ -14,10 +14,10 @@ tier: A
 style: fast9
 difficulty: 3
 patch: "19.2"
-order: 16
-summary: "Ends at level 9 with Xayah carrying. MetaTFT DIAMOND+: 19,307 boards, avg 4.35, picked 2.2% of boards."
-avg_place: 4.35
-pick_rate: 2.16
+order: 15
+summary: "Ends at level 9 with Xayah carrying. MetaTFT DIAMOND+: 21,006 boards, avg 4.36, picked 2.2% of boards."
+avg_place: 4.36
+pick_rate: 2.18
 level_recommended: 9
 early_units: [ DA_Annie19, DA_Gnar19, DA_Karthus19, DA_Olaf19 ]
 flex_units: [ DA_Rell19 ]
@@ -28,8 +28,8 @@ board:
   - { unit: DA_Janna19, row: 3, col: 5, star: 1, items: [ DA_Morellonomicon ] }
   - { unit: DA_KSante19, row: 0, col: 1, items: [ DA_ThiefsGloves ] }
   - { unit: DA_LeeSin19, row: 2, col: 6, star: 1, items: [ DA_ThiefsGloves ] }
-  - { unit: DA_Alune19, row: 3, col: 4, items: [ DA_ThiefsGloves ] }
   - { unit: DA_DrMundo19, row: 0, col: 4, star: 1, items: [ DA_ThiefsGloves ] }
+  - { unit: DA_Alune19, row: 3, col: 4, items: [ DA_ThiefsGloves ] }
   - { unit: DA_MissFortune19, row: 3, col: 0, star: 1, items: [ DA_ThiefsGloves ] }
 guide: |-
   **Early:** the most-played opener is Annie, Gnar, Karthus, Olaf.
@@ -42,4 +42,4 @@ guide: |-
 
   **Positioning:** every unit is on the hex it was played on most often in this comp, so treat it as a starting point rather than a solved board.
 
-  _Generated from MetaTFT DIAMOND+ boards on patch 19.2: 19,307 boards, avg 4.35. These are the boards people played, not a plan somebody wrote — read the numbers before trusting the comp._
+  _Generated from MetaTFT DIAMOND+ boards on patch 19.2: 21,006 boards, avg 4.36. These are the boards people played, not a plan somebody wrote — read the numbers before trusting the comp._

@@ -2,13 +2,13 @@
 # The next sync rewrites this file.
 #
 # Source: MetaTFT https://api-hc.metatft.com/tft-stat-api/augments_tiers (grades) and https://api-hc.metatft.com/tft-comps-api/comp_augment_tiers
-# (per comp), updated 2026-12-23T09:24:22.229Z. Names and rarity: MetaTFT's set 19 lookup. Icons: Data Dragon 16.24.1. No text.
+# (per comp), updated 2026-12-24T09:38:57.524Z. Names and rarity: MetaTFT's set 19 lookup. Icons: Data Dragon 16.24.1. No text.
 # Tiers are MetaTFT's S-D grades with D folded into C, not percentile bands: Riot's match data
 # for set 19 carries no augments, so there is no placement to rank them by.
 # A comp's picks are its guide's best grades, preferring augments it rates above the other guides
 # on average, one per augment family, and only from a guide whose named carries the comp fields.
 patch: "19.2"
-source: "MetaTFT augment tier list by META Spencer, updated 2026-12-23. Expert grades rather than placement stats: set 19 match data carries no augments."
+source: "MetaTFT augment tier list by META Spencer, updated 2026-12-24. Expert grades rather than placement stats: set 19 match data carries no augments."
 augments:
   - api_name: DA_TheDrop
     name: The Drop
@@ -100,6 +100,11 @@ augments:
     rarity: Prismatic
     tier: S
     icon_url: null
+  - api_name: DA_TheTower
+    name: The Tower
+    rarity: Silver
+    tier: S
+    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_TheTower.png
   - api_name: DA_BeltSmith1
     name: Beltsmith
     rarity: Silver
@@ -425,11 +430,6 @@ augments:
     rarity: Prismatic
     tier: A
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_TonsOfStatsII.png
-  - api_name: DA_StarOfTheShow
-    name: Star of the Show
-    rarity: Prismatic
-    tier: A
-    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_StarOfTheShow.png
   - api_name: DA_NestingAnvilsPlus
     name: Nesting Anvils+
     rarity: Prismatic
@@ -540,11 +540,6 @@ augments:
     rarity: Prismatic
     tier: A
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_BaronsLair.png
-  - api_name: DA_TheTower
-    name: The Tower
-    rarity: Silver
-    tier: A
-    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_TheTower.png
   - api_name: DA_19_AimHigh
     name: Aim High
     rarity: Gold
@@ -605,6 +600,16 @@ augments:
     rarity: Prismatic
     tier: A
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_MadScience.png
+  - api_name: DA_SubmitToThePit
+    name: Submit to the Pit
+    rarity: Gold
+    tier: A
+    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_SubmitToThePit.png
+  - api_name: DA_CapitalGainsI
+    name: Capital Gains
+    rarity: Silver
+    tier: A
+    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_CapitalGainsI.png
   - api_name: DA_AugmentedPower
     name: Augmented Power
     rarity: Silver
@@ -615,11 +620,6 @@ augments:
     rarity: Silver
     tier: B
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_FourFourTime.png
-  - api_name: DA_CapitalGainsI
-    name: Capital Gains
-    rarity: Silver
-    tier: B
-    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_CapitalGainsI.png
   - api_name: DA_CelestialBlessingI
     name: Celestial Blessing
     rarity: Silver
@@ -820,11 +820,6 @@ augments:
     rarity: Gold
     tier: B
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_ZZRotAugment.png
-  - api_name: DA_SubmitToThePit
-    name: Submit to the Pit
-    rarity: Gold
-    tier: B
-    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_SubmitToThePit.png
   - api_name: DA_BonusGift
     name: Bonus Gifts
     rarity: Gold
@@ -1430,6 +1425,11 @@ augments:
     rarity: Silver
     tier: B
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_KickStart.png
+  - api_name: DA_StarOfTheShow
+    name: Star of the Show
+    rarity: Prismatic
+    tier: B
+    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_StarOfTheShow.png
   - api_name: DA_Corrosion
     name: Corrosion
     rarity: Silver
@@ -1827,10 +1827,10 @@ comps:
     augments: [ DA_VerticalityI, DA_FighterApprentice, DA_IonicSpark19_LightUpTheSky, DA_IonicSpark19_OurHeartsAligned ]
   juggernaut-vayne-graves:
     source: VAYNE > Lvl 8 push
-    augments: [ DA_Swordsmith, DA_BodyguardTraining, DA_BonusGift, DA_SwordOverflow ]
+    augments: [ DA_BodyguardTraining, DA_Swordsmith, DA_BonusGift, DA_SwordOverflow ]
   juggernaut-vayne-twisted-fate:
     source: VAYNE > Lvl 8 push
-    augments: [ DA_Swordsmith, DA_BodyguardTraining, DA_BonusGift, DA_SwordOverflow ]
+    augments: [ DA_BodyguardTraining, DA_Swordsmith, DA_BonusGift, DA_SwordOverflow ]
   k-da-ahri-alune:
     source: AHRI > Lvl 8 push
     augments: [ DA_FlowingTears, DA_SmallGrabBag, DA_CalculatedLoss, DA_BigGrabBag, DA_HoldTheLine, DA_WandOverflow ]

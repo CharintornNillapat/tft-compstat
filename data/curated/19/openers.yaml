@@ -15,7 +15,7 @@ openers:
     slammable_items:
       - DA_SpearOfShojin
       - DA_GargoyleStoneplate
-      - DA_SpiritVisage
+      - DA_JeweledGauntlet
     transition_to:
       - swiftstriker-kayle
       - pentakill-yorick
@@ -35,8 +35,38 @@ openers:
       - k-da-qiyana
       - true-damage-senna-amumu
     notes: Qiyana holds items while Kennen anchors the frontline. Pivot toward K/DA Qiyana.
+  - name: Ionic Spark Arcanists
+    tier: A
+    core_units:
+      - DA_Annie19
+      - DA_Elise19
+      - DA_Yunara19
+      - DA_Ziggs19
+    slammable_items:
+      - DA_GargoyleStoneplate
+      - DA_SpiritVisage
+      - DA_WarmogsArmor
+    transition_to:
+      - ionic-spark-jinx-frontman
+      - ionic-spark-jinx-yuumi
+    notes: Annie holds items while Elise anchors the frontline. Pivot toward Ionic Spark Jinx Frontman.
+  - name: Pentakill Juggernauts
+    tier: A
+    core_units:
+      - DA_Gnar19
+      - DA_Karthus19
+      - DA_Olaf19
+      - DA_Taric19
+    slammable_items:
+      - DA_Crownguard
+      - DA_GargoyleStoneplate
+      - DA_SpiritVisage
+    transition_to:
+      - juggernaut-vayne-graves
+      - juggernaut-vayne-twisted-fate
+    notes: Karthus holds items while Olaf anchors the frontline. Pivot toward Juggernaut Vayne Graves.
   - name: Bodyguard Swarm
-    tier: S
+    tier: A
     core_units:
       - DA_Jax19
       - DA_Kennen19
@@ -51,37 +81,6 @@ openers:
       - k-da-qiyana
       - true-damage-senna-amumu
     notes: Jax holds items while Seraphine anchors the frontline. Pivot toward Bodyguard Jax Seraphine.
-  - name: Pentakill Juggernauts
-    tier: A
-    core_units:
-      - DA_Gnar19
-      - DA_Karthus19
-      - DA_Olaf19
-      - DA_Taric19
-    slammable_items:
-      - DA_LastWhisper
-      - DA_Crownguard
-      - DA_GargoyleStoneplate
-    transition_to:
-      - juggernaut-vayne-graves
-      - juggernaut-vayne-twisted-fate
-      - gu-feng-xayah-wukong
-    notes: Karthus holds items while Olaf anchors the frontline. Pivot toward Gu Feng Xayah Wukong.
-  - name: Ionic Spark Arcanists
-    tier: A
-    core_units:
-      - DA_Annie19
-      - DA_Elise19
-      - DA_Yunara19
-      - DA_Ziggs19
-    slammable_items:
-      - DA_Crownguard
-      - DA_GargoyleStoneplate
-      - DA_SpiritVisage
-    transition_to:
-      - ionic-spark-jinx-frontman
-      - ionic-spark-jinx-yuumi
-    notes: Annie holds items while Elise anchors the frontline. Pivot toward Ionic Spark Jinx Frontman.
   - name: Classical Swarm
     tier: A
     core_units:
@@ -95,7 +94,7 @@ openers:
       - DA_SpiritVisage
     transition_to:
       - classical-thresh-mel
-      - bodyguard-jax-seraphine
+      - k-da-qiyana
     notes: Samira holds items while Nasus anchors the frontline. Pivot toward Classical Thresh Mel.
   - name: Arcanist Juggernauts
     tier: A
