@@ -2,13 +2,13 @@
 # The next sync rewrites this file.
 #
 # Source: MetaTFT https://api-hc.metatft.com/tft-stat-api/augments_tiers (grades) and https://api-hc.metatft.com/tft-comps-api/comp_augment_tiers
-# (per comp), updated 2026-12-24T09:38:57.524Z. Names and rarity: MetaTFT's set 19 lookup. Icons: Data Dragon 16.24.1. No text.
+# (per comp), updated 2026-12-25T09:42:34.797Z. Names and rarity: MetaTFT's set 19 lookup. Icons: Data Dragon 16.24.1. No text.
 # Tiers are MetaTFT's S-D grades with D folded into C, not percentile bands: Riot's match data
 # for set 19 carries no augments, so there is no placement to rank them by.
 # A comp's picks are its guide's best grades, preferring augments it rates above the other guides
 # on average, one per augment family, and only from a guide whose named carries the comp fields.
 patch: "19.2"
-source: "MetaTFT augment tier list by META Spencer, updated 2026-12-24. Expert grades rather than placement stats: set 19 match data carries no augments."
+source: "MetaTFT augment tier list by META Spencer, updated 2026-12-25. Expert grades rather than placement stats: set 19 match data carries no augments."
 augments:
   - api_name: DA_TheDrop
     name: The Drop
@@ -105,6 +105,16 @@ augments:
     rarity: Silver
     tier: S
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_TheTower.png
+  - api_name: DA_Renegade19_HighRolling
+    name: High Rolling
+    rarity: Gold
+    tier: S
+    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_Renegade19_HighRolling.png
+  - api_name: DA_CheatCode
+    name: Cheat Code
+    rarity: Silver
+    tier: S
+    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_CheatCode.png
   - api_name: DA_BeltSmith1
     name: Beltsmith
     rarity: Silver
@@ -320,11 +330,6 @@ augments:
     rarity: Gold
     tier: A
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_SlamminPlus.png
-  - api_name: DA_Renegade19_HighRolling
-    name: High Rolling
-    rarity: Gold
-    tier: A
-    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_Renegade19_HighRolling.png
   - api_name: DA_SoloPlate
     name: Solo Plate
     rarity: Gold
@@ -405,11 +410,6 @@ augments:
     rarity: Prismatic
     tier: A
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_InvestedPlusPlus.png
-  - api_name: DA_CheatCode
-    name: Cheat Code
-    rarity: Silver
-    tier: A
-    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_CheatCode.png
   - api_name: DA_BigGrabBag
     name: Big Grab Bag
     rarity: Gold
@@ -1430,6 +1430,11 @@ augments:
     rarity: Prismatic
     tier: B
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_StarOfTheShow.png
+  - api_name: DA_Jazz19_DigOnThis
+    name: Dig on This
+    rarity: Gold
+    tier: B
+    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_Jazz19_DigOnThis.png
   - api_name: DA_Corrosion
     name: Corrosion
     rarity: Silver
@@ -1745,11 +1750,6 @@ augments:
     rarity: Gold
     tier: C
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_DemonVision19_RockAllNite.png
-  - api_name: DA_Jazz19_DigOnThis
-    name: Dig on This
-    rarity: Gold
-    tier: C
-    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_Jazz19_DigOnThis.png
   - api_name: DA_Annie19_HeroAugment
     name: Tibbers! I Can't See the Stage
     rarity: Gold

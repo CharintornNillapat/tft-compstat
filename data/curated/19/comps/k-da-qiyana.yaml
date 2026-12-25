@@ -3,7 +3,7 @@
 # treated as hand-written, and is never overwritten or pruned.
 #
 # Source: MetaTFT https://api-hc.metatft.com/tft-comps-api, cluster k-da-qiyana, DIAMOND+.
-# Sample: 59,654 boards, avg 4.08, patch 19.2, set 19.
+# Sample: 64,000 boards, avg 4.08, patch 19.2, set 19.
 # Board, stars and items are each unit's most-played choice in this comp.
 # The comps feed ignores rank and day filters, so the bracket above is applied here
 # from its own per-rank breakdown. It publishes no placement histogram, so there is
@@ -11,24 +11,24 @@
 slug: k-da-qiyana
 name: K/DA Qiyana
 tier: S
-style: reroll_2
+style: reroll_3
 difficulty: 2
 patch: "19.2"
-order: 5
-summary: "Ends at level 7 with Qiyana carrying. MetaTFT DIAMOND+: 59,654 boards, avg 4.08, picked 6.2% of boards."
+order: 4
+summary: "Ends at level 7 with Qiyana carrying. MetaTFT DIAMOND+: 64,000 boards, avg 4.08, picked 6.3% of boards."
 avg_place: 4.08
-pick_rate: 6.19
+pick_rate: 6.34
 level_recommended: 7
 early_units: [ DA_Evelynn19, DA_Kennen19, DA_Lillia19, DA_Qiyana19 ]
-flex_units: [ DA_Aurora19, DA_Leona19, DA_Pyke19, DA_Akali_TrueDamage19 ]
+flex_units: [ DA_KSante19, DA_Leona19, DA_Pyke19, DA_Akali_TrueDamage19 ]
 board:
-  - { unit: DA_Qiyana19, row: 0, col: 0, star: 3, carry: true, priority: 1, items: [ DA_EdgeOfNight, DA_HandOfJustice, DA_HandOfJustice ] }
   - { unit: DA_Evelynn19, row: 0, col: 3, star: 3, carry: true, priority: 2, items: [ DA_NashorsTooth, DA_RabadonsDeathcap, DA_StrikersFlail ] }
+  - { unit: DA_Qiyana19, row: 0, col: 0, star: 3, carry: true, priority: 1, items: [ DA_EdgeOfNight, DA_HandOfJustice, DA_HandOfJustice ] }
   - { unit: DA_Ekko19, row: 0, col: 5, items: [ DA_ThiefsGloves ] }
   - { unit: DA_Gragas19, row: 0, col: 1, star: 3, carry: true, priority: 3, items: [ DA_Evenshroud, DA_IonicSpark, DA_SunfireCape ] }
   - { unit: DA_Kennen19, row: 0, col: 4, items: [ DA_Renegade19_Emblem ] }
   - { unit: DA_Graves19, row: 1, col: 0, items: [ DA_ThiefsGloves ] }
-  - { unit: DA_KSante19, row: 0, col: 2, items: [ DA_ThiefsGloves ] }
+  - { unit: DA_Aurora19, row: 3, col: 0, items: [ DA_RedBuff ] }
 guide: |-
   **Early:** the most-played opener is Evelynn, Kennen, Lillia, Qiyana.
 
@@ -41,4 +41,4 @@ guide: |-
 
   **Positioning:** every unit is on the hex it was played on most often in this comp, so treat it as a starting point rather than a solved board.
 
-  _Generated from MetaTFT DIAMOND+ boards on patch 19.2: 59,654 boards, avg 4.08. These are the boards people played, not a plan somebody wrote — read the numbers before trusting the comp._
+  _Generated from MetaTFT DIAMOND+ boards on patch 19.2: 64,000 boards, avg 4.08. These are the boards people played, not a plan somebody wrote — read the numbers before trusting the comp._
