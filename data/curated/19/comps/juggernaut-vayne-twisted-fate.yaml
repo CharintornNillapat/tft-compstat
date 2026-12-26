@@ -3,31 +3,31 @@
 # treated as hand-written, and is never overwritten or pruned.
 #
 # Source: MetaTFT https://api-hc.metatft.com/tft-comps-api, cluster juggernaut-vayne-twisted-fate, DIAMOND+.
-# Sample: 20,043 boards, avg 4.45, patch 19.2, set 19.
+# Sample: 21,607 boards, avg 4.46, patch 19.2, set 19.
 # Board, stars and items are each unit's most-played choice in this comp.
 # The comps feed ignores rank and day filters, so the bracket above is applied here
 # from its own per-rank breakdown. It publishes no placement histogram, so there is
 # no top4_rate to write.
 slug: juggernaut-vayne-twisted-fate
 name: Juggernaut Vayne Twisted Fate
-tier: B
+tier: A
 style: fast9
 difficulty: 3
 patch: "19.2"
 order: 17
-summary: "Ends at level 9 with Vayne carrying. MetaTFT DIAMOND+: 20,043 boards, avg 4.45, picked 2.0% of boards."
-avg_place: 4.45
-pick_rate: 1.98
+summary: "Ends at level 9 with Zac carrying. MetaTFT DIAMOND+: 21,607 boards, avg 4.46, picked 2.0% of boards."
+avg_place: 4.46
+pick_rate: 2.03
 level_recommended: 9
 early_units: [ DA_Gnar19, DA_Karthus19, DA_Olaf19, DA_Taric19 ]
 flex_units: [ DA_Pyke19, DA_Kaisa19, DA_Rell19 ]
 board:
-  - { unit: DA_Vayne19, row: 3, col: 6, carry: true, priority: 1, items: [ DA_GuinsoosRageblade, DA_KrakensFury, DA_LastWhisper ] }
+  - { unit: DA_Vayne19, row: 3, col: 6, carry: true, priority: 2, items: [ DA_GuinsoosRageblade, DA_KrakensFury, DA_LastWhisper ] }
   - { unit: DA_Yorick19, row: 0, col: 3, items: [ DA_ThiefsGloves ] }
   - { unit: DA_Olaf19, row: 0, col: 1, items: [ DA_ThiefsGloves ] }
-  - { unit: DA_Draven19, row: 3, col: 0, carry: true, priority: 2, items: [ DA_InfinityEdge, DA_LastWhisper, DA_SpearOfShojin ] }
+  - { unit: DA_Draven19, row: 3, col: 0, carry: true, priority: 3, items: [ DA_InfinityEdge, DA_LastWhisper, DA_SpearOfShojin ] }
   - { unit: DA_Braum19, row: 0, col: 4, items: [ DA_ThiefsGloves ] }
-  - { unit: DA_Zac19, row: 0, col: 2, carry: true, priority: 3, items: [ DA_Crownguard, DA_GargoyleStoneplate, DA_SpiritVisage ] }
+  - { unit: DA_Zac19, row: 0, col: 2, carry: true, priority: 1, items: [ DA_Crownguard, DA_GargoyleStoneplate, DA_SpiritVisage ] }
   - { unit: DA_Gnar19, row: 3, col: 1, items: [ DA_TacticiansCrown ] }
   - { unit: DA_TwistedFate19, row: 3, col: 5, star: 1, items: [ DA_ThiefsGloves ] }
   - { unit: DA_Vi19, row: 0, col: 5, items: [ DA_ThiefsGloves ] }
@@ -37,10 +37,10 @@ guide: |-
   **Levelling:** level 7 by 3-5, level 8 by 4-2, level 9 by 5-3.
 
   **Items**, in the order to build them:
+  - **Zac**: Crownguard, Gargoyle Stoneplate, Spirit Visage
   - **Vayne**: Guinsoo's Rageblade, Kraken's Fury, Last Whisper
   - **Draven**: Infinity Edge, Last Whisper, Spear of Shojin
-  - **Zac**: Crownguard, Gargoyle Stoneplate, Spirit Visage
 
   **Positioning:** every unit is on the hex it was played on most often in this comp, so treat it as a starting point rather than a solved board.
 
-  _Generated from MetaTFT DIAMOND+ boards on patch 19.2: 20,043 boards, avg 4.45. These are the boards people played, not a plan somebody wrote — read the numbers before trusting the comp._
+  _Generated from MetaTFT DIAMOND+ boards on patch 19.2: 21,607 boards, avg 4.46. These are the boards people played, not a plan somebody wrote — read the numbers before trusting the comp._

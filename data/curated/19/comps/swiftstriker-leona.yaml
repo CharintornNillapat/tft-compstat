@@ -3,7 +3,7 @@
 # treated as hand-written, and is never overwritten or pruned.
 #
 # Source: MetaTFT https://api-hc.metatft.com/tft-comps-api, cluster swiftstriker-leona, DIAMOND+.
-# Sample: 26,991 boards, avg 4.98, patch 19.2, set 19.
+# Sample: 28,613 boards, avg 4.99, patch 19.2, set 19.
 # Board, stars and items are each unit's most-played choice in this comp.
 # The comps feed ignores rank and day filters, so the bracket above is applied here
 # from its own per-rank breakdown. It publishes no placement histogram, so there is
@@ -15,11 +15,11 @@ style: fast9
 difficulty: 3
 patch: "19.2"
 order: 12
-summary: "Ends at level 9 with Zeri carrying. MetaTFT DIAMOND+: 26,991 boards, avg 4.98, picked 2.7% of boards."
-avg_place: 4.98
-pick_rate: 2.67
+summary: "Ends at level 9 with Zeri carrying. MetaTFT DIAMOND+: 28,613 boards, avg 4.99, picked 2.7% of boards."
+avg_place: 4.99
+pick_rate: 2.69
 level_recommended: 9
-early_units: [ DA_Annie19, DA_Gnar19, DA_Karthus19, DA_Olaf19 ]
+early_units: [ DA_Gnar19, DA_Karthus19, DA_Olaf19, DA_Taric19 ]
 flex_units: [ DA_TwistedFate19, DA_KSante19, DA_Gragas19, DA_MissFortune19 ]
 board:
   - { unit: DA_Leona19, row: 0, col: 3, items: [ DA_ThiefsGloves ] }
@@ -32,7 +32,7 @@ board:
   - { unit: DA_Bard19, row: 3, col: 0, items: [ DA_Morellonomicon ] }
   - { unit: DA_Rell19, row: 0, col: 5, items: [ DA_ThiefsGloves ] }
 guide: |-
-  **Early:** the most-played opener is Annie, Gnar, Karthus, Olaf.
+  **Early:** the most-played opener is Gnar, Karthus, Olaf, Taric.
 
   **Levelling:** level 7 by 3-5, level 8 by 4-2, level 9 by 5-1.
 
@@ -41,4 +41,4 @@ guide: |-
 
   **Positioning:** every unit is on the hex it was played on most often in this comp, so treat it as a starting point rather than a solved board.
 
-  _Generated from MetaTFT DIAMOND+ boards on patch 19.2: 26,991 boards, avg 4.98. These are the boards people played, not a plan somebody wrote — read the numbers before trusting the comp._
+  _Generated from MetaTFT DIAMOND+ boards on patch 19.2: 28,613 boards, avg 4.99. These are the boards people played, not a plan somebody wrote — read the numbers before trusting the comp._
