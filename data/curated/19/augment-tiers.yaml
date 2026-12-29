@@ -2,13 +2,13 @@
 # The next sync rewrites this file.
 #
 # Source: MetaTFT https://api-hc.metatft.com/tft-stat-api/augments_tiers (grades) and https://api-hc.metatft.com/tft-comps-api/comp_augment_tiers
-# (per comp), updated 2026-12-28T10:39:59.970Z. Names and rarity: MetaTFT's set 19 lookup. Icons: Data Dragon 16.24.1. No text.
+# (per comp), updated 2026-12-29T10:15:25.069Z. Names and rarity: MetaTFT's set 19 lookup. Icons: Data Dragon 16.24.1. No text.
 # Tiers are MetaTFT's S-D grades with D folded into C, not percentile bands: Riot's match data
 # for set 19 carries no augments, so there is no placement to rank them by.
 # A comp's picks are its guide's best grades, preferring augments it rates above the other guides
 # on average, one per augment family, and only from a guide whose named carries the comp fields.
 patch: "19.2"
-source: "MetaTFT augment tier list by META Spencer, updated 2026-12-28. Expert grades rather than placement stats: set 19 match data carries no augments."
+source: "MetaTFT augment tier list by META Spencer, updated 2026-12-29. Expert grades rather than placement stats: set 19 match data carries no augments."
 augments:
   - api_name: DA_TheDrop
     name: The Drop
@@ -75,16 +75,6 @@ augments:
     rarity: Prismatic
     tier: S
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_PrismaticTicket.png
-  - api_name: DA_19_RenegadeCrown
-    name: Renegade Crown
-    rarity: Prismatic
-    tier: S
-    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_19_RenegadeCrown.png
-  - api_name: DA_19_RenegadeCirclet
-    name: Renegade Circlet
-    rarity: Prismatic
-    tier: S
-    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_19_RenegadeCirclet.png
   - api_name: DA_WorldTour
     name: World Tour
     rarity: Silver
@@ -610,6 +600,16 @@ augments:
     rarity: Silver
     tier: A
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_CapitalGainsI.png
+  - api_name: DA_19_RenegadeCrown
+    name: Renegade Crown
+    rarity: Prismatic
+    tier: A
+    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_19_RenegadeCrown.png
+  - api_name: DA_19_RenegadeCirclet
+    name: Renegade Circlet
+    rarity: Prismatic
+    tier: A
+    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_19_RenegadeCirclet.png
   - api_name: DA_AugmentedPower
     name: Augmented Power
     rarity: Silver
@@ -1825,18 +1825,18 @@ comps:
   ionic-spark-jinx-yuumi:
     source: JINX > Ionic Spark > Lvl 8 push
     augments: [ DA_VerticalityI, DA_FighterApprentice, DA_IonicSpark19_LightUpTheSky, DA_IonicSpark19_OurHeartsAligned ]
-  juggernaut-vayne-graves:
+  juggernaut-vayne-draven:
     source: VAYNE > Lvl 8 push
     augments: [ DA_BodyguardTraining, DA_Swordsmith, DA_BonusGift, DA_SwordOverflow ]
-  juggernaut-vayne-twisted-fate:
+  juggernaut-vayne-rock:
     source: VAYNE > Lvl 8 push
     augments: [ DA_BodyguardTraining, DA_Swordsmith, DA_BonusGift, DA_SwordOverflow ]
-  k-da-ahri-alune:
+  k-da-ahri-bodyguard:
     source: AHRI > Lvl 8 push
     augments: [ DA_FlowingTears, DA_SmallGrabBag, DA_CalculatedLoss, DA_BigGrabBag, DA_HoldTheLine, DA_WandOverflow ]
-  k-da-ahri-garen:
+  k-da-ahri-heartsteel:
     source: AHRI > Lvl 8 push
     augments: [ DA_FlowingTears, DA_SmallGrabBag, DA_CalculatedLoss, DA_BigGrabBag, DA_HoldTheLine, DA_WandOverflow ]
-  k-da-ahri-leona:
+  k-da-ahri-yuumi:
     source: AHRI > Lvl 8 push
     augments: [ DA_FlowingTears, DA_SmallGrabBag, DA_CalculatedLoss, DA_BigGrabBag, DA_HoldTheLine, DA_WandOverflow ]

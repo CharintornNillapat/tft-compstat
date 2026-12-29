@@ -13,14 +13,14 @@ openers:
       - DA_Karthus19
       - DA_Olaf19
     slammable_items:
+      - DA_SteraksGage
       - DA_SpearOfShojin
-      - DA_GargoyleStoneplate
-      - DA_JeweledGauntlet
+      - DA_ProtectorsVow
     transition_to:
+      - pentakill-yorick-mel
       - swiftstriker-kayle
-      - pentakill-yorick
-      - gu-feng-xayah-leona
-    notes: Annie holds items while Olaf anchors the frontline. Pivot toward Gu Feng Xayah Leona.
+      - k-da-ahri-yuumi
+    notes: Annie holds items while Olaf anchors the frontline. Pivot toward K/DA Ahri Heartsteel.
   - name: True Damage Bodyguards
     tier: S
     core_units:
@@ -29,44 +29,15 @@ openers:
       - DA_Qiyana19
     slammable_items:
       - DA_HandOfJustice
-      - DA_SpearOfShojin
       - DA_EdgeOfNight
+      - DA_NashorsTooth
     transition_to:
       - k-da-qiyana
+      - bodyguard-jax-seraphine
       - true-damage-senna-amumu
     notes: Qiyana holds items while Kennen anchors the frontline. Pivot toward K/DA Qiyana.
-  - name: Ionic Spark Arcanists
-    tier: A
-    core_units:
-      - DA_Annie19
-      - DA_Elise19
-      - DA_Yunara19
-      - DA_Ziggs19
-    slammable_items:
-      - DA_GargoyleStoneplate
-      - DA_SpiritVisage
-      - DA_WarmogsArmor
-    transition_to:
-      - ionic-spark-jinx-frontman
-      - ionic-spark-jinx-yuumi
-    notes: Annie holds items while Elise anchors the frontline. Pivot toward Ionic Spark Jinx Frontman.
-  - name: Pentakill Juggernauts
-    tier: A
-    core_units:
-      - DA_Gnar19
-      - DA_Karthus19
-      - DA_Olaf19
-      - DA_Taric19
-    slammable_items:
-      - DA_Crownguard
-      - DA_GargoyleStoneplate
-      - DA_SpiritVisage
-    transition_to:
-      - juggernaut-vayne-graves
-      - juggernaut-vayne-twisted-fate
-    notes: Karthus holds items while Olaf anchors the frontline. Pivot toward Juggernaut Vayne Graves.
   - name: Bodyguard Swarm
-    tier: A
+    tier: S
     core_units:
       - DA_Jax19
       - DA_Kennen19
@@ -79,8 +50,39 @@ openers:
     transition_to:
       - bodyguard-jax-seraphine
       - k-da-qiyana
-      - true-damage-senna-amumu
     notes: Jax holds items while Seraphine anchors the frontline. Pivot toward Bodyguard Jax Seraphine.
+  - name: Ionic Spark Arcanists
+    tier: A
+    core_units:
+      - DA_Annie19
+      - DA_Elise19
+      - DA_Yunara19
+      - DA_Ziggs19
+    slammable_items:
+      - DA_InfinityEdge
+      - DA_LastWhisper
+      - DA_SpearOfShojin
+    transition_to:
+      - ionic-spark-jinx-frontman
+      - gu-feng-xayah-leona
+      - ionic-spark-jinx-yuumi
+    notes: Annie holds items while Elise anchors the frontline. Pivot toward Bodyguard Leona.
+  - name: Pentakill Juggernauts
+    tier: A
+    core_units:
+      - DA_Gnar19
+      - DA_Karthus19
+      - DA_Olaf19
+      - DA_Taric19
+    slammable_items:
+      - DA_GuinsoosRageblade
+      - DA_GargoyleStoneplate
+      - DA_LastWhisper
+    transition_to:
+      - juggernaut-vayne-rock
+      - juggernaut-vayne-draven
+      - k-da-ahri-bodyguard
+    notes: Karthus holds items while Olaf anchors the frontline. Pivot toward Juggernaut Vayne Draven.
   - name: Classical Swarm
     tier: A
     core_units:
@@ -93,9 +95,9 @@ openers:
       - DA_GargoyleStoneplate
       - DA_SpiritVisage
     transition_to:
-      - classical-thresh-mel
-      - k-da-qiyana
-    notes: Samira holds items while Nasus anchors the frontline. Pivot toward Classical Thresh Mel.
+      - classical-jhin
+      - classical-thresh-bard
+    notes: Samira holds items while Nasus anchors the frontline. Pivot toward Classical Jhin.
   - name: Arcanist Juggernauts
     tier: A
     core_units:
@@ -104,13 +106,13 @@ openers:
       - DA_Taric19
       - DA_Ziggs19
     slammable_items:
-      - DA_Deathblade
-      - DA_InfinityEdge
-      - DA_LastWhisper
+      - DA_Crownguard
+      - DA_GargoyleStoneplate
+      - DA_SpiritVisage
     transition_to:
       - beach-pop-ashe-annie
       - beach-pop-zac-yuumi
-      - ionic-spark-jinx-frontman
+      - bodyguard-leona
     notes: Annie holds items while Taric anchors the frontline. Pivot toward Beach Pop Ashe Annie.
   - name: Beach Pop Arcanists
     tier: B
