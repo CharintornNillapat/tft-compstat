@@ -19,10 +19,10 @@ champions:
       - DA_StrikersFlail
     secondary_bis:
       - DA_ThiefsGloves
-      - DA_SunfireCape
       - DA_Evenshroud
-    avg_place: 4.31
-    games: 309
+      - DA_SunfireCape
+    avg_place: 4.33
+    games: 299
   - api_name: DA_Kennen19
     role: AP Carry
     primary_bis:
@@ -36,8 +36,8 @@ champions:
     special_bis:
       - DA_Artifact_LightshieldCrest
       - DA_Artifact_MogulsMail
-    avg_place: 4.44
-    games: 234
+    avg_place: 4.4
+    games: 250
   - api_name: DA_Kobuko19
     role: Main Tank
     primary_bis:
@@ -46,14 +46,14 @@ champions:
       - DA_GargoyleStoneplate
     secondary_bis:
       - DA_BrambleVest
-      - DA_TitansResolve
       - DA_SpiritVisage
+      - DA_TitansResolve
     special_bis:
       - DA_Artifact_VoidGauntlet
       - DA_GargoyleStoneplate_Radiant
-      - DA_SpiritVisage_Radiant
-    avg_place: 4.16
-    games: 894
+      - DA_Artifact_LightshieldCrest
+    avg_place: 4.3
+    games: 901
   - api_name: DA_Lillia19
     role: Utility / Bruiser
     primary_bis:
@@ -65,21 +65,22 @@ champions:
       - DA_BrambleVest
       - DA_TacticiansCrown
     special_bis:
+      - DA_Artifact_LightshieldCrest
       - DA_Artifact_MogulsMail
-    avg_place: 4.67
-    games: 468
+    avg_place: 4.61
+    games: 457
   - api_name: DA_Neeko19
     role: AP Carry
     primary_bis:
       - DA_JeweledGauntlet
-      - DA_RabadonsDeathcap
       - DA_SpearOfShojin
+      - DA_StrikersFlail
     secondary_bis:
       - DA_ArchangelsStaff
-      - DA_GiantSlayer
       - DA_BlueBuff
-    avg_place: 4.78
-    games: 270
+      - DA_GiantSlayer
+    avg_place: 4.71
+    games: 710
   - api_name: DA_Olaf19
     role: AD Carry
     primary_bis:
@@ -89,11 +90,9 @@ champions:
     secondary_bis:
       - DA_TacticiansCrown
       - DA_SteadfastHeart
-      - DA_Evenshroud
-    special_bis:
-      - DA_Artifact_MogulsMail
-    avg_place: 4.65
-    games: 616
+      - DA_IonicSpark
+    avg_place: 4.61
+    games: 629
   - api_name: DA_Sett19
     role: Utility / Bruiser
     primary_bis:
@@ -101,11 +100,11 @@ champions:
       - DA_InfinityEdge
       - DA_StrikersFlail
     secondary_bis:
-      - DA_SteraksGage
       - DA_ThiefsGloves
+      - DA_SteraksGage
       - DA_Evenshroud
-    avg_place: 4.18
-    games: 397
+    avg_place: 4.02
+    games: 362
   - api_name: DA_Ziggs19
     role: Utility / Bruiser
     primary_bis:
@@ -118,10 +117,10 @@ champions:
       - DA_ThiefsGloves
     special_bis:
       - DA_Artifact_StatikkShiv
-      - DA_Artifact_LichBane
+      - DA_Artifact_NavoriFlickerblade
       - DA_Artifact_GamblersBlade
-    avg_place: 4.25
-    games: 215
+    avg_place: 4.05
+    games: 233
   - api_name: DA_Annie19
     role: Main Tank
     primary_bis:
@@ -129,15 +128,15 @@ champions:
       - DA_GargoyleStoneplate
       - DA_TitansResolve
     secondary_bis:
-      - DA_ThiefsGloves
       - DA_Crownguard
+      - DA_ThiefsGloves
       - DA_BrambleVest
     special_bis:
       - DA_GargoyleStoneplate_Radiant
-      - DA_Artifact_Hullcrusher
+      - DA_WarmogsArmorRadiant
       - DA_SpiritVisage_Radiant
-    avg_place: 3.86
-    games: 602
+    avg_place: 3.89
+    games: 603
   - api_name: DA_Ashe19
     role: AD Carry
     primary_bis:
@@ -145,15 +144,15 @@ champions:
       - DA_Deathblade
       - DA_Deathblade
     secondary_bis:
-      - DA_InfinityEdge
       - DA_KrakensFury
+      - DA_InfinityEdge
       - DA_GiantSlayer
     special_bis:
       - DA_InfinityEdgeRadiant
       - DA_GiantSlayer_Radiant
       - DA_Artifact_TitanicHydra
-    avg_place: 3.54
-    games: 290
+    avg_place: 3.51
+    games: 351
   - api_name: DA_Ezreal19
     role: AD Carry
     primary_bis:
@@ -163,12 +162,12 @@ champions:
     secondary_bis:
       - DA_TacticiansCrown
       - DA_ThiefsGloves
-      - DA_RedBuff
+      - DA_BlueBuff
     special_bis:
       - DA_Artifact_SilvermereDawn
       - DA_Artifact_GoldCollector
-    avg_place: 7.19
-    games: 221
+    avg_place: 7.28
+    games: 211
   - api_name: DA_Gragas19
     role: Main Tank
     primary_bis:
@@ -178,13 +177,13 @@ champions:
     secondary_bis:
       - DA_BrambleVest
       - DA_SunfireCape
-      - DA_ProtectorsVow
+      - DA_ThiefsGloves
     special_bis:
       - DA_Artifact_LightshieldCrest
       - DA_Artifact_AegisOfDawn
       - DA_Artifact_VoidGauntlet
-    avg_place: 3
-    games: 249
+    avg_place: 3.07
+    games: 257
   - api_name: DA_Illaoi19
     role: AP Carry
     primary_bis:
@@ -193,30 +192,30 @@ champions:
       - DA_ProtectorsVow
     secondary_bis:
       - DA_BrambleVest
-      - DA_DragonsClaw
       - DA_SteadfastHeart
+      - DA_DragonsClaw
     special_bis:
-      - DA_Artifact_Hullcrusher
+      - DA_Artifact_LightshieldCrest
       - DA_Artifact_MogulsMail
       - DA_Artifact_AegisOfDawn
-    avg_place: 4.43
-    games: 922
+    avg_place: 4.49
+    games: 935
   - api_name: DA_Jax19
     role: AD Carry
     primary_bis:
-      - DA_EdgeOfNight
+      - DA_Bloodthirster
       - DA_SpearOfShojin
       - DA_TitansResolve
     secondary_bis:
-      - DA_Bloodthirster
       - DA_HextechGunblade
-      - DA_JeweledGauntlet
+      - DA_EdgeOfNight
+      - DA_HandOfJustice
     special_bis:
       - DA_Artifact_Dawncore
       - DA_Artifact_LichBane
-      - DA_HextechGunbladeRadiant
-    avg_place: 3.93
-    games: 253
+      - DA_SpearOfShojinRadiant
+    avg_place: 4.13
+    games: 74610
   - api_name: DA_Karthus19
     role: AP Carry
     primary_bis:
@@ -229,8 +228,8 @@ champions:
       - DA_GiantSlayer
     special_bis:
       - DA_Artifact_LudensTempest
-    avg_place: 4.87
-    games: 267
+    avg_place: 4.94
+    games: 284
   - api_name: DA_Lucian19
     role: AD Carry
     primary_bis:
@@ -239,30 +238,30 @@ champions:
       - DA_SpearOfShojin
     secondary_bis:
       - DA_TacticiansCrown
-      - DA_NashorsTooth
       - DA_TacticiansCape
+      - DA_NashorsTooth
     special_bis:
-      - DA_Artifact_Fishbones
+      - DA_Artifact_SilvermereDawn
       - DA_Artifact_GoldCollector
       - DA_Artifact_GamblersBlade
-    avg_place: 4.33
-    games: 352
+    avg_place: 4.22
+    games: 331
   - api_name: DA_Lulu19
     role: AP Carry
     primary_bis:
-      - DA_ArchangelsStaff
-      - DA_BlueBuff
       - DA_RabadonsDeathcap
-    secondary_bis:
-      - DA_AdaptiveHelm
       - DA_SpearOfShojin
+      - DA_SpearOfShojin
+    secondary_bis:
+      - DA_BlueBuff
+      - DA_AdaptiveHelm
       - DA_HextechGunblade
     special_bis:
-      - DA_Artifact_GamblersBlade
-      - DA_Artifact_EternalPact
+      - DA_SpearOfShojinRadiant
       - DA_Artifact_Dawncore
-    avg_place: 3.51
-    games: 231
+      - DA_Artifact_EternalPact
+    avg_place: 3.48
+    games: 584
   - api_name: DA_Nasus19
     role: Main Tank
     primary_bis:
@@ -270,15 +269,15 @@ champions:
       - DA_Crownguard
       - DA_SpiritVisage
     secondary_bis:
-      - DA_ArchangelsStaff
       - DA_TitansResolve
+      - DA_ArchangelsStaff
       - DA_ProtectorsVow
     special_bis:
       - DA_Artifact_LightshieldCrest
       - DA_Artifact_VoidGauntlet
       - DA_ThiefsGlovesRadiant
-    avg_place: 3
-    games: 400
+    avg_place: 2.9
+    games: 396
   - api_name: DA_Qiyana19
     role: Utility / Bruiser
     primary_bis:
@@ -290,11 +289,11 @@ champions:
       - DA_InfinityEdge
       - DA_Deathblade
     special_bis:
+      - DA_StrikersFlailRadiant
       - DA_InfinityEdgeRadiant
       - DA_HandOfJusticeRadiant
-      - DA_GiantSlayer_Radiant
-    avg_place: 3.84
-    games: 4693
+    avg_place: 3.81
+    games: 4812
   - api_name: DA_Renekton19
     role: AD Carry
     primary_bis:
@@ -307,8 +306,8 @@ champions:
       - DA_SunfireCape
     special_bis:
       - DA_HandOfJusticeRadiant
-    avg_place: 4.57
-    games: 945
+    avg_place: 4.63
+    games: 1001
   - api_name: DA_Seraphine19_Indie
     role: AP Carry
     primary_bis:
@@ -317,30 +316,30 @@ champions:
       - DA_Morellonomicon
     secondary_bis:
       - DA_RabadonsDeathcap
-      - DA_AdaptiveHelm
       - DA_VoidStaff
+      - DA_AdaptiveHelm
     special_bis:
       - DA_Artifact_BlightingJewel
-      - DA_ArchangelsStaffRadiant
       - DA_Item_Artifact_TalismanOfAscension
-    avg_place: 3.12
-    games: 242
+      - DA_ArchangelsStaffRadiant
+    avg_place: 3.24
+    games: 244
   - api_name: DA_Amumu19
-    role: Utility / Bruiser
+    role: Main Tank
     primary_bis:
       - DA_Crownguard
-      - DA_SpiritVisage
+      - DA_GargoyleStoneplate
       - DA_TitansResolve
     secondary_bis:
-      - DA_BrambleVest
       - DA_ProtectorsVow
+      - DA_BrambleVest
       - DA_AdaptiveHelm
     special_bis:
       - DA_SpiritVisage_Radiant
       - DA_WarmogsArmorRadiant
       - DA_ProtectorsVowRadiant
-    avg_place: 3.66
-    games: 228
+    avg_place: 3.76
+    games: 693
   - api_name: DA_Bard19
     role: AP Carry
     primary_bis:
@@ -349,30 +348,30 @@ champions:
       - DA_VoidStaff
     secondary_bis:
       - DA_AdaptiveHelm
-      - DA_ArchangelsStaff
       - DA_TacticiansCrown
+      - DA_ArchangelsStaff
     special_bis:
       - DA_RedBuffRadiant
       - DA_Artifact_GamblersBlade
       - DA_MorellonomiconRadiant
-    avg_place: 3.55
-    games: 2460
+    avg_place: 3.54
+    games: 2651
   - api_name: DA_Braum19
     role: Main Tank
     primary_bis:
-      - DA_DragonsClaw
-      - DA_GargoyleStoneplate
-      - DA_ProtectorsVow
-    secondary_bis:
       - DA_BrambleVest
+      - DA_Crownguard
+      - DA_GargoyleStoneplate
+    secondary_bis:
+      - DA_DragonsClaw
+      - DA_ProtectorsVow
       - DA_SteadfastHeart
-      - DA_TitansResolve
     special_bis:
       - DA_Artifact_MogulsMail
-      - DA_WarmogsArmorRadiant
       - DA_SpiritVisage_Radiant
-    avg_place: 3.37
-    games: 343
+      - DA_WarmogsArmorRadiant
+    avg_place: 3.4
+    games: 571
   - api_name: DA_Briar19
     role: AD Carry
     primary_bis:
@@ -381,14 +380,14 @@ champions:
       - DA_TitansResolve
     secondary_bis:
       - DA_KrakensFury
-      - DA_Quicksilver
       - DA_GiantSlayer
+      - DA_Quicksilver
     special_bis:
-      - DA_Artifact_Mittens
-      - DA_SteraksGageRadiant
+      - DA_Artifact_HellfireHatchet
       - DA_Artifact_TitanicHydra
-    avg_place: 3.62
-    games: 359
+      - DA_Artifact_Mittens
+    avg_place: 3.8
+    games: 351
   - api_name: DA_Draven19
     role: AD Carry
     primary_bis:
@@ -396,21 +395,21 @@ champions:
       - DA_LastWhisper
       - DA_NashorsTooth
     secondary_bis:
-      - DA_GiantSlayer
       - DA_StrikersFlail
+      - DA_GiantSlayer
       - DA_BlueBuff
     special_bis:
       - DA_BlueBuffRadiant
       - DA_Artifact_SilvermereDawn
-      - DA_StrikersFlailRadiant
-    avg_place: 3.22
-    games: 334
+      - DA_GiantSlayer_Radiant
+    avg_place: 3.36
+    games: 346
   - api_name: DA_Ekko19
     role: Main Tank
     primary_bis:
       - DA_Evenshroud
       - DA_IonicSpark
-      - DA_SpiritVisage
+      - DA_ProtectorsVow
     secondary_bis:
       - DA_BrambleVest
       - DA_TacticiansCrown
@@ -418,9 +417,9 @@ champions:
     special_bis:
       - DA_SpiritVisage_Radiant
       - DA_Artifact_LightshieldCrest
-      - DA_ThiefsGlovesRadiant
-    avg_place: 2.79
-    games: 288
+      - DA_Artifact_TheIndomitable
+    avg_place: 2.72
+    games: 210
   - api_name: DA_Evelynn19
     role: Utility / Bruiser
     primary_bis:
@@ -429,14 +428,14 @@ champions:
       - DA_StrikersFlail
     secondary_bis:
       - DA_SpearOfShojin
-      - DA_BlueBuff
       - DA_GiantSlayer
+      - DA_BlueBuff
     special_bis:
       - DA_GiantSlayer_Radiant
       - DA_StrikersFlailRadiant
       - DA_SpearOfShojinRadiant
-    avg_place: 2.96
-    games: 585
+    avg_place: 2.94
+    games: 642
   - api_name: DA_Galio19
     role: Main Tank
     primary_bis:
@@ -446,13 +445,13 @@ champions:
     secondary_bis:
       - DA_TacticiansCrown
       - DA_BrambleVest
-      - DA_IonicSpark
+      - DA_SteadfastHeart
     special_bis:
-      - DA_Artifact_VoidGauntlet
       - DA_Artifact_MogulsMail
       - DA_Artifact_LightshieldCrest
-    avg_place: 4.7
-    games: 284
+      - DA_Artifact_HorizonFocus
+    avg_place: 4.68
+    games: 288
   - api_name: DA_KSante19
     role: Main Tank
     primary_bis:
@@ -464,43 +463,43 @@ champions:
       - DA_BrambleVest
       - DA_TacticiansCape
     special_bis:
-      - DA_Artifact_HorizonFocus
       - DA_Artifact_LightshieldCrest
+      - DA_Artifact_HorizonFocus
       - DA_Artifact_InfinityForce
-    avg_place: 3.45
-    games: 284
+    avg_place: 3.47
+    games: 283
   - api_name: DA_Kaisa19
     role: AD Carry
     primary_bis:
-      - DA_GiantSlayer
+      - DA_Deathblade
       - DA_GuinsoosRageblade
       - DA_HextechGunblade
     secondary_bis:
       - DA_KrakensFury
-      - DA_Deathblade
+      - DA_GiantSlayer
       - DA_TitansResolve
     special_bis:
       - DA_Artifact_TitanicHydra
       - DA_Artifact_HellfireHatchet
       - DA_Artifact_GamblersBlade
-    avg_place: 3.62
-    games: 292
+    avg_place: 3.57
+    games: 245
   - api_name: DA_Malzahar19
-    role: AD Carry
+    role: AP Carry
     primary_bis:
-      - DA_GiantSlayer
-      - DA_HextechGunblade
-      - DA_JeweledGauntlet
-    secondary_bis:
-      - DA_StrikersFlail
-      - DA_RabadonsDeathcap
       - DA_ArchangelsStaff
+      - DA_JeweledGauntlet
+      - DA_StrikersFlail
+    secondary_bis:
+      - DA_RabadonsDeathcap
+      - DA_HextechGunblade
+      - DA_GiantSlayer
     special_bis:
-      - DA_StrikersFlailRadiant
       - DA_JeweledGauntletRadiant
+      - DA_StrikersFlailRadiant
       - DA_RabadonsDeathcap_Radiant
-    avg_place: 3.93
-    games: 534
+    avg_place: 3.99
+    games: 988
   - api_name: DA_Senna19
     role: AD Carry
     primary_bis:
@@ -513,16 +512,16 @@ champions:
       - DA_GiantSlayer
     special_bis:
       - DA_InfinityEdgeRadiant
+      - DA_DeathbladeRadiant
       - DA_Artifact_SilvermereDawn
-      - DA_GiantSlayer_Radiant
-    avg_place: 4.12
-    games: 1103
+    avg_place: 4.21
+    games: 1190
   - api_name: DA_Swain19
     role: Main Tank
     primary_bis:
-      - DA_Evenshroud
-      - DA_GargoyleStoneplate
-      - DA_SunfireCape
+      - DA_ProtectorsVow
+      - DA_SpiritVisage
+      - DA_WarmogsArmor
     secondary_bis:
       - DA_BrambleVest
       - DA_SteadfastHeart
@@ -530,25 +529,39 @@ champions:
     special_bis:
       - DA_Artifact_MogulsMail
       - DA_Artifact_VoidGauntlet
-      - DA_ThiefsGlovesRadiant
-    avg_place: 3.64
-    games: 234
+      - DA_Artifact_AegisOfDawn
+    avg_place: 3.38
+    games: 201
+  - api_name: DA_Tibbers19
+    role: Main Tank
+    primary_bis:
+      - DA_GargoyleStoneplate
+      - DA_SpiritVisage
+      - DA_WarmogsArmor
+    secondary_bis:
+      - DA_ThiefsGloves
+      - DA_BrambleVest
+      - DA_IonicSpark
+    special_bis:
+      - DA_Artifact_MogulsMail
+    avg_place: 5.2
+    games: 204
   - api_name: DA_Viego19
     role: AD Carry
     primary_bis:
-      - DA_GiantSlayer
-      - DA_HandOfJustice
+      - DA_Deathblade
+      - DA_EdgeOfNight
       - DA_InfinityEdge
     secondary_bis:
       - DA_StrikersFlail
-      - DA_Deathblade
-      - DA_EdgeOfNight
+      - DA_GiantSlayer
+      - DA_HandOfJustice
     special_bis:
       - DA_GiantSlayer_Radiant
       - DA_Artifact_GoldCollector
       - DA_InfinityEdgeRadiant
-    avg_place: 3.72
-    games: 215
+    avg_place: 3.74
+    games: 272
   - api_name: DA_19_Ahri
     role: AD Carry
     primary_bis:
@@ -557,13 +570,13 @@ champions:
       - DA_VoidStaff
     secondary_bis:
       - DA_ArchangelsStaff
-      - DA_NashorsTooth
       - DA_RabadonsDeathcap
+      - DA_NashorsTooth
     special_bis:
       - DA_SpearOfShojinRadiant
       - DA_BlueBuffRadiant
       - DA_Artifact_Dawncore
-    avg_place: 3.98
+    avg_place: 3.94
     games: 522
   - api_name: DA_Alistar19
     role: AP Carry
@@ -573,14 +586,14 @@ champions:
       - DA_ProtectorsVow
     secondary_bis:
       - DA_ThiefsGloves
+      - DA_TitansResolve
       - DA_BrambleVest
-      - DA_SpiritVisage
     special_bis:
       - DA_Artifact_HorizonFocus
-      - DA_Artifact_MogulsMail
       - DA_Artifact_VoidGauntlet
+      - DA_SpiritVisage_Radiant
     avg_place: 4.12
-    games: 15328
+    games: 15670
   - api_name: DA_Alune19
     role: AP Carry
     primary_bis:
@@ -589,14 +602,14 @@ champions:
       - DA_VoidStaff
     secondary_bis:
       - DA_TacticiansCrown
-      - DA_TacticiansCape
       - DA_ThiefsGloves
+      - DA_HextechGunblade
     special_bis:
       - DA_Artifact_GamblersBlade
       - DA_Artifact_LichBane
       - DA_Artifact_LudensTempest
-    avg_place: 3.84
-    games: 310
+    avg_place: 3.9
+    games: 312
   - api_name: DA_Aurora19
     role: AD Carry
     primary_bis:
@@ -606,29 +619,29 @@ champions:
     secondary_bis:
       - DA_ThiefsGloves
       - DA_Quicksilver
-      - DA_ArchangelsStaff
+      - DA_HextechGunblade
     special_bis:
       - DA_BlueBuffRadiant
       - DA_VoidStaffRadiant
       - DA_JeweledGauntletRadiant
-    avg_place: 2.92
-    games: 200
+    avg_place: 2.96
+    games: 204
   - api_name: DA_Garen19
     role: Main Tank
     primary_bis:
       - DA_BrambleVest
-      - DA_SteraksGage
+      - DA_Crownguard
       - DA_SteraksGage
     secondary_bis:
       - DA_ProtectorsVow
       - DA_ThiefsGloves
       - DA_SteadfastHeart
     special_bis:
-      - DA_ProtectorsVowRadiant
       - DA_Artifact_MogulsMail
-      - DA_Artifact_LightshieldCrest
-    avg_place: 3.68
-    games: 408
+      - DA_SpiritVisage_Radiant
+      - DA_ProtectorsVowRadiant
+    avg_place: 3.73
+    games: 262
   - api_name: DA_Graves19
     role: AD Carry
     primary_bis:
@@ -641,58 +654,58 @@ champions:
       - DA_StrikersFlail
     special_bis:
       - DA_Artifact_TitanicHydra
-      - DA_Artifact_HellfireHatchet
       - DA_InfinityEdgeRadiant
-    avg_place: 3.33
-    games: 207
+      - DA_Artifact_HellfireHatchet
+    avg_place: 3.27
+    games: 223
   - api_name: DA_Jhin19
     role: AD Carry
     primary_bis:
       - DA_Deathblade
       - DA_InfinityEdge
-      - DA_InfinityEdge
-    secondary_bis:
       - DA_StrikersFlail
+    secondary_bis:
       - DA_LastWhisper
       - DA_GuinsoosRageblade
+      - DA_HextechGunblade
     special_bis:
       - DA_Artifact_GoldCollector
-      - DA_Artifact_Fishbones
       - DA_Item_Artifact_TalismanOfAscension
-    avg_place: 4.22
-    games: 210
+      - DA_GuinsoosRagebladeRadiant
+    avg_place: 4.31
+    games: 1283
   - api_name: DA_Jinx19
     role: AD Carry
     primary_bis:
-      - DA_Deathblade
+      - DA_GiantSlayer
       - DA_GuinsoosRageblade
-      - DA_StrikersFlail
+      - DA_KrakensFury
     secondary_bis:
       - DA_ThiefsGloves
-      - DA_GiantSlayer
-      - DA_KrakensFury
+      - DA_StrikersFlail
+      - DA_Deathblade
     special_bis:
       - DA_GiantSlayer_Radiant
-      - DA_StrikersFlailRadiant
       - DA_GuinsoosRagebladeRadiant
-    avg_place: 4.08
-    games: 459
+      - DA_StrikersFlailRadiant
+    avg_place: 4.04
+    games: 1084
   - api_name: DA_Kayle19
-    role: AP Carry
+    role: Utility / Bruiser
     primary_bis:
-      - DA_JeweledGauntlet
-      - DA_RabadonsDeathcap
-      - DA_RabadonsDeathcap
-    secondary_bis:
-      - DA_StrikersFlail
       - DA_ArchangelsStaff
       - DA_GiantSlayer
+      - DA_GuinsoosRageblade
+    secondary_bis:
+      - DA_RabadonsDeathcap
+      - DA_StrikersFlail
+      - DA_JeweledGauntlet
     special_bis:
       - DA_Artifact_StatikkShiv
       - DA_RabadonsDeathcap_Radiant
       - DA_GuinsoosRagebladeRadiant
     avg_place: 3.96
-    games: 289
+    games: 280
   - api_name: DA_Leona19
     role: Main Tank
     primary_bis:
@@ -700,36 +713,36 @@ champions:
       - DA_IonicSpark
       - DA_WarmogsArmor
     secondary_bis:
+      - DA_RabadonsDeathcap
       - DA_ArchangelsStaff
-      - DA_TacticiansCrown
-      - DA_Morellonomicon
+      - DA_BrambleVest
     special_bis:
       - DA_Artifact_LightshieldCrest
       - DA_ThiefsGlovesRadiant
-      - DA_Artifact_AegisOfDusk
-    avg_place: 3.07
-    games: 232
+      - DA_Artifact_MogulsMail
+    avg_place: 3.17
+    games: 256
   - api_name: DA_Locke19
-    role: AP Carry
+    role: Utility / Bruiser
     primary_bis:
-      - DA_HandOfJustice
-      - DA_JeweledGauntlet
+      - DA_Bloodthirster
+      - DA_EdgeOfNight
       - DA_RabadonsDeathcap
     secondary_bis:
       - DA_ArchangelsStaff
       - DA_ProtectorsVow
       - DA_HextechGunblade
     special_bis:
-      - DA_ThiefsGlovesRadiant
-      - DA_Artifact_SeekersArmguard
       - DA_Artifact_GamblersBlade
-    avg_place: 3.51
-    games: 316
+      - DA_Artifact_LichBane
+      - DA_ThiefsGlovesRadiant
+    avg_place: 3.49
+    games: 239
   - api_name: DA_Mel19
-    role: AP Carry
+    role: Utility / Bruiser
     primary_bis:
       - DA_ArchangelsStaff
-      - DA_Morellonomicon
+      - DA_RedBuff
       - DA_VoidStaff
     secondary_bis:
       - DA_TacticiansCrown
@@ -737,10 +750,10 @@ champions:
       - DA_HextechGunblade
     special_bis:
       - DA_Artifact_GamblersBlade
-      - DA_Item_Artifact_TalismanOfAscension
       - DA_Artifact_BlightingJewel
-    avg_place: 3.5
-    games: 878
+      - DA_Item_Artifact_TalismanOfAscension
+    avg_place: 3.49
+    games: 364
   - api_name: DA_Shyvana19
     role: Main Tank
     primary_bis:
@@ -749,62 +762,62 @@ champions:
       - DA_GargoyleStoneplate
     secondary_bis:
       - DA_TitansResolve
-      - DA_SteadfastHeart
       - DA_WarmogsArmor
+      - DA_SpiritVisage
     special_bis:
-      - DA_SpiritVisage_Radiant
       - DA_Artifact_ForbiddenIdol
-      - DA_WarmogsArmorRadiant
-    avg_place: 3.9
-    games: 403
+      - DA_SpiritVisage_Radiant
+      - DA_Artifact_MogulsMail
+    avg_place: 3.97
+    games: 424
   - api_name: DA_Thresh19
     role: Main Tank
     primary_bis:
+      - DA_GargoyleStoneplate
       - DA_ProtectorsVow
-      - DA_SpiritVisage
-      - DA_WarmogsArmor
+      - DA_SteadfastHeart
     secondary_bis:
       - DA_BrambleVest
-      - DA_DragonsClaw
-      - DA_Crownguard
+      - DA_SpiritVisage
+      - DA_WarmogsArmor
     special_bis:
       - DA_SpiritVisage_Radiant
       - DA_BrambleVestRadiant
       - DA_Artifact_MogulsMail
-    avg_place: 4.01
-    games: 201
+    avg_place: 3.93
+    games: 316
   - api_name: DA_Vayne19
     role: AD Carry
     primary_bis:
       - DA_KrakensFury
-      - DA_KrakensFury
       - DA_LastWhisper
+      - DA_RedBuff
     secondary_bis:
       - DA_SteraksGage
       - DA_Bloodthirster
       - DA_EdgeOfNight
     special_bis:
-      - DA_Artifact_GamblersBlade
       - DA_Artifact_TitanicHydra
-      - DA_Artifact_HellfireHatchet
-    avg_place: 3.73
-    games: 312
+      - DA_Artifact_GamblersBlade
+      - DA_GiantSlayer_Radiant
+    avg_place: 3.71
+    games: 353
   - api_name: DA_Wukong19
     role: Main Tank
     primary_bis:
       - DA_GargoyleStoneplate
-      - DA_SpiritVisage
-      - DA_SpiritVisage
+      - DA_ProtectorsVow
+      - DA_ProtectorsVow
     secondary_bis:
       - DA_ThiefsGloves
-      - DA_ProtectorsVow
+      - DA_SpiritVisage
       - DA_SteadfastHeart
     special_bis:
       - DA_SpiritVisage_Radiant
       - DA_WarmogsArmorRadiant
-      - DA_Artifact_MogulsMail
-    avg_place: 3.94
-    games: 713
+      - DA_Artifact_LightshieldCrest
+    avg_place: 3.89
+    games: 279
   - api_name: DA_Xayah19
     role: AD Carry
     primary_bis:
@@ -819,8 +832,8 @@ champions:
       - DA_BlueBuffRadiant
       - DA_GiantSlayer_Radiant
       - DA_StrikersFlailRadiant
-    avg_place: 3.95
-    games: 202
+    avg_place: 4.03
+    games: 229
   - api_name: DA_Yasuo19
     role: AD Carry
     primary_bis:
@@ -833,58 +846,58 @@ champions:
       - DA_Deathblade
     special_bis:
       - DA_SteraksGageRadiant
-      - DA_GiantSlayer_Radiant
       - DA_InfinityEdgeRadiant
-    avg_place: 3.94
-    games: 293
+      - DA_GiantSlayer_Radiant
+    avg_place: 3.91
+    games: 348
   - api_name: DA_Yone19
     role: AD Carry
     primary_bis:
-      - DA_EdgeOfNight
-      - DA_LastWhisper
+      - DA_Bloodthirster
+      - DA_Deathblade
       - DA_SteraksGage
     secondary_bis:
       - DA_GiantSlayer
       - DA_ThiefsGloves
-      - DA_Deathblade
+      - DA_StrikersFlail
     special_bis:
       - DA_SteraksGageRadiant
       - DA_ThiefsGlovesRadiant
       - DA_Artifact_GoldCollector
-    avg_place: 3.78
-    games: 246
+    avg_place: 3.75
+    games: 204
   - api_name: DA_Yorick19
     role: Main Tank
     primary_bis:
       - DA_BrambleVest
       - DA_ProtectorsVow
-      - DA_SpiritVisage
+      - DA_WarmogsArmor
     secondary_bis:
       - DA_SteadfastHeart
       - DA_TitansResolve
       - DA_DragonsClaw
     special_bis:
       - DA_Artifact_MogulsMail
-      - DA_BrambleVestRadiant
-      - DA_SpiritVisage_Radiant
-    avg_place: 3.5
-    games: 223
+      - DA_SunfireCape_Radiant
+      - DA_WarmogsArmorRadiant
+    avg_place: 3.45
+    games: 214
   - api_name: DA_Yuumi19
-    role: AD Carry
+    role: Utility / Bruiser
     primary_bis:
-      - DA_RedBuff
+      - DA_GiantSlayer
+      - DA_RabadonsDeathcap
       - DA_SpearOfShojin
-      - DA_VoidStaff
     secondary_bis:
       - DA_TacticiansCrown
       - DA_ArchangelsStaff
-      - DA_RabadonsDeathcap
+      - DA_HextechGunblade
     special_bis:
-      - DA_Artifact_Manazane
-      - DA_SpearOfShojinRadiant
       - DA_Artifact_LichBane
-    avg_place: 3.7
-    games: 3770
+      - DA_SpearOfShojinRadiant
+      - DA_Artifact_Manazane
+    avg_place: 3.61
+    games: 228
   - api_name: DA_Zac19
     role: Main Tank
     primary_bis:
@@ -893,14 +906,14 @@ champions:
       - DA_WarmogsArmor
     secondary_bis:
       - DA_BrambleVest
-      - DA_TitansResolve
       - DA_SteadfastHeart
+      - DA_TitansResolve
     special_bis:
       - DA_Artifact_MogulsMail
       - DA_WarmogsArmorRadiant
       - DA_Artifact_LightshieldCrest
-    avg_place: 3.64
-    games: 226
+    avg_place: 3.61
+    games: 234
   - api_name: DA_Akali_TrueDamage19
     role: AP Carry
     primary_bis:
@@ -909,46 +922,46 @@ champions:
       - DA_JeweledGauntlet
     secondary_bis:
       - DA_GiantSlayer
-      - DA_HextechGunblade
-      - DA_ThiefsGloves
+      - DA_StrikersFlail
+      - DA_VoidStaff
     special_bis:
       - DA_HandOfJusticeRadiant
       - DA_EdgeOfNightRadiant
-      - DA_JeweledGauntletRadiant
-    avg_place: 3.75
-    games: 659
+      - DA_RabadonsDeathcap_Radiant
+    avg_place: 3.74
+    games: 618
   - api_name: DA_Aphelios19
     role: AD Carry
     primary_bis:
-      - DA_Deathblade
-      - DA_Deathblade
       - DA_GuinsoosRageblade
+      - DA_KrakensFury
+      - DA_KrakensFury
     secondary_bis:
       - DA_StrikersFlail
       - DA_GiantSlayer
-      - DA_KrakensFury
+      - DA_Quicksilver
     special_bis:
       - DA_GuinsoosRagebladeRadiant
-      - DA_GiantSlayer_Radiant
+      - DA_Artifact_GoldCollector
       - DA_StrikersFlailRadiant
-    avg_place: 4.21
-    games: 393
+    avg_place: 4.23
+    games: 336
   - api_name: DA_DrMundo19
     role: Main Tank
     primary_bis:
-      - DA_BrambleVest
+      - DA_Evenshroud
       - DA_SpiritVisage
       - DA_WarmogsArmor
     secondary_bis:
       - DA_SteadfastHeart
+      - DA_BrambleVest
       - DA_IonicSpark
-      - DA_DragonsClaw
     special_bis:
       - DA_Artifact_VoidGauntlet
       - DA_Artifact_AegisOfDawn
-      - DA_Artifact_MogulsMail
-    avg_place: 2.76
-    games: 213
+      - DA_Artifact_AegisOfDusk
+    avg_place: 2.86
+    games: 254
   - api_name: DA_Gwen19
     role: AP Carry
     primary_bis:
@@ -956,47 +969,47 @@ champions:
       - DA_RabadonsDeathcap
       - DA_VoidStaff
     secondary_bis:
-      - DA_StrikersFlail
       - DA_ThiefsGloves
+      - DA_StrikersFlail
       - DA_NashorsTooth
     special_bis:
-      - DA_Artifact_InfinityForce
       - DA_Artifact_WitsEnd
+      - DA_Artifact_InfinityForce
       - DA_ThiefsGlovesRadiant
-    avg_place: 3.28
-    games: 210
+    avg_place: 3.37
+    games: 225
   - api_name: DA_Janna19
     role: AP Carry
     primary_bis:
-      - DA_BlueBuff
+      - DA_AdaptiveHelm
       - DA_Morellonomicon
       - DA_VoidStaff
     secondary_bis:
       - DA_ThiefsGloves
-      - DA_AdaptiveHelm
+      - DA_BlueBuff
       - DA_HextechGunblade
     special_bis:
       - DA_Artifact_Dawncore
-      - DA_Artifact_Manazane
       - DA_Artifact_EternalPact
-    avg_place: 3.41
-    games: 248
+      - DA_Artifact_Manazane
+    avg_place: 3.44
+    games: 221
   - api_name: DA_LeeSin19
     role: AD Carry
     primary_bis:
       - DA_Bloodthirster
-      - DA_SteraksGage
+      - DA_EdgeOfNight
       - DA_TitansResolve
     secondary_bis:
-      - DA_InfinityEdge
       - DA_Deathblade
-      - DA_EdgeOfNight
+      - DA_InfinityEdge
+      - DA_ThiefsGloves
     special_bis:
-      - DA_Artifact_DeathsDefiance
       - DA_Artifact_Mittens
-      - DA_Artifact_HellfireHatchet
-    avg_place: 2.78
-    games: 366
+      - DA_Artifact_DeathsDefiance
+      - DA_Artifact_InfinityForce
+    avg_place: 2.87
+    games: 207
   - api_name: DA_MissFortune19
     role: AD Carry
     primary_bis:
@@ -1008,10 +1021,10 @@ champions:
       - DA_HextechGunblade
       - DA_GiantSlayer
     special_bis:
-      - DA_Artifact_Fishbones
-      - DA_InfinityEdgeRadiant
+      - DA_DeathbladeRadiant
+      - DA_Artifact_Manazane
       - DA_Artifact_GamblersBlade
-    avg_place: 2.79
+    avg_place: 2.72
     games: 272
   - api_name: DA_Mordekaiser19
     role: AP Carry
@@ -1021,14 +1034,14 @@ champions:
       - DA_RabadonsDeathcap
     secondary_bis:
       - DA_GiantSlayer
-      - DA_TitansResolve
       - DA_HextechGunblade
+      - DA_TitansResolve
     special_bis:
       - DA_GuinsoosRagebladeRadiant
       - DA_Artifact_SeekersArmguard
-      - DA_Artifact_WitsEnd
-    avg_place: 4.07
-    games: 310
+      - DA_Artifact_Mittens
+    avg_place: 4.11
+    games: 277
   - api_name: DA_Nidalee19
     role: AP Carry
     primary_bis:
@@ -1042,9 +1055,9 @@ champions:
     special_bis:
       - DA_Artifact_InfinityForce
       - DA_Artifact_SeekersArmguard
-      - DA_RabadonsDeathcap_Radiant
-    avg_place: 3.01
-    games: 206
+      - DA_Artifact_GamblersBlade
+    avg_place: 3.03
+    games: 214
   - api_name: DA_Nunu19
     role: AP Carry
     primary_bis:
@@ -1058,9 +1071,9 @@ champions:
     special_bis:
       - DA_Artifact_Mittens
       - DA_Artifact_SeekersArmguard
-      - DA_Artifact_ZhonyasParadox
-    avg_place: 3.46
-    games: 340
+      - DA_Artifact_MogulsMail
+    avg_place: 3.36
+    games: 380
   - api_name: DA_Pyke19
     role: AD Carry
     primary_bis:
@@ -1068,47 +1081,47 @@ champions:
       - DA_EdgeOfNight
       - DA_SteraksGage
     secondary_bis:
-      - DA_ProtectorsVow
       - DA_StrikersFlail
+      - DA_ProtectorsVow
       - DA_GiantSlayer
     special_bis:
       - DA_Artifact_LudensTempest
-      - DA_HandOfJusticeRadiant
       - DA_Artifact_InfinityForce
-    avg_place: 2.97
-    games: 300
+      - DA_HandOfJusticeRadiant
+    avg_place: 2.91
+    games: 310
   - api_name: DA_Rell19
-    role: AP Carry
+    role: Main Tank
     primary_bis:
-      - DA_Crownguard
-      - DA_ProtectorsVow
-      - DA_SpiritVisage
-    secondary_bis:
-      - DA_ThiefsGloves
       - DA_Evenshroud
+      - DA_GargoyleStoneplate
+      - DA_WarmogsArmor
+    secondary_bis:
+      - DA_BrambleVest
+      - DA_ThiefsGloves
       - DA_IonicSpark
     special_bis:
-      - DA_Artifact_LightshieldCrest
       - DA_Artifact_AegisOfDusk
-      - DA_Artifact_Hullcrusher
-    avg_place: 3.48
-    games: 205
+      - DA_Artifact_LightshieldCrest
+      - DA_WarmogsArmorRadiant
+    avg_place: 3.56
+    games: 209
   - api_name: DA_Taliyah19
-    role: AD Carry
+    role: AP Carry
     primary_bis:
-      - DA_GiantSlayer
+      - DA_ArchangelsStaff
       - DA_JeweledGauntlet
       - DA_SpearOfShojin
     secondary_bis:
-      - DA_HextechGunblade
-      - DA_ArchangelsStaff
       - DA_ThiefsGloves
+      - DA_HextechGunblade
+      - DA_BlueBuff
     special_bis:
       - DA_Artifact_HorizonFocus
-      - DA_JeweledGauntletRadiant
       - DA_RabadonsDeathcap_Radiant
-    avg_place: 3.99
-    games: 212
+      - DA_JeweledGauntletRadiant
+    avg_place: 3.98
+    games: 249
   - api_name: DA_Teemo19
     role: AP Carry
     primary_bis:
@@ -1120,11 +1133,11 @@ champions:
       - DA_StrikersFlail
       - DA_ArchangelsStaff
     special_bis:
-      - DA_JeweledGauntletRadiant
       - DA_RabadonsDeathcap_Radiant
+      - DA_JeweledGauntletRadiant
       - DA_Artifact_Manazane
-    avg_place: 2.98
-    games: 211
+    avg_place: 2.97
+    games: 209
   - api_name: DA_TwistedFate19
     role: Utility / Bruiser
     primary_bis:
@@ -1133,14 +1146,14 @@ champions:
       - DA_GuinsoosRageblade
     secondary_bis:
       - DA_TitansResolve
-      - DA_RabadonsDeathcap
       - DA_Quicksilver
+      - DA_RabadonsDeathcap
     special_bis:
-      - DA_Artifact_LudensTempest
+      - DA_Artifact_SeekersArmguard
       - DA_Artifact_WitsEnd
       - DA_Artifact_GamblersBlade
-    avg_place: 2.88
-    games: 282
+    avg_place: 2.82
+    games: 302
   - api_name: DA_Vi19
     role: AD Carry
     primary_bis:
@@ -1152,15 +1165,15 @@ champions:
       - DA_Deathblade
       - DA_GiantSlayer
     special_bis:
-      - DA_Artifact_InfinityForce
       - DA_Artifact_GamblersBlade
-      - DA_Artifact_Mittens
-    avg_place: 3.07
-    games: 212
+      - DA_Artifact_InfinityForce
+      - DA_ThiefsGlovesRadiant
+    avg_place: 3.02
+    games: 209
   - api_name: DA_Vladimir19
     role: AP Carry
     primary_bis:
-      - DA_BlueBuff
+      - DA_ArchangelsStaff
       - DA_BlueBuff
       - DA_Morellonomicon
     secondary_bis:
@@ -1168,11 +1181,11 @@ champions:
       - DA_ProtectorsVow
       - DA_HextechGunblade
     special_bis:
-      - DA_Artifact_EternalPact
       - DA_Artifact_Dawncore
+      - DA_ThiefsGlovesRadiant
       - DA_Artifact_InfinityForce
-    avg_place: 3.62
-    games: 297
+    avg_place: 3.64
+    games: 386
   - api_name: DA_Zeri19
     role: AD Carry
     primary_bis:
@@ -1181,11 +1194,11 @@ champions:
       - DA_SpearOfShojin
     secondary_bis:
       - DA_ThiefsGloves
-      - DA_Quicksilver
       - DA_HextechGunblade
+      - DA_Quicksilver
     special_bis:
       - DA_Artifact_GamblersBlade
       - DA_StrikersFlailRadiant
-      - DA_Artifact_Manazane
-    avg_place: 4.19
-    games: 636
+      - DA_SpearOfShojinRadiant
+    avg_place: 4.25
+    games: 616

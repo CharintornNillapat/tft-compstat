@@ -2,13 +2,13 @@
 # The next sync rewrites this file.
 #
 # Source: MetaTFT https://api-hc.metatft.com/tft-stat-api/augments_tiers (grades) and https://api-hc.metatft.com/tft-comps-api/comp_augment_tiers
-# (per comp), updated 2026-12-31T09:57:53.087Z. Names and rarity: MetaTFT's set 19 lookup. Icons: Data Dragon 16.24.1. No text.
+# (per comp), updated 2027-01-02T09:44:32.411Z. Names and rarity: MetaTFT's set 19 lookup. Icons: Data Dragon 16.24.1. No text.
 # Tiers are MetaTFT's S-D grades with D folded into C, not percentile bands: Riot's match data
 # for set 19 carries no augments, so there is no placement to rank them by.
 # A comp's picks are its guide's best grades, preferring augments it rates above the other guides
 # on average, one per augment family, and only from a guide whose named carries the comp fields.
 patch: "19.2"
-source: "MetaTFT augment tier list by META Spencer, updated 2026-12-31. Expert grades rather than placement stats: set 19 match data carries no augments."
+source: "MetaTFT augment tier list by META Spencer, updated 2027-01-02. Expert grades rather than placement stats: set 19 match data carries no augments."
 augments:
   - api_name: DA_TheDrop
     name: The Drop
@@ -60,11 +60,6 @@ augments:
     rarity: Gold
     tier: S
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_PromisedProtection.png
-  - api_name: DA_VIPAccessII
-    name: Blind Box II
-    rarity: Gold
-    tier: S
-    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_VIPAccessII.png
   - api_name: DA_VIPAccessIIPlus
     name: Blind Box II
     rarity: Gold
@@ -115,6 +110,16 @@ augments:
     rarity: Prismatic
     tier: S
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_ThreeStepsAhead.png
+  - api_name: DA_ShimmerscaleEssence
+    name: Shimmerscale Essence
+    rarity: Prismatic
+    tier: S
+    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_ShimmerscaleEssence.png
+  - api_name: DA_CheatCodeGold
+    name: Cheat Code II
+    rarity: Gold
+    tier: S
+    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_CheatCodeGold.png
   - api_name: DA_BeltSmith1
     name: Beltsmith
     rarity: Silver
@@ -235,11 +240,6 @@ augments:
     rarity: Gold
     tier: A
     icon_url: null
-  - api_name: DA_CheatCodeGold
-    name: Cheat Code II
-    rarity: Gold
-    tier: A
-    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_CheatCodeGold.png
   - api_name: DA_GlassCannon_Gold
     name: Glass Cannon II
     rarity: Gold
@@ -265,11 +265,6 @@ augments:
     rarity: Gold
     tier: A
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_BoosterPackPlusPlus.png
-  - api_name: DA_ChaliceOfPowerAugment
-    name: Chalice of Power
-    rarity: Gold
-    tier: A
-    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_ChaliceOfPowerAugment.png
   - api_name: DA_DuoQueue
     name: Duo Queue
     rarity: Gold
@@ -510,11 +505,6 @@ augments:
     rarity: Gold
     tier: A
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_CyberneticUplink_Gold.png
-  - api_name: DA_ShimmerscaleEssence
-    name: Shimmerscale Essence
-    rarity: Prismatic
-    tier: A
-    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_ShimmerscaleEssence.png
   - api_name: DA_IonicSpark19_LightUpTheSky
     name: Light up the Sky
     rarity: Gold
@@ -610,6 +600,21 @@ augments:
     rarity: Prismatic
     tier: A
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_Augment19_Manager_ManagementTrack.png
+  - api_name: DA_ArcaneViktory
+    name: Arcane Viktor-y
+    rarity: Gold
+    tier: A
+    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_ArcaneViktory.png
+  - api_name: DA_VIPAccessII
+    name: Blind Box II
+    rarity: Gold
+    tier: A
+    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_VIPAccessII.png
+  - api_name: DA_ForgedInStrength
+    name: Forged In Strength
+    rarity: Prismatic
+    tier: A
+    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_ForgedInStrength.png
   - api_name: DA_AugmentedPower
     name: Augmented Power
     rarity: Silver
@@ -780,21 +785,11 @@ augments:
     rarity: Silver
     tier: B
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_TeamBuilding.png
-  - api_name: DA_ForgedInStrength
-    name: Forged In Strength
-    rarity: Prismatic
-    tier: B
-    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_ForgedInStrength.png
   - api_name: DA_AdvancedLoanPlus
     name: Advanced Loan+
     rarity: Gold
     tier: B
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_AdvancedLoanPlus.png
-  - api_name: DA_ArcaneViktory
-    name: Arcane Viktor-y
-    rarity: Gold
-    tier: B
-    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_ArcaneViktory.png
   - api_name: DA_Augment19_Manager_StakeholderMeeting
     name: Stakeholder Management
     rarity: Gold
@@ -820,6 +815,11 @@ augments:
     rarity: Gold
     tier: B
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_ZZRotAugment.png
+  - api_name: DA_ChaliceOfPowerAugment
+    name: Chalice of Power
+    rarity: Gold
+    tier: B
+    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_ChaliceOfPowerAugment.png
   - api_name: DA_BonusGift
     name: Bonus Gifts
     rarity: Gold
@@ -905,11 +905,6 @@ augments:
     rarity: Gold
     tier: B
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_ConstructACompanion.png
-  - api_name: DA_ElectrochargeII
-    name: Electrocharge II
-    rarity: Gold
-    tier: B
-    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_ElectrochargeII.png
   - api_name: DA_Epoch
     name: Epoch
     rarity: Gold
@@ -1420,6 +1415,11 @@ augments:
     rarity: Gold
     tier: B
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_Jazz19_DigOnThis.png
+  - api_name: DA_IonicSpark19_ForeverBurningBrighter
+    name: Forever Burning Brighter
+    rarity: Gold
+    tier: B
+    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_IonicSpark19_ForeverBurningBrighter.png
   - api_name: DA_Corrosion
     name: Corrosion
     rarity: Silver
@@ -1620,6 +1620,11 @@ augments:
     rarity: Prismatic
     tier: C
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_19_KDACirclet.png
+  - api_name: DA_ElectrochargeII
+    name: Electrocharge II
+    rarity: Gold
+    tier: C
+    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_ElectrochargeII.png
   - api_name: DA_Augment19_Heartsteel_SmallSquad
     name: Small Squad
     rarity: Gold
@@ -1630,11 +1635,6 @@ augments:
     rarity: Gold
     tier: C
     icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_Glitterbomb19_RerollExe.png
-  - api_name: DA_IonicSpark19_ForeverBurningBrighter
-    name: Forever Burning Brighter
-    rarity: Gold
-    tier: C
-    icon_url: https://ddragon.leagueoflegends.com/cdn/16.24.1/img/tft-augment/DA_IonicSpark19_ForeverBurningBrighter.png
   - api_name: DA_BirthdayReunion
     name: Birthday Reunion
     rarity: Gold
